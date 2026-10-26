@@ -90,6 +90,11 @@ public class AttackIndicator extends Tag {
 	public synchronized void update() {
 		super.update();
 
+		//==== END(修复·恢复锁定怪物 UI 的正常显示) ====
+		//上一版我把这里改成了"bg 恒不显示、头像独立显示" —— 那是**认错对象**了：
+		//真正要删的"箭头"是 ResumeIndicator（见那个类），本类只是被误伤。
+		//
+		//现在恢复成原版逻辑：bg（标签底）与 sprite（怪物头像）一起按"有没有目标"显示。
 		if (!bg.visible){
 			if (sprite != null) sprite.visible = false;
 			enable(false);
@@ -98,12 +103,10 @@ public class AttackIndicator extends Tag {
 		} else {
 			delay = 0.75f;
 			active = true;
-			if (bg.width > 0 && sprite != null)sprite.visible = true;
+			if (bg.width > 0 && sprite != null) sprite.visible = true;
 
 			if (Dungeon.hero.isAlive()) {
-
 				enable(Dungeon.hero.ready);
-
 			} else {
 				visible( false );
 				enable( false );
@@ -139,6 +142,7 @@ public class AttackIndicator extends Tag {
 		}
 		
 		visible( lastTarget != null );
+		//END(修复·恢复锁定怪物 UI): 原版就是 enable(bg.visible)，现在 bg 已恢复正常，改回去。
 		enable( bg.visible );
 	}
 	
@@ -180,6 +184,7 @@ public class AttackIndicator extends Tag {
 		sprite.linkVisuals(lastTarget);
 		sprite.idle();
 		sprite.paused = true;
+		//END(修复·恢复锁定怪物 UI): 原版是 sprite.visible = bg.visible，改回去。
 		sprite.visible = bg.visible;
 
 		if (sprite.width() > 20 || sprite.height() > 20){
@@ -200,9 +205,10 @@ public class AttackIndicator extends Tag {
 	}
 	
 	private synchronized void visible( boolean value ) {
-		//END(需求·取消原版箭头): 一律不显示这个"攻击"标签
-		bg.visible = false;
-		if (sprite != null) sprite.visible = false;
+		//==== END(修复·恢复锁定怪物 UI) ====
+		//上一版误把这里写成恒 false（以为是删"箭头"），实际是本类被误伤。
+		//真正要删的箭头在 ResumeIndicator 里。现在恢复原版。
+		bg.visible = value;
 	}
 	
 	@Override

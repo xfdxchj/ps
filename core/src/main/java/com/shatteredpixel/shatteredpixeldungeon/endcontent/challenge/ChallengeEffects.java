@@ -5407,11 +5407,21 @@ public final class ChallengeEffects {
 	/** 致死时原地复活的概率(%) —— 文档所有者定稿："13% 概率重生"。 */
 
 	/**
-	 * END(修订·登神长阶): 复活次数上限 = 当前区域数 + 1。
-	 * 区域 1 -> 2 次，区域 5 -> 6 次，与旧版"固定 6 次"在 5 区一致。
+	 * END(修订·登神长阶): 复活次数上限 = **当前区域数**（1 基），不再额外 +1。
+	 *
+	 * <p>文档所有者定稿："登神长阶是区域数，没有加 1。"
+	 *
+	 * <p>{@code resourceSegment} 返回的是 **0 基**段号（第 1-5 层 → 0），
+	 * 所以"区域数"= {@code resourceSegment + 1}：
+	 * <pre>
+	 *   区域 1 -> 1 次
+	 *   区域 3 -> 3 次
+	 *   区域 5 -> 5 次
+	 * </pre>
+	 * 之前是 {@code + 2}（即区域数再 +1），比现在多一次。
 	 */
 	public static int ascensionMaxRevives(){
-		return resourceSegment(com.shatteredpixel.shatteredpixeldungeon.Dungeon.depth) + 2;
+		return resourceSegment(com.shatteredpixel.shatteredpixeldungeon.Dungeon.depth) + 1;
 	}
 
 	/** END(移植·登神长阶): 本挑战是否启用。 */
@@ -5432,6 +5442,18 @@ public final class ChallengeEffects {
 	public static boolean tryAscensionRevive(Char ch){
 		if (!on(ASCENSION) || !(ch instanceof Mob)) return false;
 		Mob mob = (Mob) ch;
+
+		//==== END(修订·登神长阶不对 Boss 生效) ====
+		//文档所有者定稿："同时不要对 boss 生效。"
+		//
+		//Boss 本来就有分阶段、召唤、无敌帧等特殊处理，
+		//让它反复复活会让整场 Boss 战失去可读性（血条反复回满），
+		//而且 144/185 等规则也在改 Boss 行为，叠在一起很难调。
+		//所以这里直接排除 Boss 与小 Boss。
+		if (Char.hasProp(mob, Char.Property.BOSS)
+				|| Char.hasProp(mob, Char.Property.MINIBOSS)){
+			return false;
+		}
 
 		AscensionReviveTracker t = mob.buff(AscensionReviveTracker.class);
 		if (t == null) {

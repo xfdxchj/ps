@@ -428,8 +428,20 @@ public class WndJournal extends WndTabbed {
 				}
 				
 				w = 0;
+				//==== END(修复·炼金日志点"强化武器"卡死) ====
+				//文档所有者反馈："点击炼金日志里的强化武器卡死。"
+				//
+				//**根因在这里**：内层 while 只在"这一行还剩空间"时才把配方取走。
+				//如果**单个配方比整页还宽**（例如某个配方的材料列特别长），
+				//条件 `w + toAdd.get(0).width() <= width()` 一开始就为假 ——
+				//于是这一轮一个都没取走，toAddThisRow 保持为空，
+				//外层 while 指针原地不动 → **无限循环 → 界面卡死**。
+				//
+				//修法：加 {@code toAddThisRow.isEmpty() ||} —— 保证每轮**至少取一个**，
+				//即使它超宽也要取（超宽时下面 spacing 会算成负数，
+				//但至少能走完，不会卡死）。
 				while(!toAdd.isEmpty() && toAdd.get(0) != null
-						&& w + toAdd.get(0).width() <= width()){
+						&& (toAddThisRow.isEmpty() || w + toAdd.get(0).width() <= width())){
 					toAddThisRow.add(toAdd.remove(0));
 					w += toAddThisRow.get(0).width();
 				}

@@ -196,7 +196,7 @@ public abstract class Recipe {
 			//END 装备进化族：破印进阶与刺杀匕首进阶(3 料,任意槽数判定)
 			new com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EvolveSealRecipe(),
 			new com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EvolveDaggerRecipe(),
-			//END(顶级装备体系): 2 无尽锭 + 对应核心 + 样品装备 → 顶级装备
+			//END(顶级装备体系): 2 无尽锭 + 对应核心 + 3 张升级卷轴 → 顶级装备
 			new com.shatteredpixel.shatteredpixeldungeon.endcontent.items
 					.InfinityRecipes.ToEquipment(),
 			//END(无尽炼金·戒指): 6 枚不同原版戒指 → 1 戒指碎片
@@ -264,8 +264,10 @@ public abstract class Recipe {
 		new com.shatteredpixel.shatteredpixeldungeon.endcontent.items.RingPolish.PolishRecipe(),
 		//==== END(二.13 词条升级): 升级卷轴 + 强化符石 -> 3 词条强化石 ====
 		new com.shatteredpixel.shatteredpixeldungeon.endcontent.items.AffixUpgradeStone.UpgradeRecipe(),
-		//==== END(无尽炼金): 炼金工具箱 + 无尽锭 -> 无尽工作台 ====
-		new com.shatteredpixel.shatteredpixeldungeon.endcontent.items.InfinityWorkbench.BenchRecipe(),
+		//==== END(删除·无尽工作台) ====
+		//文档所有者要求删除无尽工作台（连同"新版无尽体系"），
+		//顶级装备合成回到原来的路径：2 个无尽锭 + 对应核心（见 InfinityRecipes.ToEquipment）。
+		//原注册：new InfinityWorkbench.BenchRecipe()  —— 该类已删除
 	};
 	
 	private static Recipe[] threeIngredientRecipes = new Recipe[]{
@@ -393,7 +395,7 @@ public abstract class Recipe {
 		//文档所有者反馈："无尽炼金不能使用，无法获得无尽碎片。"
 		//根因：炼金界面（AlchemyScene）用本方法过滤可投入的材料，而下面那段
 		//只放行"可升级的投掷物 + 灵能弓"，近战武器/护甲/戒指全被挡在炉外 ——
-		//无尽碎片的三条配方（分解装备 / 15 级装备出核心 / 样品装备合顶级装备）永远不成立。
+		//无尽碎片的三条配方（分解装备 / 15 级装备出核心 / 锭与核心合顶级装备）永远不成立。
 		//修法：勾选 214 时把无尽体系要吃的三类装备按同样规则放行（已鉴定且未诅咒）。
 		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
 			.ChallengeEffects.infinityShardEnabled()
@@ -407,13 +409,9 @@ public abstract class Recipe {
 			return item.cursedKnown && !item.cursed;
 		}
 
-		//END(修复·无尽工作台做不了): 炼金工具箱是配方材料，但它是 EquipableItem，
-		//会被下面的分支挡掉 —— 勾选 214 时直接放行。
-		if (item instanceof com.shatteredpixel.shatteredpixeldungeon.items.artifacts.AlchemistsToolkit
-				&& com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects
-						.infinityShardEnabled()){
-			return item.cursedKnown && !item.cursed;
-		}
+		//==== END(删除·无尽工作台) ====
+		//原来这里给"炼金工具箱"开了一条放行（它是 EquipableItem，会被下面挡掉），
+		//那是为了做无尽工作台。工作台与其配方已删除，这条放行也一并去掉。
 
 		//END(修复·法杖进化配方没了): Wand 也是 EquipableItem，必须先判 Wand，
 		//否则会掉进下面"只放行投掷物/灵能弓"的分支，法杖根本投不进炼金炉。

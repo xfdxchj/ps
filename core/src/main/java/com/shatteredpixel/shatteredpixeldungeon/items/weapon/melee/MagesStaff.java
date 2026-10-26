@@ -175,12 +175,20 @@ public class MagesStaff extends MeleeWeapon {
 			showStaffWandModePicker();
 		} else if (action.equals( AC_BLAST_DIST ) && wand
 				instanceof com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EvolvedWandOfBlastWave){
-			//老魔杖里可调节内嵌震岳的冲击距离(1→3→5循环)
+			//==== END(修复·震岳日志仍显示 1/3/5 格) ====
+			//文档所有者反馈："震岳日志还显示 135 格。"
+			//
+			//根因：震岳（EvolvedWandOfBlastWave）本体早已改成
+			//**2 / 4 / 实际距离** 三档（0 表示"实际距离"），
+			//但老魔杖内嵌震岳时的这条切换分支还停留在旧的三档 1→3→5，
+			//于是从老魔杖切距离时日志打印的是 "1 格 / 3 格 / 5 格"。
+			//
+			//现在与本体保持一致：2 → 4 → 0(实际距离) → 2，日志也照本体那样显示。
 			com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EvolvedWandOfBlastWave bw
 					= (com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EvolvedWandOfBlastWave) wand;
-			bw.thrustDistance = (bw.thrustDistance == 5) ? 1 : (bw.thrustDistance == 1) ? 3 : 5;
+			bw.thrustDistance = (bw.thrustDistance == 0) ? 2 : (bw.thrustDistance == 2) ? 4 : 0;
 			com.shatteredpixel.shatteredpixeldungeon.utils.GLog.i(
-					"冲击距离已设为 " + bw.thrustDistance + " 格");
+					"冲击距离已设为 " + (bw.thrustDistance == 0 ? "实际距离" : bw.thrustDistance + " 格"));
 			Item.updateQuickslot();
 		}
 	}

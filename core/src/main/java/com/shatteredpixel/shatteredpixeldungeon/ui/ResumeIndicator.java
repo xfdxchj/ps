@@ -80,13 +80,19 @@ public class ResumeIndicator extends Tag {
 
 	@Override
 	public void update() {
-		if (!Dungeon.hero.isAlive())
-			visible = false;
-		else if (visible != (Dungeon.hero.lastAction != null)){
-			visible = Dungeon.hero.lastAction != null;
-			if (visible)
-				flash();
-		}
+		//==== END(需求·删掉这个"箭头"按钮) ====
+		//文档所有者说明："本来是把界面的一个点击后随机移动的删了的，
+		//结果把锁定怪物的删了。"
+		//
+		//**这个才是"点击后随机移动"的那个**：
+		//  · 图标是 {@link Icons#ARROW}（一个箭头）
+		//  · 位置在快捷栏上方，和攻击标签同一行
+		//  · 点击调 {@code Dungeon.hero.resume()} —— **继续上次被打断的移动**，
+		//    于是角色会自己朝之前点的格子走过去，看起来就像"随机移动"
+		//
+		//当初把 AttackIndicator（显示锁定怪物头像的那个）误删了，这里纠正回来：
+		//**本类永久不显示**，AttackIndicator 恢复正常。
+		visible = false;
 		super.update();
 	}
 }

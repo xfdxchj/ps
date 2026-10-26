@@ -642,6 +642,17 @@ public abstract class Char extends Actor {
 			//放在拿到基础伤害之后、所有倍率之前 ——
 			//"必定最大值"改的是基础掷骰结果，后续增益照常作用。
 			//判据在 ChallengeEffects.isHeadshot 里（只对玩家、距离 >=5 格）。
+			//
+			//==== END(修复·枪枪爆头远距离伤害为 0) ====
+			//文档所有者反馈："枪枪爆头 bug，远距离伤害为 0。"
+			//
+			//根因：这里原来是**无条件赋值** {@code dmg = ((MissileWeapon) w).max();}。
+			//而 {@code belongings.attackingWeapon()} 拿到的并不总是"这次真正出手的武器"——
+			//投掷物的数量、耐久、以及某些改造武器的 max() 都可能算出 0，
+			//于是把已经算好的正常伤害**覆盖成 0**。
+			//
+			//修法：改成"只取更大值"—— 语义上就是"必中最大值"（取基础掷骰与上限的较大者），
+			//既不会把伤害改小，也不会把伤害抹成 0。
 			if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
 					.ChallengeEffects.isHeadshot(this, enemy)) {
 				com.shatteredpixel.shatteredpixeldungeon.items.Item w =
@@ -651,8 +662,11 @@ public abstract class Char extends Actor {
 								: null;
 				if (w instanceof com.shatteredpixel.shatteredpixeldungeon.items.weapon
 						.missiles.MissileWeapon) {
-					dmg = ((com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles
-							.MissileWeapon) w).max();
+					int maxRoll = ((com.shatteredpixel.shatteredpixeldungeon.items.weapon
+							.missiles.MissileWeapon) w).max();
+					if (maxRoll > dmg) {
+						dmg = maxRoll;
+					}
 				}
 			}
 

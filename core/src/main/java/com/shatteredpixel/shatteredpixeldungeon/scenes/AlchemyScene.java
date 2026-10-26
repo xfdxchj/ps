@@ -1235,14 +1235,12 @@ public class AlchemyScene extends PixelScene {
 		slotCount = 3;
 	}
 
-	/** END(无尽工作台): 使用 3x3=9 格炼金界面。 */
-	public static void assignWorkbench(){
-		slotCount = 9;
-	}
-
-	public static void clearWorkbench(){
-		slotCount = 3;
-	}
+	//==== END(删除·无尽工作台) ====
+	//文档所有者要求："删除新版无尽体系，删除无尽工作台，还是以前的两无尽锭加核心。"
+	//
+	//原来这里有个 assignWorkbench()（把炼金格数设为 3×3=9）。
+	//它只被 InfinityWorkbench 使用，而那件物品与它的配方已经一并删除，
+	//所以这两个方法也一起去掉 —— 炼金界面固定回 3 格。
 
 	//END 挑战·炼金无望：炼金能量消耗 ×1.5
 	private static int alchemyCost(int base){

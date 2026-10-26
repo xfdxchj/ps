@@ -246,53 +246,33 @@ public final class InfinityRecipes {
 	}
 
 	//==================================================================
-	//4. 2 锭 + 核心 -> 顶级装备
+	//4. 2 锭 + 核心 + 3 张升级卷轴 -> 顶级装备
 	//==================================================================
 
 	/**
-	 * END(配方·顶级装备): 2 个无尽锭 + **对应种类**的核心 -> 对应装备。
+	 * END(配方·顶级装备): 2 个无尽锭 + **1 个对应种类**的核心 + **3 张升级卷轴**
+	 * -> 对应装备。
 	 *
-	 * <p>文档所有者定稿："二无尽加对应核心炼金合成对应装备"。
+	 * <p>文档所有者定稿："二无尽加对应核心炼金合成对应装备"，
+	 * 后续修订："**把样品改成 3 张升级卷轴**"。
 	 *
 	 * <h3>"对应"怎么判定</h3>
-	 * 材料里带一件**样品装备**（比如一把 +15 的普通剑）——
-	 * 它既决定"合成什么"，也决定"要哪种核心"：
+	 * 现在完全由**核心种类**决定产出，不再需要样品装备：
 	 * <pre>
-	 *   样品是近战武器 -> 要【核心·剑】 -> 寰宇支配之剑
-	 *   样品是护甲     -> 要【核心·甲】 -> 虚空不灭之甲
-	 *   样品是戒指     -> 要【核心·戒】 -> 轮回噬灭之戒
-	 *   样品是远程武器 -> 要【核心·弓】 -> 天堂陨落长弓
+	 *   核心·剑（红） -> 寰宇支配之剑
+	 *   核心·甲（紫） -> 虚空不灭之甲
+	 *   核心·戒（金） -> 轮回噬灭之戒
+	 *   核心·弓（青） -> 天堂陨落长弓
 	 * </pre>
-	 * **核心种类不匹配就不成立** —— 否则"对应"二字没有意义。
+	 * 升级卷轴只作为"点火材料"（3 张），不参与类型判定。
 	 */
 	public static class ToEquipment extends Recipe {
 
 		/** 需要的锭数。 */
 		public static final int INGOTS = 2;
 
-		private static final Class<?>[] SWORD_SET = new Class<?>[]{
-				com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Greatsword.class,
-				com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WarHammer.class,
-				com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Glaive.class,
-				com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Greataxe.class,
-				com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Greatshield.class,
-				com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Gauntlet.class,
-				com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.WarScythe.class
-		};
-
-		private static final Class<?>[] ARMOR_SET = new Class<?>[]{
-				com.shatteredpixel.shatteredpixeldungeon.items.armor.ClothArmor.class,
-				com.shatteredpixel.shatteredpixeldungeon.items.armor.LeatherArmor.class,
-				com.shatteredpixel.shatteredpixeldungeon.items.armor.MailArmor.class,
-				com.shatteredpixel.shatteredpixeldungeon.items.armor.ScaleArmor.class,
-				com.shatteredpixel.shatteredpixeldungeon.items.armor.PlateArmor.class
-		};
-
-		private static final Class<?>[] BOW_SET = new Class<?>[]{
-				com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.Trident.class,
-				com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.ThrowingHammer.class,
-				com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.ForceCube.class
-		};
+		/** END(修订): 需要的升级卷轴张数。 */
+		public static final int SCROLLS = 3;
 
 		private static InfinityMaterials.InfinityCore core(ArrayList<Item> ingredients){
 			InfinityMaterials.InfinityCore core = null;
@@ -313,72 +293,34 @@ public final class InfinityRecipes {
 			return n;
 		}
 
-		private static boolean matchesSet(ArrayList<Item> others, Class<?>[] set){
-			if (others.size() != set.length) return false;
-			boolean[] used = new boolean[set.length];
-			for (Item it : others){
-				if (it.cursed || !it.isIdentified()) return false;
-				int idx = -1;
-				for (int i = 0; i < set.length; i++){
-					if (it.getClass() == set[i]){ idx = i; break; }
-				}
-				if (idx < 0 || used[idx]) return false;
-				used[idx] = true;
-			}
-			return true;
-		}
-
-		private static boolean matchesBow(ArrayList<Item> others){
-			if (others.size() != BOW_SET.length) return false;
-			boolean[] used = new boolean[BOW_SET.length];
-			for (Item it : others){
-				if (it.cursed || !it.isIdentified() || it.quantity() < 5) return false;
-				int idx = -1;
-				for (int i = 0; i < BOW_SET.length; i++){
-					if (it.getClass() == BOW_SET[i]){ idx = i; break; }
-				}
-				if (idx < 0 || used[idx]) return false;
-				used[idx] = true;
-			}
-			return true;
-		}
-
-		private static boolean matchesRing(ArrayList<Item> others){
-			if (others.size() != 2) return false;
-			RingFragment a = null, b = null;
-			for (Item it : others){
-				if (!(it instanceof RingFragment)) return false;
-				if (a == null) a = (RingFragment) it; else b = (RingFragment) it;
-			}
-			if (a == null || b == null) return false;
-			for (String s : a.rings){
-				if (b.rings.contains(s)) return false;   //两个碎片的戒指种类不能重复
-			}
-			return true;
-		}
-
 		@Override
 		public boolean testIngredients(ArrayList<Item> ingredients) {
 			if (!com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.infinityShardEnabled()) return false;
-			if (ingredients.size() < 2 || ingredients.size() > 9) return false;
+			if (ingredients.size() < 2 || ingredients.size() > 5) return false;
 
 			InfinityMaterials.InfinityCore core = core(ingredients);
 			if (core == null || ingots(ingredients) < INGOTS) return false;
 
-			ArrayList<Item> others = new ArrayList<>();
+			//==== END(修订·样品改成 3 张升级卷轴) ====
+			//文档所有者定稿："把样品改成 3 张升级卷轴。"
+			//
+			//原来这里要凑一整套"样品装备"（7 把不同的剑 / 5 件护甲 / 3 种投掷物
+			//各 5 个 / 2 个不同戒指碎片），既占格子又难凑，而且那套判定
+			//在炼金日志里还会把格子撑得比页面还宽（导致日志页死循环）。
+			//
+			//现在统一成：**2 个无尽锭 + 1 个对应核心 + 3 张升级卷轴**。
+			//产出仍由**核心种类**决定（红=剑 / 紫=甲 / 金=戒 / 青=弓）。
+			int scrolls = 0;
 			for (Item it : ingredients){
-				if (!(it instanceof InfinityMaterials.InfinityCore)
-						&& !(it instanceof InfinityMaterials.InfinityIngot)){
-					others.add(it);
+				if (it instanceof InfinityMaterials.InfinityCore
+						|| it instanceof InfinityMaterials.InfinityIngot){
+					continue;
 				}
+				if (!(it instanceof com.shatteredpixel.shatteredpixeldungeon.items.scrolls
+						.ScrollOfUpgrade)) return false;
+				scrolls += it.quantity();
 			}
-			switch (core.kind()){
-				case SWORD: return matchesSet(others, SWORD_SET);
-				case ARMOR: return matchesSet(others, ARMOR_SET);
-				case BOW:   return matchesBow(others);
-				case RING:  return matchesRing(others);
-				default:    return false;
-			}
+			return scrolls >= SCROLLS;
 		}
 
 		@Override public int cost(ArrayList<Item> ingredients){ return 0; }
@@ -418,6 +360,7 @@ public final class InfinityRecipes {
 			Catalog.setSeen(out.getClass());
 
 			int ingotsLeft = INGOTS;
+			int scrollsLeft = SCROLLS;
 			for (Item it : ingredients){
 				if (it instanceof InfinityMaterials.InfinityCore){
 					ItemConsume.remove(it);
@@ -425,8 +368,12 @@ public final class InfinityRecipes {
 					int take = Math.min(ingotsLeft, it.quantity());
 					ingotsLeft -= take;
 					ItemConsume.consume(it, take);
-				} else {
-					ItemConsume.remove(it);
+				} else if (it instanceof com.shatteredpixel.shatteredpixeldungeon.items.scrolls
+						.ScrollOfUpgrade){
+					//==== END(修订·样品改成 3 张升级卷轴): 按张数消耗 ====
+					int take = Math.min(scrollsLeft, it.quantity());
+					scrollsLeft -= take;
+					ItemConsume.consume(it, take);
 				}
 			}
 

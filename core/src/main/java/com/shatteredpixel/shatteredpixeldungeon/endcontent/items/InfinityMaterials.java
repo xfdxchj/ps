@@ -244,14 +244,32 @@ public final class InfinityMaterials {
 			return ((com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor) item).tier;
 		}
 
-		//武器的 tier 是各子类自己的字段，反射读
-		try {
-			java.lang.reflect.Field f = item.getClass().getDeclaredField("tier");
-			f.setAccessible(true);
-			return f.getInt(item);
-		} catch (Throwable t){
-			//读不到（没有该字段 / 不可访问）-> 按 1 阶
-			return 1;
+		//==== END(修复·巨剑分解只给 1 个碎片) ====
+		//文档所有者反馈："巨剑分解获得 1 个无尽碎片，为什么。"
+		//
+		//**根因**：这里原来用 {@code item.getClass().getDeclaredField("tier")}。
+		//{@code getDeclaredField} **只查该类自身声明的字段，不查父类** ——
+		//而武器子类（Greatsword 等）只是在自己构造块里给 {@code tier} **赋值**，
+		//字段本身声明在父类 {@code MeleeWeapon} 里。
+		//
+		//于是每一把近战武器都抛 NoSuchFieldException → 落到兜底 return 1
+		//→ 巨剑（5 阶）也只按 1 阶结算，只给 1 个碎片。
+		//
+		//修法：**沿父类链逐层找**，直到找到声明 tier 的那一层。
+		for (Class<?> c = item.getClass(); c != null; c = c.getSuperclass()){
+			try {
+				java.lang.reflect.Field f = c.getDeclaredField("tier");
+				f.setAccessible(true);
+				int v = f.getInt(item);
+				if (v > 0) return v;
+			} catch (NoSuchFieldException ignored){
+				//这一层没有，继续往上找
+			} catch (Throwable ignored){
+				break;
+			}
 		}
+
+		//实在取不到（神器、戒指等没有阶数概念的）-> 按 1 阶
+		return 1;
 	}
 }

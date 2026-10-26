@@ -58,7 +58,23 @@ public class FrostBurst extends FlavourBuff {
 		}
 
 		//冻结刚消失 -> 引爆：主目标 150%，周围 3×3 各 50%
-		if (wasFrozen && target.buff(Frost.class) == null){
+		//
+		//==== END(修复·自然破冰先移动、第二回合才出伤) ====
+		//文档所有者反馈："冰爆的自然破冰还是会先移动，第二回合才出伤。"
+		//
+		//**根因**：原来只判 {@code target.buff(Frost.class) == null}。
+		//而 Frost 是普通 FlavourBuff，actPriority 是 BUFF_PRIO(-30) ——
+		//**排在怪物(-20)之后**才 detach。
+		//
+		//于是冻结到期的那一回合，本 buff（-19，在怪物之前）跑的时候
+		//Frost 还挂着 → 不引爆 → 怪物这一回合照常行动（看起来就是"先移动"）
+		//→ 等 Frost 在 -30 真正 detach 后，下一回合这里才看到 buff 消失 → 才出伤。
+		//
+		//**修法**：把"Frost 只剩最后这一 tick（本回合就会到期）"也算作破冰，
+		//在怪物行动**之前**就引爆。这样冻结结束的当回合立即结算伤害。
+		Frost frost = target.buff(Frost.class);
+		boolean frostEnding = (frost == null) || (frost.cooldown() <= TICK + 0.001f);
+		if (wasFrozen && frostEnding){
 			if (damage > 0 && target.isAlive()){
 				target.damage(damage, this);
 			}
