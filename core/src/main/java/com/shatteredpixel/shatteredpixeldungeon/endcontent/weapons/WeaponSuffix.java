@@ -24,7 +24,7 @@ import java.util.ArrayList;
 
 public enum WeaponSuffix {
 
-	COLD_CORE("冷核聚集", 10){
+	COLD_CORE("冷核聚集", 10, "命中时冻结目标及其周围 3×3 内的敌人 3 回合；对已冻结的目标改为破冰，伤害 +50%"){
 		@Override
 		public int proc(Weapon w, Char attacker, Char defender, int damage){
 			boolean frozen = defender.buff(Frost.class) != null;
@@ -35,31 +35,49 @@ public enum WeaponSuffix {
 				CellEmitter.get(defender.pos).burst(Speck.factory(Speck.BLUE_LIGHT), 12);
 				return Math.round(damage * 1.5f);
 			} else {
+				//==== END(修复·冷核冻不住人 / 反而冻住自己) ====
+				//文档所有者反馈："冷核冻不住人。"
+				//
+				//这里有两个硬伤：
+				//  ① **返回 0 伤害** —— 未冻结时这一击打出 0，
+				//     玩家只看到"打了没伤害"，很难注意到怪其实被冻了。
+				//  ② **3×3 范围把攻击者自己圈了进去** ——
+				//     近战贴身攻击时玩家就在目标周围那 8 格内，于是把自己冻住，
+				//     行动不能，观感上更像"这个后缀没生效"。
+				//
+				//修法：跳过攻击者及其同阵营目标（与蚀骨/繁生那两处一致），
+				//并**照常结算伤害**（不再返回 0）。
 				for (Char ch : area){
+					if (ch == attacker) continue;
+					if (ch.alignment == attacker.alignment) continue;   // 不冻自己人
 					Buff.prolong(ch, Frost.class, 3f);
 				}
 				CellEmitter.get(defender.pos).burst(Speck.factory(Speck.BLUE_LIGHT), 16);
-				return 0;
+				return damage;
 			}
 		}
 	},
 
-	TRIPLE_STRIKE("三连击", 10){
+	TRIPLE_STRIKE("三连击", 10, "主目标连击 3 段、每段 60% 伤害；周围 1 格内的其它敌人各受 60% 伤害"){
 		@Override
 		public int proc(Weapon w, Char attacker, Char defender, int damage){
 			//主目标 3 段 0.6×；周围 1 格其它敌人各吃 0.6×
 			for (Char ch : near(defender, 1)){
 				if (ch == defender) continue;
+				//END(修复·后缀误伤自己人): 跳过攻击者及其同阵营
+				if (ch == attacker || ch.alignment == attacker.alignment) continue;
 				ch.damage(Math.round(damage * 0.6f), attacker);
 			}
 			return Math.round(damage * 0.6f * 3f);
 		}
 	},
 
-	BLAZING_SUN("耀阳", 10){
+	BLAZING_SUN("耀阳", 10, "十字范围内所有目标点燃 3 回合并各受 30% 伤害，主目标伤害额外 +5"){
 		@Override
 		public int proc(Weapon w, Char attacker, Char defender, int damage){
 			for (Char ch : cross(defender)){
+				//END(修复·后缀误伤自己人): 跳过攻击者及其同阵营
+				if (ch == attacker || ch.alignment == attacker.alignment) continue;
 				Buff.affect(ch, Burning.class).reignite(ch, 3f);
 				ch.damage(Math.round(damage * 0.3f), attacker);
 				CellEmitter.get(ch.pos).burst(Speck.factory(Speck.LIGHT), 8);
@@ -68,7 +86,7 @@ public enum WeaponSuffix {
 		}
 	},
 
-	SHARD("碎片", 10){
+	SHARD("碎片", 10, "额外向 4 格内的敌人发射 3~5 枚碎片，每枚造成 20% 伤害"){
 		@Override
 		public int proc(Weapon w, Char attacker, Char defender, int damage){
 			int n = Random.IntRange(3, 5);
@@ -84,7 +102,7 @@ public enum WeaponSuffix {
 		}
 	},
 
-	BLOOD_DRINK("饮血", 50){
+	BLOOD_DRINK("饮血", 50, "回复本次伤害 50% 的生命"){
 		@Override
 		public int proc(Weapon w, Char attacker, Char defender, int damage){
 			int heal = Math.max(1, Math.round(damage * 0.50f));
@@ -98,7 +116,7 @@ public enum WeaponSuffix {
 		}
 	},
 
-	RIFT("裂空", 10){
+	RIFT("裂空", 10, "贯穿：沿攻击者→目标方向再命中后方最多 2 个敌人，各受全额伤害"){
 		@Override
 		public int proc(Weapon w, Char attacker, Char defender, int damage){
 			//贯穿：以攻击者→目标方向再打后面最多 2 个敌人
@@ -118,9 +136,13 @@ public enum WeaponSuffix {
 	/** 冷却回合数。 */
 	public final int cooldown;
 
-	WeaponSuffix(String label, int cooldown){
+	/** END(新增·效果说明): 显示在武器详情里，让玩家看得到后缀到底做什么。 */
+	public final String desc;
+
+	WeaponSuffix(String label, int cooldown, String desc){
 		this.label = label;
 		this.cooldown = cooldown;
+		this.desc = desc;
 	}
 
 	/** 攻击触发，返回修改后的伤害。 */

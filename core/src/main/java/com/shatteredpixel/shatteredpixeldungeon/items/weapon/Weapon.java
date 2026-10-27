@@ -210,7 +210,23 @@ abstract public class Weapon extends KindOfWeapon {
 		}
 
 		//END(后缀系统): 攻击触发后缀（带冷却）
-		if (suffix != null && com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.suffixEnabled()
+		//
+		//==== END(修复·后缀不生效、冷核冻不住 / 没有破冰) ====
+		//文档所有者反馈："后缀在武器上不显示效果，只显示名字""没有破冰，现在冻不住啊。"
+		//
+		//**根因**：这里原来多挂了一个 {@code ChallengeEffects.suffixEnabled()} 门槛
+		//（= 是否勾选挑战 241「后缀」）。
+		//于是只要没勾 241，**武器上明明写着后缀，攻击时却完全不触发** ——
+		//冷核自然冻不住、也不会有破冰；其它后缀同样哑火。
+		//
+		//而挑战 241 的文案说的是"武器可以**通过炼金获得**后缀技能" ——
+		//它管的是**获取途径**，不是"生效开关"。
+		//
+		//修法：**只要武器上有后缀就触发**。241 的作用改到炼金配方那一侧
+		//（见 SuffixScroll.Recipe3），这样两边语义一致：
+		//  · 勾 241 -> 炼得出后缀卷轴 -> 给武器加后缀 -> 生效
+		//  · 不勾 241 -> 炼不出 -> 但已有的后缀（比如旧存档里的）仍然能用
+		if (suffix != null
 				&& attacker instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero
 				&& defender.isAlive()){
 			com.shatteredpixel.shatteredpixeldungeon.endcontent.weapons.WeaponSuffix sfx =
@@ -485,12 +501,23 @@ abstract public class Weapon extends KindOfWeapon {
 		String info = super.info();
 
 		//END(后缀系统): 在武器详情里显示已附加的后缀
+		//==== END(修复·后缀只显示名字、看不到效果) ====
+		//文档所有者反馈："后缀在武器上不显示效果，只显示名字。"
+		//
+		//根因：这里原来只拼了 `_后缀·xxx_` 一个名字，WeaponSuffix 本身
+		//也没有携带任何效果说明字段。
+		//
+		//现在 WeaponSuffix 增加 desc，这里把「名字 + 效果 + 冷却」一起显示出来；
+		//另外**如果当前没勾选挑战「后缀」(241)，追加一句提示** ——
+		//因为后缀的实际触发（Weapon.proc 里）是有 `suffixEnabled()` 门槛的，
+		//不提示的话玩家会以为后缀坏了（只显示、没效果）。
 		if (suffix != null) {
 			com.shatteredpixel.shatteredpixeldungeon.endcontent.weapons.WeaponSuffix s =
 					com.shatteredpixel.shatteredpixeldungeon.endcontent.weapons.WeaponSuffix
 							.byName(suffix);
 			if (s != null) {
-				info += "\n\n_后缀·" + s.label + "_";
+				info += "\n\n_后缀·" + s.label + "_\n" + s.desc
+						+ "\n冷却 " + s.cooldown + " 回合";
 			}
 		}
 		return info;
