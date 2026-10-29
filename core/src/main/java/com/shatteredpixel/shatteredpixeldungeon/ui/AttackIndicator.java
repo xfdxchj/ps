@@ -214,8 +214,18 @@ public class AttackIndicator extends Tag {
 	@Override
 	protected void onClick() {
 		super.onClick();
-		//END(修正·误点箭头导致乱走): 不再点击后自动寻路/攻击。
-		//只保留"显示当前目标"的功能，避免手滑点到就直接移动。
+		//==== END(修复·点击不能打怪) ====
+		//文档所有者反馈："战斗 UI 彻底失效，点击不能打怪。"
+		//
+		//根因：这里曾被清成空实现（提交 be4a665，当时以为是"点击后随机移动"）。
+		//但那个"点了就乱走"的箭头其实是 **ResumeIndicator**（Icons.ARROW +
+		//hero.resume()），不是本类。本类的点击是**正常的攻击/接近**动作：
+		//点一下锁定目标 = 走到它旁边并开打。
+		//
+		//现在恢复原版：点击 -> 对当前锁定目标执行 handle（相邻就攻击，不相邻就走过去）。
+		if (lastTarget != null){
+			Dungeon.hero.handle(lastTarget.pos);
+		}
 	}
 
 	@Override

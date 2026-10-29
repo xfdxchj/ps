@@ -567,6 +567,36 @@ abstract public class MissileWeapon extends Weapon {
 		
 		return damage;
 	}
+
+	/**
+	 * END(修复·枪枪爆头没生效): 本次攻击在"必定最大值"时应该打出的伤害。
+	 *
+	 * <p>不能直接用 {@link #max()} —— 那个只是**武器面板上限**，
+	 * 而 {@link #damageRoll(Char)} 还会额外加：
+	 * <ul>
+	 *   <li>力量溢出的随机加成（{@code 0~exStr}）—— 最大值时取满 {@code exStr}</li>
+	 *   <li>动量天赋的乘算</li>
+	 *   <li>augment 的伤害系数</li>
+	 * </ul>
+	 *
+	 * <p>所以"必定最大值"必须把这几项也按**最大值**算出来，
+	 * 否则上限比正常掷骰还小，{@code Math.max} 永远不生效 —— 这正是之前的表现。
+	 */
+	public int maxDamageRoll(Char owner){
+		int damage = augment.damageFactor(max());
+
+		if (owner instanceof Hero){
+			int exStr = ((Hero) owner).STR() - STRReq();
+			if (exStr > 0){
+				damage += exStr;   //随机加成取满
+			}
+			if (owner.buff(Momentum.class) != null && owner.buff(Momentum.class).freerunning()){
+				damage = Math.round(damage * (1f + 0.15f * ((Hero) owner).pointsInTalent(Talent.PROJECTILE_MOMENTUM)));
+			}
+		}
+
+		return damage;
+	}
 	
 	@Override
 	public void reset() {
