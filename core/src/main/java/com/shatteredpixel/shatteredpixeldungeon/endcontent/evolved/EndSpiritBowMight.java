@@ -33,7 +33,7 @@ public class EndSpiritBowMight extends SpiritBow implements EndModeWand {
 	private int mode = 0;                 //0=稳固本体(A),1=随机(B)
 	private boolean bodyChosen = false;   //锻造后是否已选定过本体(未定每次点击选本体都再弹)
 
-\t/** Steady mode adds +0.3 chance; random mode guarantees the selected proc. */
+	/** Steady mode adds +0.3 chance; random mode guarantees the selected proc. */
 	@Override
 	protected float enchantmentProcChanceBonus(){
 		return mode == 0 ? 0.3f : 0f;
