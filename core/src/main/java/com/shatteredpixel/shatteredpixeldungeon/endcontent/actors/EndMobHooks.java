@@ -32,4 +32,18 @@ public final class EndMobHooks implements Mob.ExtensionHooks {
 		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
 				.ChallengeEffects.goldenNoDrops();
 	}
+
+	@Override
+	public int effectiveExperienceMaxLevel(Mob mob, int maxLevel) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+				.ChallengeEffects.heroLevelCap() > com.shatteredpixel.shatteredpixeldungeon
+						.actors.hero.Hero.MAX_LEVEL ? Integer.MAX_VALUE : maxLevel;
+	}
+
+	@Override
+	public int overrideExperience(Mob mob, int experience) {
+		int challengeExperience = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+				.ChallengeEffects.crumblingExp(mob);
+		return challengeExperience > 0 ? challengeExperience : experience;
+	}
 }
