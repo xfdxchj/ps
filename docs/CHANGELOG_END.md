@@ -1,3 +1,5 @@
+> **当前状态说明（2026-12-11）**：本文是历史开发记录，不是当前功能清单。文中宝石物品、镶嵌、图鉴等内容属于曾经的实现记录；装备宝石系统现已删除，不属于当前版本功能。当前状态见 `docs/PROJECT_STATUS.md`。
+
 # 《破碎的像素地牢：终焉扩展》开发日志 (CHANGELOG)
 
 > 工程：`E:\破碎的地牢\_EndShatteredBuild`（官方 SPD 3.3.8 fork；包名沿用 `com.shatteredpixel.shatteredpixeldungeon`）
