@@ -191,6 +191,18 @@ import java.util.LinkedHashMap;
 
 public class Hero extends Char {
 
+	/** Optional hooks for challenge-specific hero progression rules. */
+	public interface ExtensionHooks {
+		boolean talentsDisabled();
+		int bonusTalentPoints(int tier);
+	}
+
+	private static ExtensionHooks extensionHooks;
+
+	public static void setExtensionHooks(ExtensionHooks hooks) {
+		extensionHooks = hooks;
+	}
+
 	{
 		actPriority = HERO_PRIO;
 		
@@ -387,8 +399,7 @@ public class Hero extends Char {
 		//==== END(挑战 147 就业紧张): 职业天赋全部失效 ====
 		//在这一个方法里返回 0，所有下游的 hasTalent() / 天赋加成一并失效 ——
 		//比在几十处逐个判断可靠得多，也不会漏掉任何一处。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.talentsDisabled()) {
+		if (extensionHooks != null && extensionHooks.talentsDisabled()) {
 			return 0;
 		}
 
@@ -514,8 +525,9 @@ public class Hero extends Char {
 		//==== END(挑战 146 醍醐灌顶): 每个天赋层级额外 +1 点 ====
 		//与神圣灵感药水**叠加**（不是覆盖）—— 两者来源不同，都该生效。
 		//与 147 就业紧张互斥（框架已强制置灰），不会同时生效。
-		bonus += com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.bonusTalentPoints(tier);
+		if (extensionHooks != null) {
+			bonus += extensionHooks.bonusTalentPoints(tier);
+		}
 
 		return bonus;
 	}
