@@ -3,8 +3,22 @@ package com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.Enchantment;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Blazing;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Blocking;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Blooming;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Chilling;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Corrupting;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Elastic;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Grim;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Kinetic;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Lucky;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Projecting;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Unstable;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Vampiric;
+import com.watabou.utils.Random;
+import com.watabou.utils.Reflection;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
@@ -156,44 +170,27 @@ public class EndSpiritBowMight extends EndSpiritBowBase implements EndModeWand {
 
 	/** 本弓可选/随机掷的候选(共 13 种，含恒动 Kinetic、索敌 Projecting、紊乱 Unstable 等；
 	 *  不再额外做数值加成——只有带真实触发判定的正面才在稳固命中吃到 activeAdd(=0.3)，非乘)。 */
-	private static final String[] CURATED_ENCHANTS = {
-			"Blazing","Chilling","Shocking",
-			"Blocking","Blooming","Corrupting","Elastic","Lucky",
-			"Vampiric","Grim","Unstable","Kinetic","Projecting"
+	@SuppressWarnings("unchecked")
+	private static final Class<? extends Enchantment>[] CURATED_ENCHANTS = new Class[]{
+			Blazing.class, Chilling.class, Shocking.class,
+			Blocking.class, Blooming.class, Corrupting.class, Elastic.class, Lucky.class,
+			Vampiric.class, Grim.class, Unstable.class, Kinetic.class, Projecting.class
 	};
 
 	private Enchantment curatedEnchantRoll(){
-		try {
-			String id = CURATED_ENCHANTS[ com.watabou.utils.Random.Int( CURATED_ENCHANTS.length ) ];
-			Class<?> c = Class.forName(
-					"com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments." + id );
-			return (Enchantment) com.watabou.utils.Reflection.newInstance( c );
-		} catch (Throwable t){
-			return null;
-		}
+		return Reflection.newInstance( CURATED_ENCHANTS[Random.Int( CURATED_ENCHANTS.length )] );
 	}
 
-	/** 从 13 种候选正向附魔中抽样(类不重复)，最多 n 个——保证选中本体必然被加法口覆盖。 */
+	/** 从候选正向附魔中无放回抽样，确保选项不重复且数量不超过候选池大小。 */
 	private Enchantment[] samplePositiveEnchantments( int n ){
-		ArrayList<Enchantment> got = new ArrayList<>();
-		int guard = 0;
-		while (got.size() < n && guard < 60 && got.size() < CURATED_ENCHANTS.length){
-			guard++;
-			Enchantment e = null;
-			try {
-				String id = CURATED_ENCHANTS[ com.watabou.utils.Random.Int( CURATED_ENCHANTS.length ) ];
-				Class<?> c = Class.forName(
-						"com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments." + id );
-				e = (Enchantment) com.watabou.utils.Reflection.newInstance( c );
-			} catch (Exception ignore){ continue; }
-			if (e == null) continue;
-			boolean dup = false;
-			for (Enchantment have : got){
-				if (have.getClass().equals(e.getClass())){ dup = true; break; }
-			}
-			if (!dup) got.add( e );
+		ArrayList<Class<? extends Enchantment>> pool = new ArrayList<>( java.util.Arrays.asList( CURATED_ENCHANTS ) );
+		ArrayList<Enchantment> selected = new ArrayList<>();
+		int count = Math.min( Math.max( 0, n ), pool.size() );
+		for (int i = 0; i < count; i++){
+			Class<? extends Enchantment> type = pool.remove( Random.Int( pool.size() ) );
+			selected.add( Reflection.newInstance( type ) );
 		}
-		return got.toArray( new Enchantment[0] );
+		return selected.toArray( new Enchantment[0] );
 	}
 
 	/* ---------------- 命中行为（双模式分流） ---------------- */
