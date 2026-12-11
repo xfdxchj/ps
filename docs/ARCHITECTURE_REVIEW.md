@@ -120,3 +120,6 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - The call remains inside the existing `alignment == ENEMY` branch and immediately before `rollToDropLoot()`. The callback order is unchanged; the hook receives the original death cause so weapon-kill attribution remains intact.
 - Bounty-gold calculation and dropping remain after `rollToDropLoot()`; kill talents remain after bounty handling; vanilla death processing and Soul Mark behavior remain after those steps. These were deliberately not folded into the new hook.
 - The hook is an orchestration boundary, not a claim that the death pipeline is fully decoupled. Explosion, hazard statistics, drop generation, bounty, talent triggers, and post-death effects remain at their original call sites.
+
+
+- The bounty reward amount is now queried through `Mob.ExtensionHooks.bountyGold(Mob)`; the adapter delegates to the challenge rule. The actual `Dungeon.level.drop(new Gold(...), pos)` operation remains in `Mob.die()` after ordinary loot, preserving world-drop placement and pickup behavior.
