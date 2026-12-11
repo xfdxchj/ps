@@ -48,6 +48,13 @@ This document records the first engineering pass over the custom Shattered Pixel
 - `Char.name()` now asks the optional hook for an override and falls back to the original `Messages.get(this, "name")` path when no override is supplied. This preserves the default name path and keeps the challenge-specific rule out of the base actor class.
 - This is a deliberately narrow first extraction. The remaining combat, damage, death, and status-effect integrations in `Char` are much more behavior-sensitive and are not treated as solved by this change.
 
+## Hero progression extension boundary
+
+- Added `Hero.ExtensionHooks` for two isolated challenge-driven progression rules: disabling talent effects and granting additional talent points per tier.
+- Added `EndHeroHooks` to delegate those decisions to `ChallengeEffects`, registered during game startup.
+- `pointsInTalent()` still returns zero before scanning the talent maps when the disable rule is active; `bonusTalentPoints()` still adds the challenge bonus after the existing Divine Inspiration bonus. The default fallback is neutral (talents remain enabled and no extra points are granted).
+- This extraction intentionally excludes combat calculations, turn processing, damage handling, and experience/level-cap logic, whose ordering and side effects require separate review.
+
 ## Recommended target architecture
 
 Keep the upstream engine and platform modules stable. Treat custom gameplay as feature modules inside the existing core module first; only split Gradle modules when dependency boundaries are proven and stable.
