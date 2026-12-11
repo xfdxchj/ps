@@ -27,13 +27,13 @@
 - 当前 `Weapon.java`、`Armor.java` 与 `Wand.java` 均已不再直接引用 `endcontent`；`Char.java` 的角色名称覆盖逻辑已迁移到 `Char.ExtensionHooks` / `EndCharHooks`；`Hero.java` 的天赋禁用与额外天赋点规则已迁移到 `Hero.ExtensionHooks` / `EndHeroHooks`。
 - `Armor.java` 的扩展行为已迁移到 `Armor.ExtensionHooks` / `EndArmorHooks`：护甲倍率、额外诅咒概率和随机附魔判定均由启动时注册的适配器提供。
 - `Wand.java` 的扩展行为已迁移到 `Wand.ExtensionHooks` / `EndWandHooks`：混乱法杖替换、法术连击判定和充能倍率均由启动时注册的适配器提供。原有调用时机保留：混乱替换在实际 `onZap` 前，法术连击在该次 `onZap` 后，充能倍率仍在原充能计算内；进化法杖 +20% 充能条件保留原有类名判定范围。
-- `Mob.java` 新增 `Mob.ExtensionHooks` / `EndMobHooks`，仅将轮回系统提供的怪物攻速与移速倍率迁出核心类；`attackDelay()` 仍以除法应用攻速倍率，`speed()` 仍在原版/飞升速度修正之后应用移速倍率。怪物生成、入场 HP 处理、AI、目标选择、攻击、伤害、经验掉落和外观规则仍留在 Mob 中，尚未整体解耦。
+- `Mob.java` 新增 `Mob.ExtensionHooks` / `EndMobHooks`，已迁出轮回系统提供的怪物攻速与移速倍率，以及普通怪物掉落倍率和普通物品掉落抑制开关。`attackDelay()` 仍以除法应用攻速倍率，`speed()` 仍在原版/飞升速度修正之后应用移速倍率；普通怪掉落倍率仍排除精英、Boss、小 Boss，并在财富戒指、赏金猎人、遗忘碎片加成之后应用；黄金地牢的抑制检查仍在普通掉落与财富戒指额外掉落之前。怪物生成、入场 HP 处理、AI、目标选择、攻击、伤害、经验奖励、击杀触发和外观规则仍留在 Mob 中，尚未整体解耦。
 - 因此，武器、护甲与法杖的第一轮解耦已经完成，`Char` 完成角色名称这一处低风险边界抽取，`Hero` 完成天赋规则这一小组边界抽取，`Mob` 完成攻速/移速两项数值边界抽取；`Char` 中大量战斗/伤害/死亡逻辑，以及 `Hero` 的其他战斗/回合/经验逻辑、`Mob` 的其他扩展依赖、`Dungeon` 的扩展依赖仍需逐项审查，不能把整个核心与扩展内容的依赖边界描述为已完成。
 
 ## 4. 后续审查优先级
 
 1. 先清理现行文档与已删除功能之间的冲突，历史记录保留但明确标记。
-2. Weapon、Armor、Wand 扩展钩子已完成；Char 名称覆盖、Hero 天赋规则、Mob 攻速/移速规则已抽取。下一步继续审查 `Mob`、`Char` 与 `Dungeon` 的直接扩展依赖，优先选取低风险、边界清晰的调用点。
+2. Weapon、Armor、Wand 扩展钩子已完成；Char 名称覆盖、Hero 天赋规则、Mob 攻速/移速与掉落规则已抽取。下一步继续审查 `Mob`、`Char` 与 `Dungeon` 的直接扩展依赖，优先选取低风险、边界清晰的调用点。
 3. 对重构影响到的战斗、装备生成、法杖充能和存档恢复路径做针对性回归；已有 20 多轮实际测试作为项目验证基础，不应被旧文档缺失所否定。
 4. 在新的扫描结果出来前，不使用旧 `DEADCODE_REPORT.md` 作为删除代码的依据。
 
