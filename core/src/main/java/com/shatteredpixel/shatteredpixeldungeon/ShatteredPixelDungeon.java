@@ -58,6 +58,8 @@ public class ShatteredPixelDungeon extends Game {
 	public void create() {
 		com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.setExtensionHooks(
 				new com.shatteredpixel.shatteredpixeldungeon.endcontent.weapons.EndWeaponHooks());
+		com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor.setExtensionHooks(
+				new com.shatteredpixel.shatteredpixeldungeon.endcontent.armor.EndArmorHooks());
 
 		//END(日志导出): 控制台全量日志也写进 pd_log.txt
 		com.shatteredpixel.shatteredpixeldungeon.endcontent.CrashLog.installConsoleTee();
