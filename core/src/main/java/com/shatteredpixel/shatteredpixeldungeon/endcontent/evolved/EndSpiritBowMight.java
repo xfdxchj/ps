@@ -23,7 +23,7 @@ import java.util.ArrayList;
  *        触发率超过 100% 时保留原附魔自身的溢出强化机制。
  *      - 模式 B「随机」：放弃本体、改为每击必触发一个候选池中的随机附魔。
  */
-public class EndSpiritBowMight extends SpiritBow implements EndModeWand {
+public class EndSpiritBowMight extends EndSpiritBowBase implements EndModeWand {
 
 	public static final String AC_SELECT = "END_MIGHT_SELECT";   // 在本弓窗口里弹 5选1(本体附魔)
 
@@ -52,11 +52,6 @@ public class EndSpiritBowMight extends SpiritBow implements EndModeWand {
 		return "进化·附魔灵弓：“随机附魔工匠”。先在锻造/背包中从全池正向附魔里 5 选 1 定出【本体附魔】，随后在背包-弓窗口可切两种用法：\n\n-稳固本体：每击按本体附魔本身正常强度触发；\n-随机附魔：每击打出一个全池【随机】附魔并弹名，含稀有在内。\n\n伤害比原版灵能弓高 20%，随角色等级成长；无法用升级卷轴强化。";
 	}
 
-	/** 进阶弓整体伤害比原版灵能弓高 20%（仍随角色等级成长、不可被升级卷轴）。 */
-	@Override
-	public int damageRoll( Char owner ){
-		return Math.round( super.damageRoll( owner ) * 1.2f );
-	}
 
 	@Override public int modeCount()          { return 2; }
 	@Override public int modeIndex()          { return mode; }
