@@ -107,6 +107,8 @@ public abstract class Mob extends Char {
 	public interface ExtensionHooks {
 		float attackSpeedMultiplier(Mob mob);
 		float movementSpeedMultiplier(Mob mob);
+		float monsterDropMultiplier(Mob mob);
+		boolean suppressItemDrops(Mob mob);
 	}
 
 	private static ExtensionHooks extensionHooks;
@@ -1676,9 +1678,8 @@ public abstract class Mob extends Char {
 		boolean isSpecial = !buffs(ChampionEnemy.class).isEmpty()
 				|| Char.hasProp(this, Char.Property.BOSS)
 				|| Char.hasProp(this, Char.Property.MINIBOSS);
-		if (!isSpecial) {
-			chance *= com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.monsterDropMultiplier();
+		if (!isSpecial && extensionHooks != null) {
+			chance *= extensionHooks.monsterDropMultiplier(this);
 		}
 
 		return chance;
@@ -1695,8 +1696,7 @@ public abstract class Mob extends Char {
 		//
 		//注意：Boss 的**任务掉落**（天狗面具等）走的是 level.dropToDrop 之外的
 		//路径（Boss 自己的 die() 里直接 drop），所以这里拦住不影响主线。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.goldenNoDrops()) {
+		if (extensionHooks != null && extensionHooks.suppressItemDrops(this)) {
 			return;
 		}
 
