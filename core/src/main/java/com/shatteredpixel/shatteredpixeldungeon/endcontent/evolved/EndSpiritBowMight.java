@@ -19,7 +19,7 @@ import java.util.ArrayList;
  *  1. 锻造时可在本弓详情里从【正面向附魔全池随机抽 5 个】选 1 个写成“本体附魔”(enchantment)。
  *  2. 双模式(背包-本弓窗口里一排按钮手动来回切、可存档)：
  *      - 模式 A「稳固」：触发【本体附魔】，并给这把弓一个“+50% 奥术戒”等价加成
- *        (在 Weapon.Enchantment.genericProcChanceMultiplier 对当局只为本模式叠加 +0.5)，
+ *        (在 Weapon.Enchantment.genericProcChanceMultiplier 对当局只为本模式叠加 +0.3)，
  *        本体大多数时候会必然触发、>100% 溢出再自然变强。
  *      - 模式 B「随机」：放弃本体、改为每击必触发一个全池【随机附魔】(含稀有)。
  */
@@ -226,7 +226,7 @@ public class EndSpiritBowMight extends SpiritBow implements EndModeWand {
 				}
 			}
 		} else {
-			//模式 A(稳固)：仅给本体触发概率+0.5(加法、不乘、不加幅)后走本体正常一次。
+			//模式 A(稳固)：仅给本体触发概率+0.3(加法、不乘、不加幅)后走本体正常一次。
 			setHitAdditive( 0.3f );   //稳固：加法触发 +0.3(百分点)
 			try { damage = super.proc( attacker, defender, damage ); }
 			finally { setHitAdditive( 0f ); }
