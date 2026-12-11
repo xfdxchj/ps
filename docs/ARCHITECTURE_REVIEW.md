@@ -84,3 +84,11 @@ core
 ## Validation status
 
 The repository CI is the source of truth for compilation. Several earlier commits in this branch passed desktop and Android builds. The first extension-hook commits exposed an incomplete interface contract in CI; that contract has since been completed. The Wand-hook pass and its accompanying documentation passed the desktop and Android CI workflow in run `48807382405`. No claim of in-game regression testing is made by this document.
+
+
+## Mob stat extension boundary
+
+- Added `Mob.ExtensionHooks` for the two progression modifiers that only affect the final mob attack interval and movement speed.
+- Added `EndMobHooks` to delegate those values to `Reincarnation`, and registered it during startup.
+- `Mob.attackDelay()` still applies the modifier by dividing the base delay, while `Mob.speed()` still applies the modifier after the vanilla/Ascension speed calculation. The calculations remain at their original call sites and in their original order.
+- The hooks are neutral when no adapter is registered. This is a narrow extraction only: mob spawning, HP setup, AI, targeting, attacks, damage, rewards, and visual challenge rules remain in `Mob` pending separate behavior review.
