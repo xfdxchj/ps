@@ -114,7 +114,7 @@ public class EndSpiritBowSummon extends SpiritBow {
 	}
 
 	private boolean freeToDrop( int c ){
-\t\treturn Dungeon.level != null && Dungeon.level.insideMap( c )
+		return Dungeon.level != null && Dungeon.level.insideMap( c )
 				&& !Dungeon.level.solid[c]
 				&& Dungeon.level.passable[c]
 				&& Actor.findChar( c ) == null;
