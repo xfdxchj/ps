@@ -89,6 +89,36 @@ import java.util.Arrays;
 
 abstract public class Weapon extends KindOfWeapon {
 
+	/*
+	 * The enchantment API historically receives only the attacker when it
+	 * calculates proc chance. Keep the weapon context scoped to the actual
+	 * enchantment call so custom weapons can contribute bonuses without
+	 * global flags leaking into unrelated attacks.
+	 */
+	private static final ThreadLocal<Weapon> ACTIVE_ENCHANTMENT_WEAPON = new ThreadLocal<>();
+
+	/** Executes an enchantment with this weapon as its scoped calculation context. */
+	protected final int procEnchantment( Enchantment effect, Char attacker, Char defender, int damage ){
+		Weapon previous = ACTIVE_ENCHANTMENT_WEAPON.get();
+		ACTIVE_ENCHANTMENT_WEAPON.set( this );
+		try {
+			return effect.proc( this, attacker, defender, damage );
+		} finally {
+			if (previous == null) ACTIVE_ENCHANTMENT_WEAPON.remove();
+			else ACTIVE_ENCHANTMENT_WEAPON.set( previous );
+		}
+	}
+
+	/** Extra additive enchantment chance supplied by a weapon during its own proc. */
+	protected float enchantmentProcChanceBonus(){
+		return 0f;
+	}
+
+	/** Whether this weapon guarantees its active enchantment during the current proc. */
+	protected boolean forceEnchantmentProc(){
+		return false;
+	}
+
 	public float    ACC = 1f;	// Accuracy modifier
 	public float	DLY	= 1f;	// Speed modifier
 	public int      RCH = 1;    // Reach modifier (only applies to melee hits)
@@ -177,13 +207,13 @@ abstract public class Weapon extends KindOfWeapon {
 					&& attacker.buff(HolyWeapon.HolyWepBuff.class) != null){
 				if (enchantment != null &&
 						(((Hero) attacker).subClass == HeroSubClass.PALADIN || hasCurseEnchant())){
-					damage = enchantment.proc(this, attacker, defender, damage);
+					damage = procEnchantment( enchantment, attacker, defender, damage );
 					if (defender.alignment == Char.Alignment.ALLY && !wasAlly){
 						becameAlly = true;
 					}
 				}
 				if (defender.isAlive() && !becameAlly && trinityEnchant != null){
-					damage = trinityEnchant.proc(this, attacker, defender, damage);
+					damage = procEnchantment( trinityEnchant, attacker, defender, damage );
 				}
 				if (defender.isAlive() && !becameAlly) {
 					int dmg = ((Hero) attacker).subClass == HeroSubClass.PALADIN ? 6 : 2;
@@ -192,14 +222,14 @@ abstract public class Weapon extends KindOfWeapon {
 
 			} else {
 				if (enchantment != null) {
-					damage = enchantment.proc(this, attacker, defender, damage);
+					damage = procEnchantment( enchantment, attacker, defender, damage );
 					if (defender.alignment == Char.Alignment.ALLY && !wasAlly) {
 						becameAlly = true;
 					}
 				}
 
 				if (defender.isAlive() && !becameAlly && trinityEnchant != null){
-					damage = trinityEnchant.proc(this, attacker, defender, damage);
+					damage = procEnchantment( trinityEnchant, attacker, defender, damage );
 				}
 			}
 
@@ -707,19 +737,21 @@ abstract public class Weapon extends KindOfWeapon {
 				multi += 0.2f;
 			}
 
-			//END 成品弓① 附魔灵弓：命中(forceDuringHit)期间任何本体/选中附魔 必触发。
-			//Might.proc 会置位 static，使此处把 genericProcChanceMultiplier 顶到足够大，
-			//从而各附魔内部 Random 判定必成功；不再依赖查找 equipped 槽位。
-			if (com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EndSpiritBowMight.forcingNow()){
-				multi = Math.max( multi, 100f );
+			Weapon activeWeapon = ACTIVE_ENCHANTMENT_WEAPON.get();
+			if (activeWeapon != null){
+				multi += activeWeapon.enchantmentProcChanceBonus();
+				if (activeWeapon.forceEnchantmentProc()){
+					multi = Math.max( multi, 100f );
+				}
 			}
 
 			return multi;
 		}
 
-		/** 正向附魔判定时可叠加的“加法触发概率”(当前 Might 稳固命中时为 +0.5，否则 0；非乘)。 */
+		/** Additive chance bonus supplied by the weapon whose enchantment is executing. */
 		public static float activeChanceAdd() {
-			return com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EndSpiritBowMight.activeAdd();
+			Weapon activeWeapon = ACTIVE_ENCHANTMENT_WEAPON.get();
+			return activeWeapon == null ? 0f : activeWeapon.enchantmentProcChanceBonus();
 		}
 
 		public String name() {
