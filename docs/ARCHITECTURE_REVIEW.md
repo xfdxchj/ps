@@ -102,3 +102,12 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - The no-item-drops check remains at the start of `rollToDropLoot()`, before the ordinary loot and Ring of Wealth bonus-drop sections. The existing early return and downstream coin handling are not rearranged.
 - No loot rolls, item generation, stolen-loot checks, Lucky procs, Soul Mark behavior, or boss-specific quest drops were moved.
 - As with the other Mob hooks, an unregistered adapter means a neutral multiplier (1) and no suppression.
+
+
+## Mob experience extension boundary
+
+- Extended `Mob.ExtensionHooks` with the effective experience-level-cap and experience-override decisions.
+- `EndMobHooks` delegates the level-cap exception to the challenge level-cap rule and the positive experience replacement to the crumbling challenge rule.
+- `Mob.destroy()` retains ownership of the full reward sequence: vanilla level eligibility is still evaluated first, the challenge replacement still applies only when the initial experience is positive, Ascension's zero-experience fallback still runs afterward, and status display / `Hero.earnExp()` / Monk energy remain in their original order.
+- The adapter-free fallback preserves the ordinary `maxLvl` check and leaves the initially calculated experience unchanged.
+- No kill callbacks, loot, bounty gold, kill talents, death effects, or post-death Soul Mark behavior were moved. Those paths remain coupled to ordering-sensitive death processing and need separate review.
