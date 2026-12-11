@@ -115,7 +115,7 @@ abstract public class Weapon extends KindOfWeapon {
 	private static final ThreadLocal<Weapon> ACTIVE_ENCHANTMENT_WEAPON = new ThreadLocal<>();
 
 	/** Executes an enchantment with this weapon as its scoped calculation context. */
-	protected final int procEnchantment( Enchantment effect, Char attacker, Char defender, int damage ){
+	public final int procEnchantment( Enchantment effect, Char attacker, Char defender, int damage ){
 		Weapon previous = ACTIVE_ENCHANTMENT_WEAPON.get();
 		ACTIVE_ENCHANTMENT_WEAPON.set( this );
 		try {
