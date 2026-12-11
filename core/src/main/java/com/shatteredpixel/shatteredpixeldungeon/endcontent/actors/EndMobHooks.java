@@ -48,6 +48,12 @@ public final class EndMobHooks implements Mob.ExtensionHooks {
 	}
 
 	@Override
+	public int bountyGold(Mob mob) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+				.ChallengeEffects.bountyGoldFor(mob);
+	}
+
+	@Override
 	public void onEnemyDeathBeforeLoot(Mob mob, Object cause) {
 		// Keep the original Mob.die() order: stolen-gold return, weapon-kill
 		// progression, Grimm souls, necromancer spawn, then vengeful-soul record.
