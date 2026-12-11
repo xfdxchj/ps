@@ -1,3 +1,5 @@
+> **当前状态说明（2026-12-11）**：本文件包含已取消/已删除功能的历史规划。装备宝石系统已从当前游戏中删除，以下宝石相关设计和里程碑不代表现行功能，也不应作为当前待办。当前功能请以代码和 `docs/PROJECT_STATUS.md` 为准。
+
 # 《破碎的像素地牢：终焉扩展》实现路线图
 _Shattered Pixel Dungeon: End — implementation roadmap_
 
