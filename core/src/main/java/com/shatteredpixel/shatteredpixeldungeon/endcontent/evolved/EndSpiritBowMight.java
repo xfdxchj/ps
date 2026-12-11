@@ -233,7 +233,7 @@ public class EndSpiritBowMight extends EndSpiritBowBase implements EndModeWand {
 	@Override
 	public void restoreFromBundle( Bundle bundle ){
 		super.restoreFromBundle( bundle );
-		if (bundle.contains( MODE_KEY ))   mode = bundle.getInt( MODE_KEY );
+		if (bundle.contains( MODE_KEY ))   setModeIndex( bundle.getInt( MODE_KEY ) );
 		if (bundle.contains( INIT_CHOSEN )) bodyChosen = bundle.getBoolean( INIT_CHOSEN );
 	}
 }
