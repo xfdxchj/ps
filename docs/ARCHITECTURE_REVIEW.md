@@ -1,0 +1,54 @@
+# Architecture Review and Refactoring Direction
+
+This document records the first engineering pass over the custom Shattered Pixel Dungeon fork. The intent is to preserve the upstream game loop and save format while making custom gameplay systems safer to extend.
+
+## Current structural risks
+
+1. **Custom combat state leaked through global flags.** The evolved enchantment bow used static mutable flags to change the chance calculation inside the base weapon class. A nested proc or an unrelated attack on the same frame could observe that state.
+2. **Feature implementations were duplicated.** The three evolved spirit bows repeated the same damage scaling and could drift apart during later balance changes.
+3. **String-based reflection was used for a fixed set of enchantments.** The curated pool used class-name strings and called Class.forName during gameplay. This turns simple compile-time references into runtime failure points.
+4. **Summon placement had an unsafe fallback.** If no adjacent cell was available, the old implementation fell back to the victim's cell, which could already be occupied. Linear neighbour offsets could also wrap across a row boundary.
+5. **A registry promised stable ordering while using HashMap.** The evolved-wand list was documented as preserving registration order, but HashMap does not guarantee it.
+6. **Build verification is asynchronous.** The repository's CI compiles desktop and Android targets. A successful desktop task alone is not proof that the Android package or in-game behavior is correct.
+
+## Changes in this pass
+
+- Replaced the evolved bow's global forcingDuringHit / additiveDuringHit flags with a scoped weapon-proc context in Weapon. The context is restored in finally, including nested enchantment calls.
+- Moved the evolved bow's chance bonus and forced-proc behavior behind overridable weapon methods. The base enchantment system no longer imports or names EndSpiritBowMight.
+- Kept the additive +0.3 chance bonus in the additive chance path only, avoiding double-counting it in the generic multiplier.
+- Added EndSpiritBowBase to own the shared 1.2x damage scaling for evolved bows.
+- Replaced the curated enchantment string list with typed class references and changed the 5-choice selection to sampling without replacement.
+- Removed temporary combat debug output from the evolved bow implementations.
+- Made summon creation fail safely when no valid cell exists and prevented neighbour offsets from wrapping across map edges.
+- Removed temporary summon debug output.
+- Changed the evolved-wand registry to LinkedHashMap and made its lookup return type precise and null-safe.
+
+## Recommended target architecture
+
+Keep the upstream engine and platform modules stable. Treat custom gameplay as feature modules inside the existing core module first; only split Gradle modules when dependency boundaries are proven and stable.
+
+```text
+core
+├── upstream game loop, actors, levels, items, UI
+└── endcontent
+    ├── api          shared extension contracts and event context
+    ├── combat       weapon/enchantment combat extensions
+    ├── weapons      custom weapons, suffixes, durability
+    ├── wands        evolved wands and their registry
+    ├── challenges  challenge definitions and effects
+    ├── items       custom items and recipes
+    └── persistence save migration and namespaced extension data
+```
+
+### Next refactoring stages
+
+1. **Extension boundary:** continue removing direct endcontent references from upstream classes. Prefer small interfaces registered once during game startup over per-feature hard-coded imports.
+2. **Namespaced item data:** consolidate custom weapon fields into a versioned extension data object. Preserve existing Bundle keys during migration so old saves remain readable.
+3. **Combat event contract:** standardize attack phases (before hit, after damage, after kill) and make delayed effects use explicit immutable snapshots rather than capturing mutable combat state implicitly.
+4. **Typed registries:** replace string class names and scattered registration logic with typed registries that validate entries during startup.
+5. **Verification:** add focused tests for pure registries, selection logic, damage calculations, and save migration; keep desktop and Android CI builds as required gates.
+6. **Gameplay regression pass:** verify old saves, ranged attacks, enchantment interactions, boss exclusions, summon placement, and Android runtime behavior before merging.
+
+## Validation status
+
+The repository CI is the source of truth for compilation. The desktop compile/distribution task has passed on an intermediate commit in this branch; the latest branch commit still needs its own completed desktop and Android run. No claim of in-game regression testing is made by this document.
