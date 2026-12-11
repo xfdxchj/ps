@@ -59,7 +59,6 @@ public class EndSpiritBowSummon extends SpiritBow {
 			@Override
 			protected boolean act() {
 				if (!victim.isAlive() && victim instanceof Mob && Random.Float() < SUMMON_CHANCE){
-					System.out.println("[SUMMON] 触发 20% 复刻被杀怪"); //临调试
 					spawnCopyOfAlly( (Mob) victim );
 				}
 				Actor.remove(this);
@@ -73,34 +72,31 @@ public class EndSpiritBowSummon extends SpiritBow {
 	/** 复制一只同款被杀怪为友军，生命压到 ~30% HT；Boss 及无法实例化的跳过。 */
 	private void spawnCopyOfAlly( Mob proto ){
 		//排 Boss(及 Boss 化/首领类)
-		if (botBlocked( proto )){
-			System.out.println("[SUMMON] skip boss/not-clonable"); //临调试
+		if (isBoss( proto )){
 			return;
 		}
+
+		int atPos = nearFreeCell( proto.pos );
+		if (atPos < 0) return;
 
 		Mob copy;
 		try {
 			copy = (Mob) com.watabou.utils.Reflection.newInstance( proto.getClass() );
 		} catch (Exception e) {
-			System.out.println("[SUMMON] copy-fail "+proto.getClass().getSimpleName()); //临调试
 			return;
 		}
 		if (copy == null) return;
 
-		int atPos = nearFreeCell( proto.pos );
-		copy.alignment  = Char.Alignment.ALLY;   //友方
-		try { copy.state = copy.HUNTING; } catch (Throwable ignore){}
+		copy.alignment = Char.Alignment.ALLY;
+		copy.state = copy.HUNTING;
+		copy.HP = Math.max( 1, Math.round( copy.HT * 0.30f ) );
 
 		GameScene.add( copy );
 		ScrollOfTeleportation.appear( copy, atPos );
-		copy.HP = Math.max( 1, Math.round( copy.HT * 0.30f ) );  //生命~30%
-		copy.HT = Math.max( copy.HT, copy.HP );
 
-		System.out.println("[SUMMON] 已复制友军 "+copy.getClass().getSimpleName()
-				+" hp="+copy.HP+"/"+copy.HT+" ally="+(copy.alignment==Char.Alignment.ALLY)); //临调试
 	}
 
-	private boolean botBlocked( Mob m ){
+	private boolean isBoss( Mob m ){
 		if (Char.hasProp(m, com.shatteredpixel.shatteredpixeldungeon.actors.Char.Property.BOSS)) return true;
 		//部分特殊占位(雕像/伪宝)本能生成无意义，留给防御性
 		return false;
@@ -114,11 +110,11 @@ public class EndSpiritBowSummon extends SpiritBow {
 			int c = atPos + n;
 			if (freeToDrop( c )) cands.add( c );
 		}
-		return cands.isEmpty() ? atPos : Random.element( cands );
+		return cands.isEmpty() ? -1 : Random.element( cands );
 	}
 
 	private boolean freeToDrop( int c ){
-		return Dungeon.level != null && Dungeon.level.insideMap( c )
+\t\treturn Dungeon.level != null && Dungeon.level.insideMap( c )
 				&& !Dungeon.level.solid[c]
 				&& Dungeon.level.passable[c]
 				&& Actor.findChar( c ) == null;
