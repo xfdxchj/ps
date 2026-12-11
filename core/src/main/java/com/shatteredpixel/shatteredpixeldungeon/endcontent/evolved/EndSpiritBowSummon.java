@@ -98,6 +98,8 @@ public class EndSpiritBowSummon extends EndSpiritBowBase {
 
 	/** 在 atPos 附近挑一个可站且无人占用的格子放复制体。 */
 	private int nearFreeCell( int atPos ){
+		if (Dungeon.level == null || !Dungeon.level.insideMap( atPos )) return -1;
+
 		ArrayList<Integer> cands = new ArrayList<>();
 		if (freeToDrop( atPos )) cands.add( atPos );
 		int width = Dungeon.level.width();
