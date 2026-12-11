@@ -24,7 +24,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfRegrowth;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfTransfusion;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class EndWandEvolution {
@@ -33,7 +33,7 @@ public final class EndWandEvolution {
     public static final int MIN_EVOLUTION_LEVEL = 8;
 
     /** 由“来源法杖类型”索引到“其进化后所成新法杖”。 */
-    private static final Map<Class<? extends Wand>, Class<? extends Wand>> REGISTRY = new HashMap<>();
+    private static final Map<Class<? extends Wand>, Class<? extends Wand>> REGISTRY = new LinkedHashMap<>();
     static {
         REGISTRY.put(WandOfMagicMissile.class, EvolvedWandOfMagicMissile.class);
         REGISTRY.put(WandOfFireblast.class,    EvolvedWandOfFireblast.class);
@@ -67,7 +67,7 @@ public final class EndWandEvolution {
     /**
      * 把一支(达标)源法杖“蜕变”成进化版新法杖。
      * @return 构造出的进化法杖,等级/剩余充能尽量保留(等级归零与否的设计见开发.txt,若走 M2 的二段归零,
-     *         在锻造流程处自行 level(0) 清除即可)；若源法杖无进化项或不足 8 级则返回 null。
+     *         在锻造流程处自行 level(0) 清除即可)；若源法杖无进化项则返回 null。
      */
     public static Wand evolve( Wand source ){
         if (source == null || !isEligible(source)) return null;
