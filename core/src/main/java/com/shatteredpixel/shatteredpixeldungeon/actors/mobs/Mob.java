@@ -111,6 +111,7 @@ public abstract class Mob extends Char {
 		boolean suppressItemDrops(Mob mob);
 		int effectiveExperienceMaxLevel(Mob mob, int maxLevel);
 		int overrideExperience(Mob mob, int experience);
+		void onEnemyDeathBeforeLoot(Mob mob, Object cause);
 	}
 
 	private static ExtensionHooks extensionHooks;
@@ -1559,40 +1560,9 @@ public abstract class Mob extends Char {
 				detonateOnDeath();
 			}
 
-			//==== END(挑战 87 盗贼鼠群): 击杀带赃款的怪 → 双倍返还 ====
-			//放在 rollToDropLoot 之前：返还是"把偷走的钱还回来"，
-			//不是掉落物，所以不走掉落管线（否则会被 35/36/47/48 等
-			//掉落倍率规则影响，那就偏离"返还"的语义了）。
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.onThiefKilled(this);
-
-			//==== END(挑战 108 装备觉醒): 武器击杀计数 ====
-			//原表："武器击杀 50 后觉醒，获得一条随机附魔词缀"。
-			//只统计玩家用武器造成的击杀；法术/陷阱/环境致死不计。
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.onMobKilledForAwakening(this, cause);
-
-			//==== END(挑战 126 格林之心): 杀怪得黑之魂 ====
-			//这条与 108 无关，是独立的成长系统（126 关闭了经验，改为攒魂）。
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-					.BlackSoul.onMobKilled(this);
-
-			//==== END(挑战 77 亡灵法师): 死亡后 20% 留下幽灵 ====
-			//原表："怪物死亡后 20% 变成幽灵"
-			//在原地生成一只真幽灵（而不是像 73 那样就地改造自己 ——
-			//那时它已经死了，改造没有意义）。
-			if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.rollNecromancer(this)) {
-				com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-						.ChallengeEffects.spawnWraithAt(pos);
+			if (extensionHooks != null) {
+				extensionHooks.onEnemyDeathBeforeLoot(this, cause);
 			}
-
-			//==== END(挑战 86 复仇之魂): 10% 在下一层复仇 ====
-			//原表："被击杀怪物 10% 概率在下一层以幽灵形式复仇"
-			//这里只**记账**，真正的生成发生在进入下一层时
-			//（Level.create() 调 consumeVengefulSouls）。
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.rollVengefulSoul(this);
 
 			rollToDropLoot();
 
