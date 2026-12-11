@@ -22,13 +22,12 @@
 
 ## 3. 当前重构分支状态
 
-- `refactor/core-architecture-pass-1` 相对 `main`：ahead 30，behind 0。
+- `refactor/core-architecture-pass-1` 相对 `main`：ahead 40，behind 0。
 - 本轮架构工作主要涉及武器扩展钩子、附魔调用上下文、进化灵能弓公共逻辑和进化法杖注册表。
 - 当前 `Weapon.java` 与 `Armor.java` 均已不再直接引用 `endcontent`。
 - `Armor.java` 的扩展行为已迁移到 `Armor.ExtensionHooks` / `EndArmorHooks`：护甲倍率、额外诅咒概率和随机附魔判定均由启动时注册的适配器提供。
 - `Wand.java` 仍直接调用混乱法杖、法术连击、咒术充能、戒指词条充能倍率，并通过类名判断进化法杖充能加成。
-- `Wand.java` 仍直接调用混乱法杖、法术连击、咒术充能、戒指词条充能倍率，并通过类名判断进化法杖充能加成。
-- 因此，第一轮武器解耦已经完成，但不能把整个核心与扩展内容的依赖边界描述为已完成。
+- 因此，武器与护甲的第一轮解耦已经完成，但不能把整个核心与扩展内容的依赖边界描述为已完成。
 
 ## 4. 后续审查优先级
 
