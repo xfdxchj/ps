@@ -15,7 +15,7 @@ import java.util.ArrayList;
  * 额外：雷鸣灵弓自身攻击速度 +50%（它射得比普通灵能弓快一半）；
  * 通过 speedMultiplier(owner) ×1.5 -> Weapon.delayFactor = baseDelay / speedMultiplier 自动变快。
  */
-public class EndSpiritBowStorm extends SpiritBow {
+public class EndSpiritBowStorm extends EndSpiritBowBase {
 
 	@Override public String name() { return "雷鸣灵弓"; }
 
@@ -30,11 +30,6 @@ public class EndSpiritBowStorm extends SpiritBow {
 		return super.speedMultiplier( owner ) * 1.5f;
 	}
 
-	/** 进阶弓整体伤害比原版灵能弓高 20%（随角色等级成长、不可用升级卷轴）。 */
-	@Override
-	public int damageRoll( Char owner ){
-		return Math.round( super.damageRoll( owner ) * 1.2f );
-	}
 
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {
