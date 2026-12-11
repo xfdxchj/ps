@@ -109,6 +109,8 @@ public abstract class Mob extends Char {
 		float movementSpeedMultiplier(Mob mob);
 		float monsterDropMultiplier(Mob mob);
 		boolean suppressItemDrops(Mob mob);
+		int effectiveExperienceMaxLevel(Mob mob, int maxLevel);
+		int overrideExperience(Mob mob, int experience);
 	}
 
 	private static ExtensionHooks extensionHooks;
@@ -1426,11 +1428,8 @@ public abstract class Mob extends Char {
 				//
 				//所以勾选 209 时，把这条关卡一并解除（给一个足够大的 maxLvl）。
 				//玩家等级超过怪物时按原版照常给经验（不再判 0）。
-				int effectiveMaxLvl = maxLvl;
-				if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-						.ChallengeEffects.heroLevelCap() > Hero.MAX_LEVEL) {
-					effectiveMaxLvl = Integer.MAX_VALUE;
-				}
+				int effectiveMaxLvl = extensionHooks == null
+						? maxLvl : extensionHooks.effectiveExperienceMaxLevel(this, maxLvl);
 				int exp = Dungeon.hero.lvl <= effectiveMaxLvl ? EXP : 0;
 
 				//==== END(修复·牢地碎破经验没对调) ====
@@ -1442,12 +1441,8 @@ public abstract class Mob extends Char {
 				//
 				//放在这里（"该给多少经验"刚算出来、还没发给玩家之前）：
 				//这样它走得是同一套"经验上限判定"之后的最终值。
-				if (exp > 0) {
-					int crumbling = com.shatteredpixel.shatteredpixeldungeon
-							.endcontent.challenge.ChallengeEffects.crumblingExp(this);
-					if (crumbling > 0) {
-						exp = crumbling;
-					}
+				if (exp > 0 && extensionHooks != null) {
+					exp = extensionHooks.overrideExperience(this, exp);
 				}
 
 				//during ascent, under-levelled enemies grant 10 xp each until level 30
