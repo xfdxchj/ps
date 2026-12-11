@@ -20,4 +20,16 @@ public final class EndMobHooks implements Mob.ExtensionHooks {
 	public float movementSpeedMultiplier(Mob mob) {
 		return Reincarnation.mobSpeedMultiplier();
 	}
+
+	@Override
+	public float monsterDropMultiplier(Mob mob) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+				.ChallengeEffects.monsterDropMultiplier();
+	}
+
+	@Override
+	public boolean suppressItemDrops(Mob mob) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+				.ChallengeEffects.goldenNoDrops();
+	}
 }
