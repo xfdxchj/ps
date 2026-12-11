@@ -19,7 +19,7 @@ import java.util.ArrayList;
  *  1. 锻造时可在本弓详情里从【正面向附魔全池随机抽 5 个】选 1 个写成“本体附魔”(enchantment)。
  *  2. 双模式(背包-本弓窗口里一排按钮手动来回切、可存档)：
  *      - 模式 A「稳固」：触发【本体附魔】，并给这把弓一个“+50% 奥术戒”等价加成
- *        (在 Weapon.Enchantment.genericProcChanceMultiplier 对当局只为本模式叠加 +0.5)，
+ *        (在 Weapon.Enchantment.genericProcChanceMultiplier 对当局只为本模式叠加 +0.3)，
  *        本体大多数时候会必然触发、>100% 溢出再自然变强。
  *      - 模式 B「随机」：放弃本体、改为每击必触发一个全池【随机附魔】(含稀有)。
  */
@@ -49,7 +49,7 @@ public class EndSpiritBowMight extends SpiritBow implements EndModeWand {
 
 	@Override
 	public String desc() {
-		return "进化·附魔灵弓：“随机附魔工匠”。先在锻造/背包中从全池正向附魔里 5 选 1 定出【本体附魔】，随后在背包-弓窗口可切两种用法：\n\n-稳固本体：每击按本体附魔本身正常强度触发；\n-随机附魔：每击打出一个全池【随机】附魔并弹名，含稀有在内。\n\n伤害比原版灵能弓高 20%，随角色等级成长；无法用升级卷轴强化。";
+		return "进化·附魔灵弓：“随机附魔工匠”。先在锻造/背包中从正向附魔池里 5 选 1 定出【本体附魔】，随后在背包-弓窗口可切两种用法：\n\n-稳固本体：每击按本体附魔本身正常强度触发；\n-随机附魔：每击打出一个全池【随机】附魔并弹名，含稀有在内。\n\n伤害比原版灵能弓高 20%，随角色等级成长；无法用升级卷轴强化。";
 	}
 
 	/** 进阶弓整体伤害比原版灵能弓高 20%（仍随角色等级成长、不可被升级卷轴）。 */
@@ -178,7 +178,7 @@ public class EndSpiritBowMight extends SpiritBow implements EndModeWand {
 		}
 	}
 
-	/** 从 8 种“可感、支援加法触发”的附魔中抽样(类不重复)，最多 n 个——保证选中本体必然被加法口覆盖。 */
+	/** 从 13 种“可感、支援加法触发”的附魔中抽样(类不重复)，最多 n 个——保证选中本体必然被加法口覆盖。 */
 	private Enchantment[] samplePositiveEnchantments( int n ){
 		ArrayList<Enchantment> got = new ArrayList<>();
 		int guard = 0;
@@ -205,12 +205,8 @@ public class EndSpiritBowMight extends SpiritBow implements EndModeWand {
 	@Override
 	public int proc( Char attacker, Char defender, int damage ){
 
-		if (defender != null){
-			System.out.println("[MIGHT] mode="+mode+" body="+(enchantment!=null?enchantment.getClass().getSimpleName():"none")+" dmg="+damage); //临调试
-		}
-
 		if ( mode == 1 ){
-			//模式 B(随机)：每击都掷一个 8 种可感随机附魔并(force)保证该发成功，弹出名字。
+			//模式 B(随机)：每击都掷一个 13 种可感随机附魔并(force)保证该发成功，弹出名字。
 			Enchantment carried = enchantment;
 			if (carried != null) enchantment = null;
 			try {
@@ -230,7 +226,7 @@ public class EndSpiritBowMight extends SpiritBow implements EndModeWand {
 				}
 			}
 		} else {
-			//模式 A(稳固)：仅给本体触发概率+0.5(加法、不乘、不加幅)后走本体正常一次。
+			//模式 A(稳固)：仅给本体触发概率+0.3(加法、不乘、不加幅)后走本体正常一次。
 			setHitAdditive( 0.3f );   //稳固：加法触发 +0.3(百分点)
 			try { damage = super.proc( attacker, defender, damage ); }
 			finally { setHitAdditive( 0f ); }

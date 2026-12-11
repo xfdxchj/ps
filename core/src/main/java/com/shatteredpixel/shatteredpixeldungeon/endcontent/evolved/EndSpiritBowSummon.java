@@ -59,7 +59,6 @@ public class EndSpiritBowSummon extends SpiritBow {
 			@Override
 			protected boolean act() {
 				if (!victim.isAlive() && victim instanceof Mob && Random.Float() < SUMMON_CHANCE){
-					System.out.println("[SUMMON] 触发 20% 复刻被杀怪"); //临调试
 					spawnCopyOfAlly( (Mob) victim );
 				}
 				Actor.remove(this);
@@ -74,7 +73,6 @@ public class EndSpiritBowSummon extends SpiritBow {
 	private void spawnCopyOfAlly( Mob proto ){
 		//排 Boss(及 Boss 化/首领类)
 		if (botBlocked( proto )){
-			System.out.println("[SUMMON] skip boss/not-clonable"); //临调试
 			return;
 		}
 
@@ -82,7 +80,6 @@ public class EndSpiritBowSummon extends SpiritBow {
 		try {
 			copy = (Mob) com.watabou.utils.Reflection.newInstance( proto.getClass() );
 		} catch (Exception e) {
-			System.out.println("[SUMMON] copy-fail "+proto.getClass().getSimpleName()); //临调试
 			return;
 		}
 		if (copy == null) return;
@@ -96,8 +93,6 @@ public class EndSpiritBowSummon extends SpiritBow {
 		copy.HP = Math.max( 1, Math.round( copy.HT * 0.30f ) );  //生命~30%
 		copy.HT = Math.max( copy.HT, copy.HP );
 
-		System.out.println("[SUMMON] 已复制友军 "+copy.getClass().getSimpleName()
-				+" hp="+copy.HP+"/"+copy.HT+" ally="+(copy.alignment==Char.Alignment.ALLY)); //临调试
 	}
 
 	private boolean botBlocked( Mob m ){
