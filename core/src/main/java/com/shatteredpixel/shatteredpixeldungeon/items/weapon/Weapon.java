@@ -739,7 +739,6 @@ abstract public class Weapon extends KindOfWeapon {
 
 			Weapon activeWeapon = ACTIVE_ENCHANTMENT_WEAPON.get();
 			if (activeWeapon != null){
-				multi += activeWeapon.enchantmentProcChanceBonus();
 				if (activeWeapon.forceEnchantmentProc()){
 					multi = Math.max( multi, 100f );
 				}
