@@ -109,6 +109,7 @@ public abstract class Mob extends Char {
 		float movementSpeedMultiplier(Mob mob);
 		float monsterDropMultiplier(Mob mob);
 		boolean suppressItemDrops(Mob mob);
+		boolean allMobsDemonic(Mob mob);
 		int effectiveExperienceMaxLevel(Mob mob, int maxLevel);
 		int overrideExperience(Mob mob, int experience);
 		void onEnemyDeathBeforeLoot(Mob mob, Object cause);
@@ -192,8 +193,7 @@ public abstract class Mob extends Char {
 			//
 			//放在 onAdd 而不是构造函数：属性集可能在子类构造块里被反复设置，
 			//而且 onAdd 有 firstAdded 保证只跑一次。
-			if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.demonsEnabled()) {
+			if (extensionHooks != null && extensionHooks.allMobsDemonic(this)) {
 				properties.add(Property.DEMONIC);
 			}
 
