@@ -111,3 +111,12 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - `Mob.destroy()` retains ownership of the full reward sequence: vanilla level eligibility is still evaluated first, the challenge replacement still applies only when the initial experience is positive, Ascension's zero-experience fallback still runs afterward, and status display / `Hero.earnExp()` / Monk energy remain in their original order.
 - The adapter-free fallback preserves the ordinary `maxLvl` check and leaves the initially calculated experience unchanged.
 - No kill callbacks, loot, bounty gold, kill talents, death effects, or post-death Soul Mark behavior were moved. Those paths remain coupled to ordering-sensitive death processing and need separate review.
+
+
+## Mob pre-loot death callback boundary
+
+- Added `Mob.ExtensionHooks.onEnemyDeathBeforeLoot(Mob, Object)` and implemented it in `EndMobHooks`.
+- The adapter now owns the five ordered extension callbacks previously embedded in `Mob.die()`: stolen-gold return, weapon-kill awakening progress, Grimm soul reward, necromancer wraith roll/spawn, and vengeful-soul recording.
+- The call remains inside the existing `alignment == ENEMY` branch and immediately before `rollToDropLoot()`. The callback order is unchanged; the hook receives the original death cause so weapon-kill attribution remains intact.
+- Bounty-gold calculation and dropping remain after `rollToDropLoot()`; kill talents remain after bounty handling; vanilla death processing and Soul Mark behavior remain after those steps. These were deliberately not folded into the new hook.
+- The hook is an orchestration boundary, not a claim that the death pipeline is fully decoupled. Explosion, hazard statistics, drop generation, bounty, talent triggers, and post-death effects remain at their original call sites.
