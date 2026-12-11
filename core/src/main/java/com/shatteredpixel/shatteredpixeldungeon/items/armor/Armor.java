@@ -395,16 +395,28 @@ public class Armor extends EquipableItem {
 		return hero != null && hero.belongings.armor() == this;
 	}
 
+	/** Optional bridge for game-specific armor effects. */
+	public interface ExtensionHooks {
+		float armorMultiplier( Char wearer );
+		float extraCurseChance();
+		boolean rollRandomEnchant();
+	}
+
+	private static ExtensionHooks extensionHooks;
+
+	/** Installs optional armor extensions during game startup. */
+	public static void setExtensionHooks( ExtensionHooks hooks ){
+		extensionHooks = hooks;
+	}
+
 	public final int DRMax(){
 		//==== END(挑战 121 中世纪骑士): 护甲值 +60% ====
 		//==== END(无尽戒): 护甲值 +20% ====
 		//只加在**无参重载**上：DRMin(lvl) 内部会调 DRMax(lvl)，
 		//若改带参版本会导致护甲值被重复乘两次。
 		int base = DRMax(buffedLvl());
-		float mult = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.knightArmorMultiplier(Dungeon.hero);
-		mult *= com.shatteredpixel.shatteredpixeldungeon.endcontent.items
-				.ReincarnationRing.armorMultiplier(Dungeon.hero);
+		float mult = extensionHooks == null
+				? 1f : extensionHooks.armorMultiplier(Dungeon.hero);
 		return (mult == 1f) ? base : Math.max(1, Math.round(base * mult));
 	}
 
@@ -437,10 +449,8 @@ public class Armor extends EquipableItem {
 		//==== END(无尽戒): 护甲值 +20% ====
 		//同上：只加在无参重载，避免与 DRMax 内部调用叠加。
 		int base = DRMin(buffedLvl());
-		float mult = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.knightArmorMultiplier(Dungeon.hero);
-		mult *= com.shatteredpixel.shatteredpixeldungeon.endcontent.items
-				.ReincarnationRing.armorMultiplier(Dungeon.hero);
+		float mult = extensionHooks == null
+				? 1f : extensionHooks.armorMultiplier(Dungeon.hero);
 		return (mult == 1f) ? base : Math.round(base * mult);
 	}
 
@@ -729,8 +739,7 @@ public class Armor extends EquipableItem {
 			//与武器侧同理：**提高阈值**而不是多掷骰子，
 			//避免改变 RNG 消耗序列而破坏同种子的关卡生成。
 			float curseChance = 0.3f * ParchmentScrap.curseChanceMultiplier()
-					+ com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-							.ChallengeEffects.extraCurseChance();
+					+ (extensionHooks == null ? 0f : extensionHooks.extraCurseChance());
 
 			if (effectRoll < curseChance) {
 				inscribe(Glyph.randomCurse());
@@ -741,8 +750,8 @@ public class Armor extends EquipableItem {
 
 			//==== END(挑战 58 随机附魔): 获得时 50% 概率随机附魔 ====
 			if (glyph == null
-					&& com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-							.ChallengeEffects.rollRandomEnchant()) {
+					&& extensionHooks != null
+					&& extensionHooks.rollRandomEnchant()) {
 				inscribe();
 			}
 
