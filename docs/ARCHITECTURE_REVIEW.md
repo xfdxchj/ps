@@ -40,6 +40,14 @@ This document records the first engineering pass over the custom Shattered Pixel
 - The hook fallbacks are neutral (`null` chaos wand, no combo, multiplier 1). With the adapter registered at startup, current End behavior is retained.
 - The evolved-wand +20% recharge check deliberately preserves the prior class-name predicate rather than broadening the set of affected wand classes.
 
+## Character extension boundary
+
+- Added `Char.ExtensionHooks` for optional character-name overrides.
+- Added `EndCharHooks` to keep the cute-rat challenge's name substitution and its Rat localization lookup in the End adapter.
+- Registered the adapter during `ShatteredPixelDungeon.create()`.
+- `Char.name()` now asks the optional hook for an override and falls back to the original `Messages.get(this, "name")` path when no override is supplied. This preserves the default name path and keeps the challenge-specific rule out of the base actor class.
+- This is a deliberately narrow first extraction. The remaining combat, damage, death, and status-effect integrations in `Char` are much more behavior-sensitive and are not treated as solved by this change.
+
 ## Recommended target architecture
 
 Keep the upstream engine and platform modules stable. Treat custom gameplay as feature modules inside the existing core module first; only split Gradle modules when dependency boundaries are proven and stable.
