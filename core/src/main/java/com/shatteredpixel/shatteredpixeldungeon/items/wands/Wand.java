@@ -75,6 +75,34 @@ import java.util.ArrayList;
 
 public abstract class Wand extends Item {
 
+	/**
+	 * Optional hooks for game extensions. The core wand flow owns the timing of
+	 * these calls; extensions only provide the additional behavior.
+	 */
+	public interface ExtensionHooks {
+		Wand rollChaosWand(Wand current);
+		boolean rollSpellCombo(Char caster);
+		float chargeMultiplier(Wand wand, Char target);
+	}
+
+	private static ExtensionHooks extensionHooks;
+
+	public static void setExtensionHooks(ExtensionHooks hooks) {
+		extensionHooks = hooks;
+	}
+
+	private static Wand rollChaosWand(Wand current) {
+		return extensionHooks == null ? null : extensionHooks.rollChaosWand(current);
+	}
+
+	private static boolean rollSpellCombo(Char caster) {
+		return extensionHooks != null && extensionHooks.rollSpellCombo(caster);
+	}
+
+	private float extensionChargeMultiplier(Char target) {
+		return extensionHooks == null ? 1f : extensionHooks.chargeMultiplier(this, target);
+	}
+
 	public static final String AC_ZAP	= "ZAP";
 
 	private static final float TIME_TO_ZAP	= 1f;
@@ -780,9 +808,7 @@ public abstract class Wand extends Item {
 								//
 								//等级沿用当前法杖 —— 否则紊乱效果会顺带
 								//削弱或强化玩家的法杖投资。
-								Wand chaos = com.shatteredpixel.shatteredpixeldungeon
-										.endcontent.challenge.ChallengeEffects
-												.rollChaosWand(curWand);
+								Wand chaos = rollChaosWand(curWand);
 								if (chaos != null) {
 									chaos.level(curWand.buffedLvl());
 									chaos.curUser = curUser;
@@ -808,9 +834,7 @@ public abstract class Wand extends Item {
 								//"最多追加一次"由 rollSpellCombo 内部的
 								//SpellComboMark 保证：追加的那次也会走到这里，
 								//但那时标记已存在，不会再触发。
-								if (com.shatteredpixel.shatteredpixeldungeon.endcontent
-										.challenge.ChallengeEffects
-												.rollSpellCombo(curUser)) {
+								if (rollSpellCombo(curUser)) {
 									com.shatteredpixel.shatteredpixeldungeon.utils.GLog
 											.i("法术回响。");
 									curWand.onZap(shot);
@@ -898,11 +922,7 @@ public abstract class Wand extends Item {
 
 			if (Regeneration.regenOn())
 				partialCharge += (1f/turnsToCharge) * RingOfEnergy.wandChargeMultiplier(target)
-						//END(236 五条悟·六眼): 充能效率 +100%
-						* com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu.chargeMultiplier()
-						* com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.RingAffix.chargeMultiplier(target)
-						//END(二.5): 进阶法杖充能速度 +20%
-						* ((getClass().getName().contains(".endcontent.evolved.EvolvedWandOf")) ? 1.2f : 1f);
+						* extensionChargeMultiplier(target);
 
 			for (Recharging bonus : target.buffs(Recharging.class)){
 				if (bonus != null && bonus.remainder() > 0f) {
