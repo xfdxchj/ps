@@ -24,7 +24,7 @@ import java.util.ArrayList;
  *    延迟一帧再判定 victim.isAlive()==false。
  *  - 复制用 victim.getClass() 新建同款，设 ALLY+HUNTING，排除 Boss(及其派生)以免拉Boss做友军。
  */
-public class EndSpiritBowSummon extends SpiritBow {
+public class EndSpiritBowSummon extends EndSpiritBowBase {
 
 	/** 击杀后触发复刻的成功率。 */
 	private static final float SUMMON_CHANCE = 0.20f;
@@ -38,11 +38,6 @@ public class EndSpiritBowSummon extends SpiritBow {
 				+ "伤害比原版灵能弓高 20%，随角色等级成长、无法用升级卷轴强化。";
 	}
 
-	/** 进阶弓整体伤害比原版灵能弓高 20%（随角色等级成长、不可用升级卷轴）。 */
-	@Override
-	public int damageRoll( Char owner ){
-		return Math.round( super.damageRoll( owner ) * 1.2f );
-	}
 
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {
