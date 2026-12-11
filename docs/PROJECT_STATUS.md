@@ -2,13 +2,13 @@
 
 更新时间：2026-12-11  
 审查分支：`refactor/core-architecture-pass-1`  
-审查提交：`87f1be15773f2169e2bac86c9fb43816b4038619`  
+审查提交：`207d821a356a78203a527a9990c206a7d83eb2c9`  
 主分支基线：`main`，提交 `badb405808ffa8161461a53e5ba6480ea2297e28`
 
 ## 1. 项目验证情况
 
 - 项目所有者确认：游戏已经经过 **20 多轮完整或较长流程的实际游玩测试**。这是当前项目成熟度评估的重要依据。
-- 仓库中另有桌面端与 Android 的 GitHub Actions 构建验证。审查提交 `87f1be1` 对应的 CI run `48797732388` 结果为成功：[查看构建记录](https://github.com/xfdxchj/ps/actions/runs/48797732388)。
+- 仓库中另有桌面端与 Android 的 GitHub Actions 构建验证。Armor 解耦提交 `cea36c2` 对应的 CI run `48803193122` 已成功，桌面端与 Android 构建 job 均通过：[查看构建记录](https://github.com/xfdxchj/ps/actions/runs/48803193122)。Wand 钩子改动已提交，正在等待其独立 CI 验证。
 - `tools/TestLine.java` 是线性地牢连通性的离线测试工具；`docs/SMOKE_TEST.md` 是人工冒烟测试清单。它们不等同于完整的自动化游戏测试套件。
 - 人工游玩测试与自动化测试是两类不同证据。当前文档未完整归档 20 多轮测试的逐轮范围和结果，不代表这些测试没有发生。
 
@@ -22,17 +22,17 @@
 
 ## 3. 当前重构分支状态
 
-- `refactor/core-architecture-pass-1` 相对 `main`：ahead 40，behind 0。
-- 本轮架构工作主要涉及武器扩展钩子、附魔调用上下文、进化灵能弓公共逻辑和进化法杖注册表。
-- 当前 `Weapon.java` 与 `Armor.java` 均已不再直接引用 `endcontent`。
+- `refactor/core-architecture-pass-1` 相对 `main`：截至本次文档更新前 ahead 45，behind 0。
+- 本轮架构工作主要涉及武器、护甲和法杖扩展钩子，附魔调用上下文、进化灵能弓公共逻辑和进化法杖注册表。
+- 当前 `Weapon.java`、`Armor.java` 与 `Wand.java` 均已不再直接引用 `endcontent`。
 - `Armor.java` 的扩展行为已迁移到 `Armor.ExtensionHooks` / `EndArmorHooks`：护甲倍率、额外诅咒概率和随机附魔判定均由启动时注册的适配器提供。
-- `Wand.java` 仍直接调用混乱法杖、法术连击、咒术充能、戒指词条充能倍率，并通过类名判断进化法杖充能加成。
-- 因此，武器与护甲的第一轮解耦已经完成，但不能把整个核心与扩展内容的依赖边界描述为已完成。
+- `Wand.java` 的扩展行为已迁移到 `Wand.ExtensionHooks` / `EndWandHooks`：混乱法杖替换、法术连击判定和充能倍率均由启动时注册的适配器提供。原有调用时机保留：混乱替换在实际 `onZap` 前，法术连击在该次 `onZap` 后，充能倍率仍在原充能计算内；进化法杖 +20% 充能条件保留原有类名判定范围。
+- 因此，武器、护甲与法杖的第一轮解耦已经完成，但 `Hero`、`Char`、`Mob`、`Dungeon` 等高耦合核心类仍需逐项审查，不能把整个核心与扩展内容的依赖边界描述为已完成。
 
 ## 4. 后续审查优先级
 
 1. 先清理现行文档与已删除功能之间的冲突，历史记录保留但明确标记。
-2. Armor 扩展钩子已完成；下一步对 Wand 的扩展调用逐项梳理，确认调用时机、随机数消耗顺序、存档兼容和原版行为，再设计钩子。
+2. Weapon、Armor、Wand 扩展钩子已完成；下一步应审查 `Hero`、`Char`、`Mob`、`Dungeon` 的直接扩展依赖，优先选取低风险、边界清晰的调用点。
 3. 对重构影响到的战斗、装备生成、法杖充能和存档恢复路径做针对性回归；已有 20 多轮实际测试作为项目验证基础，不应被旧文档缺失所否定。
 4. 在新的扫描结果出来前，不使用旧 `DEADCODE_REPORT.md` 作为删除代码的依据。
 
