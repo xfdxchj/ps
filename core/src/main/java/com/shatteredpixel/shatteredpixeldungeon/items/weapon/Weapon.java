@@ -552,8 +552,7 @@ abstract public class Weapon extends KindOfWeapon {
 			//上方 Random.pushGenerator 用独立 RNG 就是为了不干扰关卡生成，
 			//多掷一次会改变 RNG 消耗序列，导致同种子生成的关卡不一致。
 			float curseChance = 0.3f * ParchmentScrap.curseChanceMultiplier()
-					+ com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-							.ChallengeEffects.extraCurseChance();
+					+ (extensionHooks == null ? 0f : extensionHooks.extraCurseChance());
 
 			if (effectRoll < curseChance) {
 				enchant(Enchantment.randomCurse());
@@ -566,8 +565,8 @@ abstract public class Weapon extends KindOfWeapon {
 			//在**原有判定之外**独立再判一次（原表："与 108 觉醒独立计算"）。
 			//放在这里而不是覆盖上面的分支：已附魔的不重复附，未附魔的才补。
 			if (enchantment == null
-					&& com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-							.ChallengeEffects.rollRandomEnchant()) {
+					&& extensionHooks != null
+					&& extensionHooks.rollRandomEnchant()) {
 				enchant();
 			}
 
@@ -749,25 +748,9 @@ abstract public class Weapon extends KindOfWeapon {
 			//13% 概率直接给「残缺」词缀；其余 87% 走原版随机。
 			//为什么不直接塞进 common[] 数组：那会让未勾选挑战的普通对局
 			//也能抽到残缺 —— 那就成了"挑战泄露"。
-			if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.rollFlawedEnchant(toIgnore)) {
-				return new com.shatteredpixel.shatteredpixeldungeon.items.weapon
-						.enchantments.Flawed();
-			}
-
-			//==== END(挑战 157 附魔扩充): 勾选后多出「锋利」「力量」两条 ====
-			//只在勾选 157 时进入随机池 —— 否则是"挑战泄露"。
-			//两条各 20% 的额外占比，其余走原版随机。
-			if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.enchantExpansionEnabled()) {
-				int roll = Random.Int(100);
-				if (roll < 20) {
-					return new com.shatteredpixel.shatteredpixeldungeon.items.weapon
-							.enchantments.Keen();       //锋利：近战 +20%
-				} else if (roll < 40) {
-					return new com.shatteredpixel.shatteredpixeldungeon.items.weapon
-							.enchantments.Mighty();     //力量：远程 +20%
-				}
+			if (extensionHooks != null){
+				Enchantment extensionEnchant = extensionHooks.randomEnchantment( toIgnore );
+				if (extensionEnchant != null) return extensionEnchant;
 			}
 
 			switch(Random.chances(typeChances)){
