@@ -2,7 +2,7 @@
 
 更新时间：2026-12-11  
 审查分支：`refactor/core-architecture-pass-1`  
-审查提交：`ef9eec9c7d0cc024269b1ef55f6954e2bbde6f4f`  
+审查提交：以当前分支最新提交为准（见下方分支状态）  
 主分支基线：`main`，提交 `badb405808ffa8161461a53e5ba6480ea2297e28`
 
 ## 1. 项目验证情况
@@ -22,17 +22,17 @@
 
 ## 3. 当前重构分支状态
 
-- `refactor/core-architecture-pass-1` 相对 `main`：截至本次文档更新前 ahead 47，behind 0。
-- 本轮架构工作主要涉及武器、护甲和法杖扩展钩子，附魔调用上下文、进化灵能弓公共逻辑和进化法杖注册表。
-- 当前 `Weapon.java`、`Armor.java` 与 `Wand.java` 均已不再直接引用 `endcontent`。
+- `refactor/core-architecture-pass-1` 相对 `main`：截至本次文档更新前 ahead 数量以 GitHub compare 实时结果为准，behind 0。
+- 本轮架构工作主要涉及武器、护甲、法杖扩展钩子，Char 的角色名称扩展钩子，附魔调用上下文、进化灵能弓公共逻辑和进化法杖注册表。
+- 当前 `Weapon.java`、`Armor.java` 与 `Wand.java` 均已不再直接引用 `endcontent`；`Char.java` 的角色名称覆盖逻辑也已迁移到 `Char.ExtensionHooks` / `EndCharHooks`。
 - `Armor.java` 的扩展行为已迁移到 `Armor.ExtensionHooks` / `EndArmorHooks`：护甲倍率、额外诅咒概率和随机附魔判定均由启动时注册的适配器提供。
 - `Wand.java` 的扩展行为已迁移到 `Wand.ExtensionHooks` / `EndWandHooks`：混乱法杖替换、法术连击判定和充能倍率均由启动时注册的适配器提供。原有调用时机保留：混乱替换在实际 `onZap` 前，法术连击在该次 `onZap` 后，充能倍率仍在原充能计算内；进化法杖 +20% 充能条件保留原有类名判定范围。
-- 因此，武器、护甲与法杖的第一轮解耦已经完成，但 `Hero`、`Char`、`Mob`、`Dungeon` 等高耦合核心类仍需逐项审查，不能把整个核心与扩展内容的依赖边界描述为已完成。
+- 因此，武器、护甲与法杖的第一轮解耦已经完成，`Char` 仅完成角色名称这一处低风险边界抽取；`Char` 中大量战斗/伤害/死亡逻辑，以及 `Hero`、`Mob`、`Dungeon` 的扩展依赖仍需逐项审查，不能把整个核心与扩展内容的依赖边界描述为已完成。
 
 ## 4. 后续审查优先级
 
 1. 先清理现行文档与已删除功能之间的冲突，历史记录保留但明确标记。
-2. Weapon、Armor、Wand 扩展钩子已完成；下一步应审查 `Hero`、`Char`、`Mob`、`Dungeon` 的直接扩展依赖，优先选取低风险、边界清晰的调用点。
+2. Weapon、Armor、Wand 扩展钩子已完成；Char 的名称覆盖已抽取。下一步继续审查 `Hero`、`Char`、`Mob`、`Dungeon` 的直接扩展依赖，优先选取低风险、边界清晰的调用点。
 3. 对重构影响到的战斗、装备生成、法杖充能和存档恢复路径做针对性回归；已有 20 多轮实际测试作为项目验证基础，不应被旧文档缺失所否定。
 4. 在新的扫描结果出来前，不使用旧 `DEADCODE_REPORT.md` 作为删除代码的依据。
 
