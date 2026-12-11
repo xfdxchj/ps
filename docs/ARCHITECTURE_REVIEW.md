@@ -31,6 +31,15 @@ This document records the first engineering pass over the custom Shattered Pixel
 - `Armor.java` now has no direct `.endcontent.` references. Its core armor formulas and the location/order of random rolls are unchanged; the optional hook fallback is neutral (multiplier 1, extra curse chance 0, no extra glyph roll).
 - The armor multiplier remains applied only in the no-argument `DRMin()` / `DRMax()` methods. The level-argument overloads remain base calculations, preventing the multiplier from being applied twice through `DRMin(lvl)` calling `DRMax(lvl)`.
 
+## Wand extension boundary
+
+- Added `Wand.ExtensionHooks` for the three optional extension concerns previously embedded in the core wand lifecycle: chaos-wand substitution, post-cast spell-combo rolls, and recharge multipliers.
+- Added `EndWandHooks` to delegate those behaviors to challenge effects, Jujutsu, ring affixes, and the evolved-wand bonus.
+- Registered the adapter during `ShatteredPixelDungeon.create()`, alongside the weapon and armor adapters.
+- `Wand.java` now has no direct `.endcontent.` references. The core still owns when the hooks run: chaos substitution remains immediately before the actual `onZap`, spell combo remains after that zap, and recharge modifiers remain inside the existing recharge calculation.
+- The hook fallbacks are neutral (`null` chaos wand, no combo, multiplier 1). With the adapter registered at startup, current End behavior is retained.
+- The evolved-wand +20% recharge check deliberately preserves the prior class-name predicate rather than broadening the set of affected wand classes.
+
 ## Recommended target architecture
 
 Keep the upstream engine and platform modules stable. Treat custom gameplay as feature modules inside the existing core module first; only split Gradle modules when dependency boundaries are proven and stable.
@@ -59,4 +68,4 @@ core
 
 ## Validation status
 
-The repository CI is the source of truth for compilation. Several earlier commits in this branch passed desktop and Android builds. The first extension-hook commits exposed an incomplete interface contract in CI; that contract has since been completed, and the newest commit is awaiting a fresh build. No claim of in-game regression testing is made by this document.
+The repository CI is the source of truth for compilation. Several earlier commits in this branch passed desktop and Android builds. The first extension-hook commits exposed an incomplete interface contract in CI; that contract has since been completed. The latest completed build at the time of the Armor pass succeeded for desktop and Android. Wand-hook changes require their own fresh CI run. No claim of in-game regression testing is made by this document.
