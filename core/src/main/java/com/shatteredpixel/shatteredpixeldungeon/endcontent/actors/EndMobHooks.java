@@ -46,4 +46,23 @@ public final class EndMobHooks implements Mob.ExtensionHooks {
 				.ChallengeEffects.crumblingExp(mob);
 		return challengeExperience > 0 ? challengeExperience : experience;
 	}
+
+	@Override
+	public void onEnemyDeathBeforeLoot(Mob mob, Object cause) {
+		// Keep the original Mob.die() order: stolen-gold return, weapon-kill
+		// progression, Grimm souls, necromancer spawn, then vengeful-soul record.
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+				.ChallengeEffects.onThiefKilled(mob);
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+				.ChallengeEffects.onMobKilledForAwakening(mob, cause);
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
+				.BlackSoul.onMobKilled(mob);
+		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+				.ChallengeEffects.rollNecromancer(mob)) {
+			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+					.ChallengeEffects.spawnWraithAt(mob.pos);
+		}
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+				.ChallengeEffects.rollVengefulSoul(mob);
+	}
 }
