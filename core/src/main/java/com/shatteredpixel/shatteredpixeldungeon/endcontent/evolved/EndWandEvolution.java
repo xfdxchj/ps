@@ -1,7 +1,7 @@
 /*
  * Shattered Pixel Dungeon: End —《破碎的像素地牢：终焉扩展》
  * M2 法杖蜕变(进化)外层框架。
- * 目标：法杖到达蜕变线(>= +8,见 isEligible)时,可用材料(后续接入锻造/UI)把它“变成一个新物品”,
+ * 目标：把满足注册条件的法杖通过锻造/UI 转换成对应进化法杖,
  * 即换成某个 EvolvedXxx/高阶法杖类,保留充能/等级并携带独特附魔光泽。
  *
  * 当前已为全部 13 种法杖注册进化形态(魔弹/爆炎/闪电/冲击波/腐蚀/腐化/解离/冰霜/活体大地/棱光/再生/注魂/哨戒)。
@@ -89,8 +89,8 @@ public final class EndWandEvolution {
     }
 
     /** 便捷：法杖类型的进化版类型(供 UI 文案/图鉴用),未注册返回 null。 */
-    public static Class<?> evolutionFor( Wand wand ){
-        return REGISTRY.get( wand.getClass() );
+    public static Class<? extends Wand> evolutionFor( Wand wand ){
+        return wand == null ? null : REGISTRY.get( wand.getClass() );
     }
 
     /**
