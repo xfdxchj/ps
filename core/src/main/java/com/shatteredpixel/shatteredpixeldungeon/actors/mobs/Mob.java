@@ -112,6 +112,7 @@ public abstract class Mob extends Char {
 		int effectiveExperienceMaxLevel(Mob mob, int maxLevel);
 		int overrideExperience(Mob mob, int experience);
 		void onEnemyDeathBeforeLoot(Mob mob, Object cause);
+		int bountyGold(Mob mob);
 	}
 
 	private static ExtensionHooks extensionHooks;
@@ -1570,8 +1571,7 @@ public abstract class Mob extends Char {
 			//只对有"精英 buff"或 Boss/小 Boss 属性的怪物生效，普通怪返回 0。
 			//走 level.drop 而不是直接改 Dungeon.gold —— 这样金币会正常堆叠、
 			//正常触发拾取流程，也让"宝物猎人/贫瘠"等掉落规则能照常作用于它。
-			int bounty = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.bountyGoldFor(this);
+			int bounty = extensionHooks == null ? 0 : extensionHooks.bountyGold(this);
 			if (bounty > 0 && Dungeon.level != null) {
 				Dungeon.level.drop(
 						new com.shatteredpixel.shatteredpixeldungeon.items.Gold(bounty),
