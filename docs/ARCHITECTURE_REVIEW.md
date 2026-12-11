@@ -23,6 +23,14 @@ This document records the first engineering pass over the custom Shattered Pixel
 - Removed temporary summon debug output.
 - Changed the evolved-wand registry to LinkedHashMap and made its lookup return type precise and null-safe.
 
+## Armor extension boundary
+
+- Added `Armor.ExtensionHooks` for the three custom extension concerns previously called directly by the engine armor class: armor-value multiplier, extra generated-armor curse chance, and the additional random-glyph roll.
+- Added `EndArmorHooks` as the adapter for the medieval-knight challenge, reincarnation-ring armor multiplier, cursed-equipment challenge, and random-enchant challenge.
+- Registered the adapter during `ShatteredPixelDungeon.create()`, alongside the weapon adapter.
+- `Armor.java` now has no direct `.endcontent.` references. Its core armor formulas and the location/order of random rolls are unchanged; the optional hook fallback is neutral (multiplier 1, extra curse chance 0, no extra glyph roll).
+- The armor multiplier remains applied only in the no-argument `DRMin()` / `DRMax()` methods. The level-argument overloads remain base calculations, preventing the multiplier from being applied twice through `DRMin(lvl)` calling `DRMax(lvl)`.
+
 ## Recommended target architecture
 
 Keep the upstream engine and platform modules stable. Treat custom gameplay as feature modules inside the existing core module first; only split Gradle modules when dependency boundaries are proven and stable.
