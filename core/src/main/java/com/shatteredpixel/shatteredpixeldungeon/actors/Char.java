@@ -163,6 +163,17 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 
 public abstract class Char extends Actor {
+
+	/** Optional hooks for behavior supplied by game extensions. */
+	public interface ExtensionHooks {
+		String nameOverride(Char character);
+	}
+
+	private static ExtensionHooks extensionHooks;
+
+	public static void setExtensionHooks(ExtensionHooks hooks) {
+		extensionHooks = hooks;
+	}
 	
 	public int pos = 0;
 	
@@ -233,14 +244,8 @@ public abstract class Char extends Actor {
 		//改一处即全覆盖，不必逐个窗口去改。
 		//
 		//只对怪物生效（玩家自己的名字不该变成小鼠）。
-		int[] ratName = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.cuteRatName(this);
-		if (ratName != null) {
-			return com.shatteredpixel.shatteredpixeldungeon.messages.Messages.get(
-					com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Rat.class,
-					"name");
-		}
-		return Messages.get(this, "name");
+		String override = extensionHooks == null ? null : extensionHooks.nameOverride(this);
+		return override != null ? override : Messages.get(this, "name");
 	}
 
 	public boolean canInteract(Char c){
