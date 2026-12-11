@@ -48,4 +48,31 @@ public final class EndWeaponHooks implements Weapon.ExtensionHooks {
 	public boolean isValidSuffix( String suffix ){
 		return WeaponSuffix.byName( suffix ) != null;
 	}
+	@Override
+	public float extraCurseChance(){
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.extraCurseChance();
+	}
+
+	@Override
+	public boolean rollRandomEnchant(){
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.rollRandomEnchant();
+	}
+
+	@Override
+	public Weapon.Enchantment randomEnchantment( Class<? extends Weapon.Enchantment>... toIgnore ){
+		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.rollFlawedEnchant( toIgnore )){
+			return new com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Flawed();
+		}
+
+		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.enchantExpansionEnabled()){
+			int roll = com.watabou.utils.Random.Int(100);
+			if (roll < 20){
+				return new com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Keen();
+			} else if (roll < 40){
+				return new com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Mighty();
+			}
+		}
+		return null;
+	}
+
 }
