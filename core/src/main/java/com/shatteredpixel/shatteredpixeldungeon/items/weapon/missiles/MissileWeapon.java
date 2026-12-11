@@ -340,7 +340,7 @@ abstract public class MissileWeapon extends Weapon {
 		if (attacker == Dungeon.hero && Random.Int(3) < Dungeon.hero.pointsInTalent(Talent.SHARED_ENCHANTMENT)){
 			SpiritBow bow = Dungeon.hero.belongings.getItem(SpiritBow.class);
 			if (bow != null && bow.enchantment != null && Dungeon.hero.buff(MagicImmune.class) == null) {
-				damage = bow.enchantment.proc(this, attacker, defender, damage);
+				damage = bow.procEnchantment( bow.enchantment, attacker, defender, damage );
 			}
 		}
 
