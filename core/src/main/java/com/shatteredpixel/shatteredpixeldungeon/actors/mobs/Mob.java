@@ -103,6 +103,18 @@ import java.util.HashSet;
 
 public abstract class Mob extends Char {
 
+	/** Optional hooks for challenge- and progression-specific mob stat modifiers. */
+	public interface ExtensionHooks {
+		float attackSpeedMultiplier(Mob mob);
+		float movementSpeedMultiplier(Mob mob);
+	}
+
+	private static ExtensionHooks extensionHooks;
+
+	public static void setExtensionHooks(ExtensionHooks hooks) {
+		extensionHooks = hooks;
+	}
+
 	{
 		actPriority = MOB_PRIO;
 		
@@ -1029,10 +1041,10 @@ public abstract class Mob extends Char {
 	public float attackDelay() {
 		float delay = 1f;
 		if ( buff(Adrenaline.class) != null) delay /= 1.5f;
-		//==== END(轮回诅咒③ 狂乱): 怪物攻速 +20% ====
-		//攻速高 → 出手间隔短，所以是**除**倍率。
-		delay /= com.shatteredpixel.shatteredpixeldungeon.endcontent
-				.Reincarnation.mobAttackSpeedMultiplier();
+		// Optional extension multiplier; a neutral value preserves vanilla timing.
+		if (extensionHooks != null) {
+			delay /= extensionHooks.attackSpeedMultiplier(this);
+		}
 		return delay;
 	}
 	
@@ -1283,10 +1295,11 @@ public abstract class Mob extends Char {
 	public float speed() {
 		//==== END(轮回诅咒② 疾行): 怪物移速 +100% ====
 		//照上面 AscensionChallenge 的既有写法 —— 它是原版同类机制的范本。
-		return super.speed()
-				* AscensionChallenge.enemySpeedModifier(this)
-				* com.shatteredpixel.shatteredpixeldungeon.endcontent
-						.Reincarnation.mobSpeedMultiplier();
+		float speed = super.speed() * AscensionChallenge.enemySpeedModifier(this);
+		if (extensionHooks != null) {
+			speed *= extensionHooks.movementSpeedMultiplier(this);
+		}
+		return speed;
 	}
 
 	public final boolean surprisedBy( Char enemy ){
