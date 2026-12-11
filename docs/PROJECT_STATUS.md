@@ -2,13 +2,13 @@
 
 更新时间：2026-12-11  
 审查分支：`refactor/core-architecture-pass-1`  
-审查提交：`207d821a356a78203a527a9990c206a7d83eb2c9`  
+审查提交：`ef9eec9c7d0cc024269b1ef55f6954e2bbde6f4f`  
 主分支基线：`main`，提交 `badb405808ffa8161461a53e5ba6480ea2297e28`
 
 ## 1. 项目验证情况
 
 - 项目所有者确认：游戏已经经过 **20 多轮完整或较长流程的实际游玩测试**。这是当前项目成熟度评估的重要依据。
-- 仓库中另有桌面端与 Android 的 GitHub Actions 构建验证。Armor 解耦提交 `cea36c2` 对应的 CI run `48803193122` 已成功，桌面端与 Android 构建 job 均通过：[查看构建记录](https://github.com/xfdxchj/ps/actions/runs/48803193122)。Wand 钩子改动已提交，正在等待其独立 CI 验证。
+- 仓库中另有桌面端与 Android 的 GitHub Actions 构建验证。Armor 解耦提交 `cea36c2` 对应的 CI run `48803193122` 已成功，桌面端与 Android 构建 job 均通过：[查看构建记录](https://github.com/xfdxchj/ps/actions/runs/48803193122)。Wand 钩子及对应文档更新的 CI run `48807382405` 已成功，桌面端与 Android 构建均通过：[查看构建记录](https://github.com/xfdxchj/ps/actions/runs/48807382405)。
 - `tools/TestLine.java` 是线性地牢连通性的离线测试工具；`docs/SMOKE_TEST.md` 是人工冒烟测试清单。它们不等同于完整的自动化游戏测试套件。
 - 人工游玩测试与自动化测试是两类不同证据。当前文档未完整归档 20 多轮测试的逐轮范围和结果，不代表这些测试没有发生。
 
@@ -22,7 +22,7 @@
 
 ## 3. 当前重构分支状态
 
-- `refactor/core-architecture-pass-1` 相对 `main`：截至本次文档更新前 ahead 45，behind 0。
+- `refactor/core-architecture-pass-1` 相对 `main`：截至本次文档更新前 ahead 47，behind 0。
 - 本轮架构工作主要涉及武器、护甲和法杖扩展钩子，附魔调用上下文、进化灵能弓公共逻辑和进化法杖注册表。
 - 当前 `Weapon.java`、`Armor.java` 与 `Wand.java` 均已不再直接引用 `endcontent`。
 - `Armor.java` 的扩展行为已迁移到 `Armor.ExtensionHooks` / `EndArmorHooks`：护甲倍率、额外诅咒概率和随机附魔判定均由启动时注册的适配器提供。
