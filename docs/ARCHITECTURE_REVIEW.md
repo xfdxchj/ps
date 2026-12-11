@@ -51,4 +51,4 @@ core
 
 ## Validation status
 
-The repository CI is the source of truth for compilation. The desktop compile/distribution task has passed on an intermediate commit in this branch; the latest branch commit still needs its own completed desktop and Android run. No claim of in-game regression testing is made by this document.
+The repository CI is the source of truth for compilation. Several earlier commits in this branch passed desktop and Android builds. The first extension-hook commits exposed an incomplete interface contract in CI; that contract has since been completed, and the newest commit is awaiting a fresh build. No claim of in-game regression testing is made by this document.
