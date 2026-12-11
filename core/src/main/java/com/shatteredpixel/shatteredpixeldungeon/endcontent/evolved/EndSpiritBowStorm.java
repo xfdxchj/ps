@@ -2,7 +2,6 @@ package com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Lightning;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
 
 import java.util.ArrayList;
