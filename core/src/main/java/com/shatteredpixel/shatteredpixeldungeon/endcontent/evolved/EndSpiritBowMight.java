@@ -33,16 +33,16 @@ public class EndSpiritBowMight extends SpiritBow implements EndModeWand {
 	private int mode = 0;                 //0=稳固本体(A),1=随机(B)
 	private boolean bodyChosen = false;   //锻造后是否已选定过本体(未定每次点击选本体都再弹)
 
-	/** 处理“本弓正在命中附加/本体”期间置位，让 Weapon 里据此把触发抬满，保证每击必附魔。 */
-	private static volatile boolean forcingDuringHit = false;
-	/** 供 Weapon 询问当前是否正有本弓的命中正在进行。 */
-	public static boolean forcingNow(){ return forcingDuringHit; }
+\t/** Steady mode adds +0.3 chance; random mode guarantees the selected proc. */
+	@Override
+	protected float enchantmentProcChanceBonus(){
+		return mode == 0 ? 0.3f : 0f;
+	}
 
-	/** 稳固本体当前命中要追加的“加法触发率”(字面 +0.3、非乘)，命中期间置 0.3，平时 0。 */
-	private static volatile float additiveDuringHit = 0f;
-	public static void setHitAdditive( float v ){ additiveDuringHit = v; }
-	/** 各正面向附魔判定时加进 chance(封顶在 1 由判定处自行处理)。 */
-	public static float activeAdd(){ return additiveDuringHit; }
+	@Override
+	protected boolean forceEnchantmentProc(){
+		return mode == 1;
+	}
 
 	/* ---------------- 元信息 / EndModeWand ---------------- */
 	@Override public String name() { return "附魔灵弓"; }
@@ -178,7 +178,7 @@ public class EndSpiritBowMight extends SpiritBow implements EndModeWand {
 		}
 	}
 
-	/** 从 8 种“可感、支援加法触发”的附魔中抽样(类不重复)，最多 n 个——保证选中本体必然被加法口覆盖。 */
+	/** 从 13 种候选正向附魔中抽样(类不重复)，最多 n 个——保证选中本体必然被加法口覆盖。 */
 	private Enchantment[] samplePositiveEnchantments( int n ){
 		ArrayList<Enchantment> got = new ArrayList<>();
 		int guard = 0;
@@ -205,12 +205,8 @@ public class EndSpiritBowMight extends SpiritBow implements EndModeWand {
 	@Override
 	public int proc( Char attacker, Char defender, int damage ){
 
-		if (defender != null){
-			System.out.println("[MIGHT] mode="+mode+" body="+(enchantment!=null?enchantment.getClass().getSimpleName():"none")+" dmg="+damage); //临调试
-		}
-
 		if ( mode == 1 ){
-			//模式 B(随机)：每击都掷一个 8 种可感随机附魔并(force)保证该发成功，弹出名字。
+			//模式 B(随机)：每击都掷一个 13 种可感随机附魔并(force)保证该发成功，弹出名字。
 			Enchantment carried = enchantment;
 			if (carried != null) enchantment = null;
 			try {
@@ -223,23 +219,16 @@ public class EndSpiritBowMight extends SpiritBow implements EndModeWand {
 				Enchantment roll = null;
 				try { roll = curatedEnchantRoll(); } catch (Exception ignore){}
 				if (roll != null){
-					forceHit();
-					try { damage = roll.proc( this, attacker, defender, damage ); }
-					finally { forceEnd(); }
+					damage = procEnchantment( roll, attacker, defender, damage );
 					popEnchantTrigger( defender, roll );
 				}
 			}
 		} else {
-			//模式 A(稳固)：仅给本体触发概率+0.5(加法、不乘、不加幅)后走本体正常一次。
-			setHitAdditive( 0.3f );   //稳固：加法触发 +0.3(百分点)
-			try { damage = super.proc( attacker, defender, damage ); }
-			finally { setHitAdditive( 0f ); }
+			//模式 A(稳固)：仅给本体触发概率+0.3(加法、不乘、不加幅)后走本体正常一次。
+			damage = super.proc( attacker, defender, damage );
 		}
 		return damage;
 	}
-
-	private static void forceHit(){ forcingDuringHit = true; }
-	private static void forceEnd(){ forcingDuringHit = false; }
 
 	/* ---------------- 持久化 mode / bodyChosen ---------------- */
 	@Override
