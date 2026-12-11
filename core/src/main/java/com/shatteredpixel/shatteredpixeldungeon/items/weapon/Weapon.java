@@ -97,6 +97,9 @@ abstract public class Weapon extends KindOfWeapon {
 		int afterProc( Weapon weapon, Char attacker, Char defender, int damage );
 		String appendInfo( Weapon weapon, String info );
 		boolean isValidSuffix( String suffix );
+		float extraCurseChance();
+		boolean rollRandomEnchant();
+		Enchantment randomEnchantment( Class<? extends Enchantment>... toIgnore );
 	}
 
 	private static ExtensionHooks extensionHooks;
