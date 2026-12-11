@@ -123,3 +123,11 @@ The repository CI is the source of truth for compilation. Several earlier commit
 
 
 - The bounty reward amount is now queried through `Mob.ExtensionHooks.bountyGold(Mob)`; the adapter delegates to the challenge rule. The actual `Dungeon.level.drop(new Gold(...), pos)` operation remains in `Mob.die()` after ordinary loot, preserving world-drop placement and pickup behavior.
+
+
+## Mob spawn-property extension boundary
+
+- Added `Mob.ExtensionHooks.allMobsDemonic(Mob)` and implemented it in `EndMobHooks` for the challenge that marks every mob as `DEMONIC`.
+- The `properties.add(Property.DEMONIC)` operation remains in `Mob.onAdd()`; only the challenge-state query moved behind the adapter. This keeps the engine responsible for mutating its own property set.
+- The hook remains at the original point: inside the `firstAdded` block, after Ascension HP scaling and the crumbling-HP override, and before child-labor, invisibility, reincarnation HP, endless-scaling, and Jujutsu adjustments. No random roll or additional state mutation was introduced.
+- If no adapter is registered, the optional rule is inactive; normal startup registers `EndMobHooks` before gameplay.
