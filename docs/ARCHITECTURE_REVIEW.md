@@ -92,3 +92,13 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - Added `EndMobHooks` to delegate those values to `Reincarnation`, and registered it during startup.
 - `Mob.attackDelay()` still applies the modifier by dividing the base delay, while `Mob.speed()` still applies the modifier after the vanilla/Ascension speed calculation. The calculations remain at their original call sites and in their original order.
 - The hooks are neutral when no adapter is registered. This is a narrow extraction only: mob spawning, HP setup, AI, targeting, attacks, damage, rewards, and visual challenge rules remain in `Mob` pending separate behavior review.
+
+
+## Mob loot extension boundary
+
+- Extended `Mob.ExtensionHooks` with the ordinary-mob drop-chance multiplier and the challenge switch that suppresses ordinary item drops.
+- `EndMobHooks` delegates these decisions to `ChallengeEffects`; `Mob` no longer imports the challenge package for these two loot rules.
+- The special-mob exclusion remains in `lootChance()`: champions, bosses, and minibosses do not receive the ordinary-mob drop multiplier. The multiplier is still applied after the existing Ring of Wealth, Bounty Hunter, and Shard of Oblivion contributions.
+- The no-item-drops check remains at the start of `rollToDropLoot()`, before the ordinary loot and Ring of Wealth bonus-drop sections. The existing early return and downstream coin handling are not rearranged.
+- No loot rolls, item generation, stolen-loot checks, Lucky procs, Soul Mark behavior, or boss-specific quest drops were moved.
+- As with the other Mob hooks, an unregistered adapter means a neutral multiplier (1) and no suppression.
