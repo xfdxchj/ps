@@ -5,7 +5,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
@@ -101,8 +100,14 @@ public class EndSpiritBowSummon extends EndSpiritBowBase {
 	private int nearFreeCell( int atPos ){
 		ArrayList<Integer> cands = new ArrayList<>();
 		if (freeToDrop( atPos )) cands.add( atPos );
+		int width = Dungeon.level.width();
+		int originX = atPos % width;
+		int originY = atPos / width;
 		for (int n : PathFinder.NEIGHBOURS8){
 			int c = atPos + n;
+			if (!Dungeon.level.insideMap( c )) continue;
+			// Linear cell indices can wrap across map edges; verify true 8-way adjacency.
+			if (Math.abs( c % width - originX ) > 1 || Math.abs( c / width - originY ) > 1) continue;
 			if (freeToDrop( c )) cands.add( c );
 		}
 		return cands.isEmpty() ? -1 : Random.element( cands );
