@@ -139,3 +139,13 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - `Mob.onAdd()` still owns the resulting `invisible = 1` state change. The call remains at its original location inside the `firstAdded` initialization block, so the challenge's one-time probability roll is not repeated per turn or per sprite creation.
 - Boss exclusion, challenge gating, the dungeon-of-monsters probability adjustment, and the random roll remain inside the existing `ChallengeEffects` implementation. No RNG call was added or moved; only the call boundary changed.
 - The optional hook fallback is false when no adapter is registered.
+
+
+## Mob first-entry HP and summon extension boundaries
+
+- Moved the challenge HP-table lookup behind `configuredHitPoints`; the actual HP/HT assignment remains in `Mob.onAdd()`.
+- Moved the child-labor probability and HP multiplier lookup behind `childLaborHitPointMultiplier`. The Boss/MiniBoss guard remains in `Mob.onAdd()`, before the hook is called, so excluded enemies do not consume a random roll. HP assignment and permanent Haste/mark buffs remain core-owned.
+- Moved Reincarnation's thick-hide multiplier and regional stat-ratio calculation behind hooks. The existing order and percentage-preservation math remain in `Mob.onAdd()`.
+- Moved the Jujutsu health-rule predicate behind a hook; the core still performs the HP/HT scaling.
+- Moved the champion-minion spawn callback behind `onMobAdded`; it remains after the first-entry block, at the original point, so its behavior on subsequent actor additions is preserved.
+- These are delegation-only changes. No HP rule was reordered, no new random call was added, and all actual Mob state mutations remain in Mob.
