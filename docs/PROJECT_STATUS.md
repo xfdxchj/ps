@@ -163,3 +163,14 @@
 - CI run [48995255096](https://github.com/xfdxchj/ps/actions/runs/48995255096) 已成功：Desktop distribution 与 Android debug APK 均通过。该结果证明构建通过，不代表本轮新改动已经完成新的人工游戏内回归。
 - 用户此前确认的 20 多轮完整或较长流程人工游玩测试仍是项目既有验证事实；本轮构建验证不替代这些测试，也不应被描述为项目首次系统验证。
 - 本检查点之后，Dungeon 尚存的 End 依赖主要是 ChallengeMask / ChallengeRegistry 的核心状态和持久化兼容边界。后续若考虑进一步拆分，应先明确挑战掩码是否要成为核心通用接口以及旧存档读取兼容策略，不应仅为了消除包名引用而改变数据格式。
+
+
+## 7. 挑战掩码兼容性审计（2026-12-13）
+
+- `Dungeon.restoreGame()` 现在把存档中的完整 `challenge_mask` 视为权威状态，并通过 `setChallengeMask()` 重建旧 `Dungeon.challenges` int 投影；只有旧存档缺少完整掩码时，才通过 `setChallenges(legacyInt)` 走旧格式迁移。这样避免两份字段不一致时新规则和旧逻辑读到不同状态。
+- `Dungeon.preview()` 的存档列表预览也在完整掩码存在时重算旧 int 投影，避免列表展示数据与实际读档后的状态分叉。
+- 修正 `ChallengeMask.fromLegacyInt()` 与 `toLegacyInt()`：此前它们直接把旧 int 位号当作规则表 ID 位号，但注册表中经典挑战 ID 为 109–117，语义并不相同。现在两个便捷 API 均委托 `ChallengeRegistry` 的 `legacyBit` 映射，统一新旧格式转换规则。
+- 扩展启动自检 `SelfCheck.checkChallenges()`：检查规则 ID 是否超出掩码容量、旧 int 位是否重复分配，以及完整的旧掩码往返转换是否一致。该检查会在启动自检日志中报告问题；它不替代完整游戏内回归。
+- 修正 `SPDSettings` 和 `ChallengeMask` 中过期的三段/192 位说明，统一描述为四个 `long`、覆盖 ID 0–255。未改变设置键名、Dungeon 存档键名或已有存档数据布局。
+- CI run [48997704847](https://github.com/xfdxchj/ps/actions/runs/48997704847) 已成功：Desktop distribution 与 Android debug APK 均通过，覆盖提交 `34da7e963ddf2f5cf27da427bb9220c9272ee1f0`。
+- 本轮没有声称完成新一轮人工游戏内测试；已有 20 多轮完整或较长流程人工游玩测试仍作为项目既有验证记录保留。
