@@ -285,3 +285,10 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - Added `Level.ExtensionHooks` / `EndLevelHooks` for the challenge-owned mob creation rules at the existing `Level.createMob()` insertion points: Crumbling Swift/Blessing, mob HP multiplier, Giant roll/application, and Mystic Revival replacement decision.
 - The core still owns mob instantiation, Champion roll, HP/HT mutations, Haste/Bless application, Wraith construction/stat initialization/state, and return flow. The adapter preserves the same decision order and random-roll call sites.
 - Buff potion-duration hook CI run 48982284017 passed. Level mob-creation hook CI run 48982543155 pending.
+
+
+## Level generation, challenge drops, and post-generation callbacks
+
+- Expanded `Level.ExtensionHooks` / `EndLevelHooks` to cover flooded/abandoned feeling overrides, vengeful-soul consumption and Wraith spawn callback, Legion start, Chernobyl/flower generation decisions, flower rolls, chest count/content/mimic settings, gold conversion, drop keep chance, and extra-drop-copy decisions.
+- Level retains all map traversal, terrain/blob placement, plant creation, chest/mimic conversion, item/heap creation, random respawn-cell selection, and actual item duplication/drop operations. Hooks are called at the same points and do not add random calls.
+- The remaining Level direct references are limited to a few specialized rules (endless scroll-copy count) and Fairy Fragment spawn/diagnostic flow; these are being reviewed separately rather than moved mechanically.
