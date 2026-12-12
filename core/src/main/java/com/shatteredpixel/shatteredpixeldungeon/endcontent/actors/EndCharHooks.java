@@ -24,7 +24,7 @@ public final class EndCharHooks implements Char.ExtensionHooks {
 	}
 
 	@Override
-	public float applyAdaptiveResistance(Char target, Char source, float damage) {
+	public float applyAdaptiveResistance(Char target, Object source, float damage) {
 		if (!ChallengeEffects.mahoragaEnabled()
 				|| !com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
 						.AdaptiveResistance.isAdaptiveTarget(target)) {
