@@ -100,4 +100,22 @@ public final class EndCharHooks implements Char.ExtensionHooks {
 		return result;
 	}
 
+	@Override
+	public float adjustAccuracyStat(Char attacker, float accuracy) {
+		float result = ChallengeEffects.crumblingAccuracy(attacker, accuracy);
+		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.WildDogMilk.isActive(attacker)) {
+			result *= com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.WildDogMilk.STAT_MULT;
+		}
+		return result * ChallengeEffects.kingStatMultiplier(attacker);
+	}
+
+	@Override
+	public float adjustEvasionStat(Char defender, float evasion) {
+		float result = ChallengeEffects.crumblingEvasion(defender, evasion);
+		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.WildDogMilk.isActive(defender)) {
+			result *= com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.WildDogMilk.STAT_MULT;
+		}
+		return result * ChallengeEffects.kingStatMultiplier(defender);
+	}
+
 }
