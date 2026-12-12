@@ -133,6 +133,15 @@ public final class EndMobHooks implements Mob.ExtensionHooks {
 	public boolean canDetonate(Mob mob) { return Reincarnation.mobCanDetonate(); }
 
 	@Override
+	public boolean absurdSpriteDebugEnabled() { return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.ABSURD_SPRITE_DEBUG; }
+	@Override
+	public boolean onAbsurdWorld(Mob mob) { return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.onAbsurdWorld(mob); }
+	@Override
+	public boolean rollAbsurdSprite(Mob mob) { return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.rollAbsurdSprite(); }
+	@Override
+	public void debugLog(String message) { com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.log(com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.MOB, message); }
+
+	@Override
 	public int effectiveExperienceMaxLevel(Mob mob, int maxLevel) {
 		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
 				.ChallengeEffects.heroLevelCap() > com.shatteredpixel.shatteredpixeldungeon
