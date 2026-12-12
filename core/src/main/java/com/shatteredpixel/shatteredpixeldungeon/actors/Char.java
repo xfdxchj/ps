@@ -168,6 +168,9 @@ public abstract class Char extends Actor {
 	public interface ExtensionHooks {
 		String nameOverride(Char character);
 		void onAttackHit(Char attacker, Char defender);
+		int adjustFinalAttackDamage(Char attacker, int damage);
+		float challengeSpeedMultiplier(Char character);
+		float childLaborSpeedMultiplier(Char character);
 	}
 
 	private static ExtensionHooks extensionHooks;
@@ -880,8 +883,7 @@ public abstract class Char extends Actor {
 			}
 
 			//==== END(移植·复仇狂怒 79): 带狂怒的怪物攻击 ×2 ====
-			effectiveDamage = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.revengeFuryAttackDamage(this, effectiveDamage);
+			effectiveDamage = extensionHooks == null ? effectiveDamage : extensionHooks.adjustFinalAttackDamage(this, effectiveDamage);
 
 			enemy.damage( effectiveDamage, this );
 
@@ -1205,16 +1207,14 @@ public abstract class Char extends Actor {
 		//==== END(挑战): 速度类规则 ====
 		//破釜沉舟（玩家 HP<30% 时攻速 ×1.2）。
 		//放在**基类**里，Hero/Mob 覆写 speed() 时都会经 super.speed() 走到这里。
-		speed *= com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.speedModifier(this);
+		speed *= (extensionHooks == null ? 1f : extensionHooks.challengeSpeedMultiplier(this));
 
 		//==== END(挑战 29 雇佣童工): 童工移速 ×2 ====
 		//用独立标记而不是挂 Haste：Haste 的语义是"暂时的加速"，
 		//而且会与玩家自己施放的加速混淆（读界面时看不出是规则还是自己上的）。
 		if (buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs
 				.ChildLaborMark.class) != null) {
-			speed *= com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.childLaborSpeedMultiplier();
+			speed *= extensionHooks == null ? 1f : extensionHooks.childLaborSpeedMultiplier(this);
 		}
 
 		return speed;
