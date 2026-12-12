@@ -195,6 +195,19 @@ public class Hero extends Char {
 	public interface ExtensionHooks {
 		boolean talentsDisabled();
 		int bonusTalentPoints(int tier);
+		int mappedDepth(int depth);
+		float ringAffixHtMultiplier(Hero hero);
+		float challengeHtMultiplier();
+		int challengeHtFloor();
+		float ringAffixAccuracyMultiplier(Hero hero);
+		float whyAccuracyMultiplier();
+		float ringAffixEvasionMultiplier(Hero hero);
+		float whyEvasionMultiplier();
+		float meleeDamageMultiplier(Hero hero);
+		float missileDamageMultiplier(Hero hero);
+		float whyDamageDealtMultiplier(Hero hero);
+		int grimmPhysicalBonus(Hero hero, int damage);
+		int[] adjustHeroDamageRange(Hero hero, int min, int max);
 	}
 
 	private static ExtensionHooks extensionHooks;
@@ -266,8 +279,7 @@ public class Hero extends Char {
 	
 	//END(修复·轮回天狗钥匙): 钥匙按"映射层号"记，轮回层实际深度 35 时仍用 10 匹配
 	private static int keyDepth(){
-		return com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation
-				.mappedDepth(Dungeon.depth);
+		return extensionHooks == null ? Dungeon.depth : extensionHooks.mappedDepth(Dungeon.depth);
 	}
 
 	public void updateHT( boolean boostHP ){
@@ -275,7 +287,8 @@ public class Hero extends Char {
 		
 		HT = 20 + 5*(lvl-1) + HTBoost;
 		float multiplier = RingOfMight.HTMultiplier(this);
-		HT = Math.round(multiplier * HT * com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.RingAffix.htMultiplier(this));
+		HT = Math.round(multiplier * HT * (extensionHooks == null ? 1f
+				: extensionHooks.ringAffixHtMultiplier(this)));
 		
 		if (buff(ElixirOfMight.HTBoost.class) != null){
 			HT += buff(ElixirOfMight.HTBoost.class).boost();
@@ -291,11 +304,9 @@ public class Hero extends Char {
 		//
 		//所以不能统一用 max(1, ...) —— 那会让 1 级的 HT 掉到 2。
 		//这里按"是否勾选 68"选择下限：勾了就保底 10，没勾就保底 1。
-		float challengeHt = com.shatteredpixel.shatteredpixeldungeon.endcontent
-				.challenge.ChallengeEffects.heroHtMultiplier();
+		float challengeHt = extensionHooks == null ? 1f : extensionHooks.challengeHtMultiplier();
 		if (challengeHt != 1f) {
-			int floor = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.heroHtFloor();
+			int floor = extensionHooks == null ? 1 : extensionHooks.challengeHtFloor();
 			HT = Math.max(floor, Math.round(HT * challengeHt));
 		}
 
@@ -635,7 +646,7 @@ public class Hero extends Char {
 		
 		float accuracy = 1;
 		accuracy *= RingOfAccuracy.accuracyMultiplier( this );
-		accuracy *= com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.RingAffix.accuracyMultiplier( this );
+		accuracy *= extensionHooks == null ? 1f : extensionHooks.ringAffixAccuracyMultiplier(this);
 		
 		//precise assault and liquid agility
 		if (!(wep instanceof MissileWeapon)) {
@@ -683,8 +694,7 @@ public class Hero extends Char {
 		//==== END(206 为何无视): 玩家命中 -33%（集齐全部"为何无X"后 -50%）====
 		//放在**最终值**上 —— 这样它与戒指、天赋、宝石的加成都是乘算关系，
 		//不会因为先减后加而被稀释。
-		float whyAcc = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.whyAccuracyMult();
+		float whyAcc = extensionHooks == null ? 1f : extensionHooks.whyAccuracyMultiplier();
 
 		if (!RingOfForce.fightingUnarmed(this)) {
 			int acc = Math.round(attackSkill * accuracy * wep.accuracyFactor( this, target ) * whyAcc);
@@ -711,7 +721,7 @@ public class Hero extends Char {
 		float evasion = defenseSkill;
 		
 		evasion *= RingOfEvasion.evasionMultiplier( this );
-		evasion *= com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.RingAffix.evasionMultiplier( this );
+		evasion *= extensionHooks == null ? 1f : extensionHooks.ringAffixEvasionMultiplier(this);
 
 		if (buff(Talent.LiquidAgilEVATracker.class) != null){
 			if (pointsInTalent(Talent.LIQUID_AGILITY) == 1){
@@ -739,8 +749,7 @@ public class Hero extends Char {
 		}
 		//==== END(207 为何无避): 玩家闪避 -33%（集齐全部"为何无X"后 -50%）====
 		//同样放在最终值上，与宝石、护甲、戒指的加成都是乘算。
-		evasion *= com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.whyEvasionMult();
+		evasion *= extensionHooks == null ? 1f : extensionHooks.whyEvasionMultiplier();
 
 		return Math.max(1, Math.round(evasion));
 	}
@@ -817,9 +826,9 @@ public class Hero extends Char {
 
 		//END(二.12 原神副词条): 近战/投掷伤害加成
 		if (wep instanceof MeleeWeapon){
-			dmg = Math.round(dmg * com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.RingAffix.meleeDamageMultiplier(this));
+			dmg = Math.round(dmg * (extensionHooks == null ? 1f : extensionHooks.meleeDamageMultiplier(this)));
 		} else if (wep instanceof MissileWeapon){
-			dmg = Math.round(dmg * com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.RingAffix.missileDamageMultiplier(this));
+			dmg = Math.round(dmg * (extensionHooks == null ? 1f : extensionHooks.missileDamageMultiplier(this)));
 		}
 
 		PhysicalEmpower emp = buff(PhysicalEmpower.class);
@@ -840,14 +849,13 @@ public class Hero extends Char {
 
 		//==== END(203 为何无力): 玩家造成的伤害 -33%（集齐全部"为何无X"后 -50%）====
 		//放在最末 —— 作用于**最终伤害**，与所有加成/天赋都是乘算关系。
-		dmg = Math.round(dmg * com.shatteredpixel.shatteredpixeldungeon.endcontent
-				.challenge.ChallengeEffects.whyDamageDealtMult(this));
+		dmg = Math.round(dmg * (extensionHooks == null ? 1f
+				: extensionHooks.whyDamageDealtMultiplier(this)));
 
 		//==== END(修复·126 格林之心): 近战物理伤害 +2 +1% ×等级 ====
 		//原表"物理伤害 +2+1%"，原来 applyEffect 里注释说"由结算时读取"——
 		//但全项目根本没有那段读取代码，所以这条属性一直没生效。
-		dmg += com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-			.BlackSoul.grimmPhysicalBonus(this, dmg);
+		if (extensionHooks != null) dmg += extensionHooks.grimmPhysicalBonus(this, dmg);
 
 		if (dmg < 0) dmg = 0;
 		return dmg;
@@ -862,23 +870,10 @@ public class Hero extends Char {
 		//近战/远程/法术都经此一过，一处改动即覆盖全部，不必逐个武器去改。
 		//
 		//未勾选 163 时 ancientUpgradeRange 原样返回 {min,max}，等价于原版。
-		int[] adj = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.ancientUpgradeRange(Dungeon.hero, min, max);
-		min = adj[0];
-		max = adj[1];
-
-		//==== END(挑战 151 圣明神明): 攻击 +30% ====
-		//文档所有者说明："玩家生命，命中，闪避提升 50%，攻击提升 30%"。
-		//
-		//放在同一个收口点（所有伤害掷骰都经过这里），
-		//这样近战/远程/法术一并覆盖。
-		//未勾选 151 时 deityBlessing 返回 false，等价于原版。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.deityBlessing(Dungeon.hero)) {
-			min = Math.round(min * com.shatteredpixel.shatteredpixeldungeon.endcontent
-					.challenge.ChallengeBalance.DEITY_ATK_MULT);
-			max = Math.round(max * com.shatteredpixel.shatteredpixeldungeon.endcontent
-					.challenge.ChallengeBalance.DEITY_ATK_MULT);
+		if (extensionHooks != null) {
+			int[] adjusted = extensionHooks.adjustHeroDamageRange(Dungeon.hero, min, max);
+			min = adjusted[0];
+			max = adjusted[1];
 		}
 
 		if (Random.Float() < ThirteenLeafClover.alterHeroDamageChance()){
