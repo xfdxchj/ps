@@ -71,4 +71,33 @@ public final class EndCharHooks implements Char.ExtensionHooks {
 		ChallengeEffects.onMobDeath(character);
 	}
 
+	@Override
+	public int modifyArmorReduction(Char attacker, Char defender, int armor) {
+		int result = ChallengeEffects.crumblingArmor(defender, armor);
+		if (defender instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) {
+			float multiplier = com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.mobArmorMultiplier();
+			if (multiplier != 1f) result = Math.round(result * multiplier);
+		}
+		return result;
+	}
+
+	@Override
+	public boolean ignoresArmor(Char attacker) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.weapons.HeavenFallBow.isIgnoringArmor();
+	}
+
+	@Override
+	public float modifyBaseAttackDamage(Char attacker, float damage) {
+		float result = ChallengeEffects.crumblingDamage(attacker, damage);
+		if (attacker instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) {
+			if (com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu.kaisenActive()) {
+				result *= 2f;
+			}
+			result *= com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.mobStatRatio(
+					com.shatteredpixel.shatteredpixeldungeon.Dungeon.depth,
+					(com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) attacker);
+		}
+		return result;
+	}
+
 }
