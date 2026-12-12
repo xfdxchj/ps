@@ -123,6 +123,10 @@ public abstract class Mob extends Char {
 		boolean monstersPassive();
 		boolean cuteRatsEnabled(Mob mob);
 		boolean isGiant(Mob mob);
+		boolean absurdSpriteDebugEnabled();
+		boolean onAbsurdWorld(Mob mob);
+		boolean rollAbsurdSprite(Mob mob);
+		void debugLog(String message);
 		boolean canThrowRock(Mob mob, Char enemy);
 		boolean throwRockAt(Mob mob, Char enemy);
 		boolean rollMagicMob(Mob mob);
@@ -141,6 +145,11 @@ public abstract class Mob extends Char {
 	}
 
 	private static ExtensionHooks extensionHooks;
+
+	private void debugLog(String message) {
+		if (extensionHooks != null) extensionHooks.debugLog(message);
+	}
+
 
 	public static void setExtensionHooks(ExtensionHooks hooks) {
 		extensionHooks = hooks;
@@ -405,8 +414,7 @@ public abstract class Mob extends Char {
 		//用来回答"为什么 UI 里显示的是原怪物贴图"：
 		//如果这里每次都打印**原始类**，说明 mark/spriteClassName 没生效；
 		//如果打印的是随机类，说明 UI 那条路径另有问题。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.ABSURD_SPRITE_DEBUG) {
+		if (extensionHooks != null && extensionHooks.absurdSpriteDebugEnabled()) {
 			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChallengeAbsurdMark mk =
 					buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs
 							.ChallengeAbsurdMark.class);
@@ -420,8 +428,7 @@ public abstract class Mob extends Char {
 		//
 		//关键：随机结果必须**固定**在 buff 上，不能每次调用都随机 ——
 		//本方法是每次调用都新建 sprite，直接随机会导致贴图疯狂闪烁。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.onAbsurdWorld(this)) {
+		if (extensionHooks != null && extensionHooks.onAbsurdWorld(this)) {
 
 			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChallengeAbsurdMark mark =
 					buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs
@@ -429,8 +436,7 @@ public abstract class Mob extends Char {
 
 			//第一次：掷一次色子并记下来
 			if (mark != null && mark.spriteClassName == null
-					&& com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-							.ChallengeEffects.rollAbsurdSprite()) {
+					&& extensionHooks.rollAbsurdSprite(this)) {
 				mark.spriteClassName = pickRandomSpriteClassName();
 			}
 
@@ -604,9 +610,7 @@ public abstract class Mob extends Char {
 					howled++;
 				}
 				if (howled > 0) {
-					com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.log(
-							com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.MOB,
-							"【轮回·呼号】" + getClass().getSimpleName()
+					debugLog("【轮回·呼号】" + getClass().getSimpleName()
 									+ " 召唤了 " + howled + " 只同伴");
 				}
 			}
@@ -1211,9 +1215,7 @@ public abstract class Mob extends Char {
 									.actors.buffs.Blindness.class, 5f);
 					break;
 			}
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.log(
-					com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.MOB,
-					"【轮回·侵蚀】" + getClass().getSimpleName()
+			debugLog("【轮回·侵蚀】" + getClass().getSimpleName()
 							+ " 给 " + target.getClass().getSimpleName() + " 附上了负面 #" + pick);
 		} catch (Throwable t) {
 			//挂不上就算了，不该因此中断攻击流程
@@ -1522,9 +1524,7 @@ public abstract class Mob extends Char {
 			}
 		}
 
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.log(
-				com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.MOB,
-				"【轮回·爆裂】" + getClass().getSimpleName()
+		debugLog("【轮回·爆裂】" + getClass().getSimpleName()
 						+ " 爆炸 伤害=" + blastDmg + "  命中=" + hit);
 	}
 
