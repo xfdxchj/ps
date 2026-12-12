@@ -52,3 +52,6 @@
 
 
 - Additional Mob hooks now cover aging sleep, howl, stack spread, peaceful-dungeon behavior, cute-rat sprite replacement, and giant sprite scaling. Core state transitions and rendering remain in Mob; CI pending.
+
+
+- Mob ranged/combat batch: rock throwing, magic casting, erosion, immovable-block immunity, fly splitting, berserk marking, and detonation gate now route through EndMobHooks. Attack and damage sequencing remain in Mob. CI pending.
