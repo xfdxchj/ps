@@ -79,3 +79,6 @@
 
 
 - Char elite-stat multiplier now uses EndCharHooks at all three original hit/defense/damage sites. No loop or multiplier ordering changed. CI pending.
+
+
+- Char attack-damage stage: End-specific damage modifiers from holy power through mob-wave scaling now execute in EndCharHooks as one ordered stage at the original point. Vanilla and defenseProc stages remain in Char. CI pending.
