@@ -190,3 +190,10 @@ The repository CI is the source of truth for compilation. Several earlier commit
 
 - Routed the post-defenseProc revenge-fury damage adjustment through EndCharHooks at the same point before defender.damage().
 - Routed the shared challenge speed multiplier and child-labor speed multiplier through hooks. Char still owns buff checks and multiplies speed at the original positions, preserving the common Hero/Mob speed pipeline.
+
+
+## Char death and revival callback boundary
+
+- Routed the ascension-revival predicate, post-lethal revenge-spread/Jujutsu kill callbacks, and character-death ally-rage callback through EndCharHooks.
+- The revive check remains before the normal death branch. Revenge spread still runs before Jujutsu onKill, and both remain before die(source). The generic death callback remains at the beginning of Char.die().
+- Char retains HP clamping, the branch decision, and the actual die/destroy sequence.
