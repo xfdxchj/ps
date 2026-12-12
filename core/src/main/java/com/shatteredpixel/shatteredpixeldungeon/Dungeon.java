@@ -401,8 +401,7 @@ public class Dungeon {
 		//"每回合停止祷告"由 Hero.act() 处理。
 		if (extensionHooks != null && extensionHooks.deityBlessing(hero)) {
 			hero.grimmScaleMaxHP(extensionHooks.deityDefenseMultiplier());
-			hero.grimmScaleAccuracyAndEvasion(com.shatteredpixel.shatteredpixeldungeon
-					.endcontent.challenge.ChallengeBalance.DEITY_DEF_MULT);
+			hero.grimmScaleAccuracyAndEvasion(extensionHooks.deityDefenseMultiplier());
 			//攻击 +30%：加在 damageRoll 的乘算里（见 Hero.damageRoll）
 		}
 
@@ -1371,7 +1370,7 @@ public class Dungeon {
 			bundle.put( LAST_PLAYED, lastPlayed = Game.realTime);
 			bundle.put( CHALLENGES, challenges );
 			//END(挑战框架): 完整掩码另存 long[]。
-			//ChallengeMask 用 3 个 long（位号 = 表 ID，最大 138 → ceil(139/64)=3），
+			//ChallengeMask 当前用 4 个 long（256 位；位号 = 表 ID），
 			//Bundle 原生支持 long[]，一次存完，不做手工分段（分段容易漏第三段）。
 			bundle.put( CHALLENGE_MASK, challengeMask.toLongArray() );
 			bundle.put( MOBS_TO_CHAMPION, mobsToChampion );
