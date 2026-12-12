@@ -111,6 +111,12 @@ public abstract class Mob extends Char {
 		boolean suppressItemDrops(Mob mob);
 		boolean allMobsDemonic(Mob mob);
 		boolean rollFlyingThiefInvisible(Mob mob);
+		int configuredHitPoints(Mob mob, int currentHitPoints);
+		float childLaborHitPointMultiplier(Mob mob);
+		float reincarnationHitPointMultiplier(Mob mob);
+		int applyMobStatRatio(Mob mob, int currentHitPoints, int depth);
+		boolean doubleHitPointsForJujutsu(Mob mob);
+		void onMobAdded(Mob mob);
 		int effectiveExperienceMaxLevel(Mob mob, int maxLevel);
 		int overrideExperience(Mob mob, int experience);
 		void onEnemyDeathBeforeLoot(Mob mob, Object cause);
@@ -180,8 +186,7 @@ public abstract class Mob extends Char {
 			//挑战 1 给的是"配置表里的绝对值"，应当**覆盖**前面的百分比修正，
 			//否则两者叠加会得到既不是原版、也不是配置表的结果。
 			//未勾选 1 或表里没有该怪物时原样返回，本段等价于不存在。
-			int tableHP = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.crumblingHP(this, HT);
+			int tableHP = extensionHooks == null ? HT : extensionHooks.configuredHitPoints(this, HT);
 			if (tableHP != HT) {
 				HT = tableHP;
 				HP = tableHP;      //召唤物/新刷出的怪都是满血入场
@@ -205,13 +210,11 @@ public abstract class Mob extends Char {
 			//牢地碎破（配置表绝对值）之后，否则会被那张表冲掉。
 			//
 			//Boss 不参与（把 Boss 削到 20% 血会让整局失去意义）。
-			if (!properties.contains(Property.BOSS)
-					&& !properties.contains(Property.MINIBOSS)
-					&& com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-							.ChallengeEffects.rollChildLabor()) {
-				int newHP = Math.max(1, Math.round(HT
-						* com.shatteredpixel.shatteredpixeldungeon.endcontent
-								.challenge.ChallengeEffects.childLaborHpMultiplier()));
+			float childLaborMultiplier = (!properties.contains(Property.BOSS)
+					&& !properties.contains(Property.MINIBOSS) && extensionHooks != null)
+					? extensionHooks.childLaborHitPointMultiplier(this) : 0f;
+			if (childLaborMultiplier > 0f) {
+				int newHP = Math.max(1, Math.round(HT * childLaborMultiplier));
 				HT = newHP;
 				HP = newHP;
 
@@ -254,8 +257,8 @@ public abstract class Mob extends Char {
 			//
 			//Boss 也吃这条 —— 文档所有者没排除，而"轮回让地牢变难"
 			//本来就该包括 Boss。
-			float reincHp = com.shatteredpixel.shatteredpixeldungeon.endcontent
-					.Reincarnation.mobMaxHpMultiplier();
+			float reincHp = extensionHooks == null ? 1f
+					: extensionHooks.reincarnationHitPointMultiplier(this);
 			if (reincHp != 1f) {
 				float pct = HP / (float) HT;
 				HT = Math.max(1, Math.round(HT * reincHp));
@@ -271,8 +274,8 @@ public abstract class Mob extends Char {
 			//  · ⑧厚躯     —— 第九次轮回解锁的 +20%
 			//
 			//放在 onAdd 的最末尾，与其它 HP 覆写保持同一套顺序。
-			int ratioHt = com.shatteredpixel.shatteredpixeldungeon.endcontent
-					.Reincarnation.applyStatRatio(HT, Dungeon.depth, this);
+			int ratioHt = extensionHooks == null ? -1
+					: extensionHooks.applyMobStatRatio(this, HT, Dungeon.depth);
 			if (ratioHt > 0) {
 				float pct = HP / (float) HT;
 				HT = ratioHt;
@@ -280,16 +283,16 @@ public abstract class Mob extends Char {
 			}
 
 			//==== END(238 咒术回战): 怪物生命上限 +100% ====
-			if (com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu
-					.kaisenActive()){
+			if (extensionHooks != null && extensionHooks.doubleHitPointsForJujutsu(this)){
 				float pct = HP / (float) HT;
 				HT = Math.max(1, Math.round(HT * 2f));
 				HP = Math.max(1, Math.round(HT * pct));
 			}
 		}
 		//==== END(移植·15/17): 高阶精英的跟班 ====
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-			.ChallengeEffects.spawnChampionMinions(this);
+		if (extensionHooks != null) {
+			extensionHooks.onMobAdded(this);
+		}
 	}
 
 	private static final String STATE	= "state";
