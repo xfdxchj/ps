@@ -1,0 +1,43 @@
+/*
+ * Shattered Pixel Dungeon: End — dungeon lifecycle adapter.
+ */
+package com.shatteredpixel.shatteredpixeldungeon.endcontent.actors;
+
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.Statistics;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeArea;
+import com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects;
+import com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeSfx;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.ui.changelist.v0_9_0.SPDSettings;
+
+/** Bridges End run initialization and per-run state resets into Dungeon.init(). */
+public final class EndDungeonHooks implements Dungeon.ExtensionHooks {
+
+	@Override public void resetAndApplyJingmiAssets() {
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.JingmiAssets.reset();
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.JingmiAssets.apply();
+	}
+	@Override public boolean jingmiEnabled() { return ChallengeEffects.jingmiEnabled(); }
+	@Override public void initializeChallengeAudio() { ChallengeSfx.init(); }
+	@Override public void resetJujutsuRun() {
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu.resetRun();
+	}
+	@Override public void applyChallengeAreaSelection() {
+		ChallengeArea.applySelection(ChallengeArea.areasFromChallengeMask(
+				Statistics.challengeMask != 0 ? Statistics.challengeMask
+						: (Dungeon.challengeMask != null ? Dungeon.challengeMask.areaBits() : 0),
+				SPDSettings.challengeAreas()));
+	}
+	@Override public void resetReincarnation() {
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.reset();
+	}
+	@Override public void resetTimelyRain() { ChallengeEffects.resetTimelyRain(); }
+	@Override public boolean deityBlessing(Hero hero) { return ChallengeEffects.deityBlessing(hero); }
+	@Override public float deityDefenseMultiplier() {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeBalance.DEITY_DEF_MULT;
+	}
+	@Override public void applyExtremeState(Hero hero) { ChallengeEffects.applyExtremeState(hero); }
+	@Override public java.util.ArrayList<Item> startingGear() { return ChallengeEffects.startingGear(); }
+}
