@@ -211,3 +211,9 @@ The repository CI is the source of truth for compilation. Several earlier commit
 
 - Routed accuracy/evasion stat adjustments through EndCharHooks in their original location: challenge table override, Wild Dog Milk attribute reduction, then King challenge multiplier.
 - The random hit rolls, infinite-accuracy/evasion checks, buffs, and champion roll multipliers remain in Char and retain their original order.
+
+
+## Char elite-stat multiplier hook
+
+- Routed the shared elite-stat multiplier through EndCharHooks at all three existing call sites: attacker accuracy roll, defender evasion roll, and ChampionEnemy melee damage scaling.
+- The multiplier is still applied inside each existing loop, after the champion's own factor, preserving the original stacking order.
