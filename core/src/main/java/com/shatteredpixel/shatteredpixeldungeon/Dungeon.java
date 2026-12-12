@@ -146,6 +146,8 @@ public class Dungeon {
 		void rollAuctionChallengeBid();
 		int bossGuardCount();
 		void spawnBossGuards(Level level, int count);
+		int fullDungeonMappedDepth(int depth);
+		int crumblingCrossDepth(int depth);
 	}
 	private static ExtensionHooks extensionHooks;
 	public static void setExtensionHooks(ExtensionHooks hooks) { extensionHooks = hooks; }
@@ -732,11 +734,9 @@ public class Dungeon {
 			//落进 switch 的 default 分支。
 			//
 			//未勾选 6 时 fullDungeonMappedDepth 原样返回 depth。
-			int resourceDepth = com.shatteredpixel.shatteredpixeldungeon.endcontent
-					.challenge.ChallengeEffects.fullDungeonMappedDepth(depth);
+			int resourceDepth = (extensionHooks != null ? extensionHooks.fullDungeonMappedDepth(depth) : depth);
 
-			int levelDepth = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.crumblingCrossDepth(resourceDepth);
+			int levelDepth = (extensionHooks != null ? extensionHooks.crumblingCrossDepth(resourceDepth) : resourceDepth);
 
 			switch (levelDepth) {
 				case 1:
