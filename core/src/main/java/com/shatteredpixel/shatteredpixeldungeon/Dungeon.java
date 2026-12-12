@@ -145,6 +145,7 @@ public class Dungeon {
 		Level createChallengeAreaLevel(int areaId, int floorInArea, int depth);
 		boolean isAliceRealmDepth(int depth);
 		Level createAliceRealm();
+		void ensureChernobylKeeper();
 	}
 	private static ExtensionHooks extensionHooks;
 	public static void setExtensionHooks(ExtensionHooks hooks) { extensionHooks = hooks; }
@@ -942,8 +943,7 @@ public class Dungeon {
 		//
 		//现在放在 Actor.init() 与 addRespawner() **之后** ——
 		//此时 Actor 系统已就绪，且不会再被清空。
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChernobylKeeper.ensureRunning();
+		if (extensionHooks != null) extensionHooks.ensureChernobylKeeper();
 		
 		for(Mob m : level.mobs){
 			if (m.pos == hero.pos && !Char.hasProp(m, Char.Property.IMMOVABLE)){
