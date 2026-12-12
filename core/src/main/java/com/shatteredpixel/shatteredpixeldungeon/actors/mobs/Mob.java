@@ -110,6 +110,7 @@ public abstract class Mob extends Char {
 		float monsterDropMultiplier(Mob mob);
 		boolean suppressItemDrops(Mob mob);
 		boolean allMobsDemonic(Mob mob);
+		boolean rollFlyingThiefInvisible(Mob mob);
 		int effectiveExperienceMaxLevel(Mob mob, int maxLevel);
 		int overrideExperience(Mob mob, int experience);
 		void onEnemyDeathBeforeLoot(Mob mob, Object cause);
@@ -241,8 +242,7 @@ public abstract class Mob extends Char {
 			//否则怪物会一会儿可见一会儿不可见，非常闪烁。
 			//只加 invisibility 字段而不是挂 Invisibility buff：
 			//buff 有时长，会到期消失；这里要的是"这只怪就是隐身的"。
-			if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.rollFlyingThiefInvisible(this)) {
+			if (extensionHooks != null && extensionHooks.rollFlyingThiefInvisible(this)) {
 				invisible = 1;
 			}
 
