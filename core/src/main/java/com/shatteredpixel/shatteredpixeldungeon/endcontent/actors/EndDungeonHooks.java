@@ -94,6 +94,13 @@ public final class EndDungeonHooks implements Dungeon.ExtensionHooks {
 		return depth > 0 && depth <= ChallengeEffects.maxMainDepth()
 				&& depth % ChallengeEffects.bossInterval() == 0;
 	}
+	@Override public void storeReincarnation(com.watabou.utils.Bundle bundle) {
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.storeInBundle(bundle);
+	}
+	@Override public void restoreReincarnation(com.watabou.utils.Bundle bundle) {
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.restoreFromBundle(bundle);
+	}
+
 	@Override public void grantConvenienceChallenge(Hero hero) {
 		if (hero == null) return;
 			// Convenience challenge: provide a broad test inventory for rapid content validation.
