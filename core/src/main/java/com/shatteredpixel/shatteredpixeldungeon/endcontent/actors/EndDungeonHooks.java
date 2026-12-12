@@ -98,7 +98,6 @@ public final class EndDungeonHooks implements Dungeon.ExtensionHooks {
 		if (hero == null) return;
 			// Convenience challenge: provide a broad test inventory for rapid content validation.
 			//同时把它们登记为“本局已见/图鉴已记录”(日志直接可见)。不影响未勾选的普通对局。
-			if (isChallenged( Challenges.CONVENIENCE )){
 				Dungeon.gold += 300; //测试资金
 	
 	
@@ -237,13 +236,10 @@ public final class EndDungeonHooks implements Dungeon.ExtensionHooks {
 				} catch (Exception ignore){ /*单件失败忽略*/ }
 	
 				//END 便利：把终焉新造物标记“已见”(Catalog) + 记入本局 discovered(日志)
-				markEndContentSeen();
-			}
-	
+			markEndContentSeen();
 	}
 
 	private static void markEndContentSeen() {
-		private static void markEndContentSeen(){
 			//END: 全解锁——遍历所有 Generator 类别,每个类的实体都标记已见过(方便日志/图鉴直接看全)
 			for (com.shatteredpixel.shatteredpixeldungeon.items.Generator.Category c : com.shatteredpixel.shatteredpixeldungeon.items.Generator.Category.values()){
 				if (c.classes == null) continue;
@@ -253,19 +249,19 @@ public final class EndDungeonHooks implements Dungeon.ExtensionHooks {
 			}
 			for (Class<?> clz : new Class<?>[]{
 					//进化法杖(13)
-					EvolvedWandOfMagicMissile.class,
-					EvolvedWandOfFireblast.class,
-					EvolvedWandOfLightning.class,
-					EvolvedWandOfBlastWave.class,
-					EvolvedWandOfCorrosion.class,
-					EvolvedWandOfCorruption.class,
-					EvolvedWandOfDisintegration.class,
-					EvolvedWandOfFrost.class,
-					EvolvedWandOfLivingEarth.class,
-					EvolvedWandOfPrismaticLight.class,
-					EvolvedWandOfRegrowth.class,
-					EvolvedWandOfTransfusion.class,
-					EvolvedWandOfWarding.class
+					com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EvolvedWandOfMagicMissile.class,
+					com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EvolvedWandOfFireblast.class,
+					com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EvolvedWandOfLightning.class,
+					com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EvolvedWandOfBlastWave.class,
+					com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EvolvedWandOfCorrosion.class,
+					com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EvolvedWandOfCorruption.class,
+					com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EvolvedWandOfDisintegration.class,
+					com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EvolvedWandOfFrost.class,
+					com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EvolvedWandOfLivingEarth.class,
+					com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EvolvedWandOfPrismaticLight.class,
+					com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EvolvedWandOfRegrowth.class,
+					com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EvolvedWandOfTransfusion.class,
+					com.shatteredpixel.shatteredpixeldungeon.endcontent.evolved.EvolvedWandOfWarding.class
 			}){
 				com.shatteredpixel.shatteredpixeldungeon.journal.Catalog.setSeen(clz);
 			}
