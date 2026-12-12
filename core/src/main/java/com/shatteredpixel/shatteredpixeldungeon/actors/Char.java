@@ -174,6 +174,7 @@ public abstract class Char extends Actor {
 		float adjustAccuracyStat(Char attacker, float accuracy);
 		float adjustEvasionStat(Char defender, float evasion);
 		float eliteStatMultiplier();
+		float applyAttackDamageModifiers(Char attacker, Char defender, float damage);
 		boolean tryAscensionRevive(Char character);
 		void onCharacterKilled(Char character, Object source, int overkillDamage);
 		void onCharacterDeath(Char character);
@@ -681,79 +682,8 @@ public abstract class Char extends Actor {
 			//与 153 恶魔地牢联动：勾了 153 之后所有怪都带 DEMONIC 标记，
 			//本条的收益因此最大化。
 			//未勾选 158 或目标不是恶魔时返回 1.0，等价于原版。
-			dmg *= com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.holyPowerDamageMultiplier(enemy);
-
-			//==== END(挑战 134 黄金蜂蜜酒): 发狂时攻击 +50% ====
-			//未处于发狂状态时返回 1.0，等价于原版。
-			dmg *= com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-					.GoldenMead.madnessAttackMultiplier(this);
-
-			//==== END(挑战 124 野生狗奶): 全属性 ×0.25 ====
-			//原表："使用后全属性降低 75%"
-			//只作用于**伤害输出**这一处；命中/闪避的降低见 Char.hit()。
-			if (com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-					.WildDogMilk.isActive(this)) {
-				dmg *= com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-						.WildDogMilk.STAT_MULT;
-			}
-
-			//==== END(无尽戒): 伤害 +20% ====
-			//佩戴轮回噬灭之戒时，所有伤害提升 20%。
-			//只对佩戴者生效（mob 不会携带戒指），未佩戴返回 1.0。
-			dmg *= com.shatteredpixel.shatteredpixeldungeon.endcontent.items
-					.ReincarnationRing.damageMultiplier(this);
-
-			//==== END(挑战 20 等我启动): 对同一目标的连击递增 ====
-			//原表："对同一目标伤害：第一次 20%，第二次 50%，第三次及以后 110%"
-			//
-			//计数记在**攻击方**身上、以目标为键：换目标就重新从第一次算。
-			//未勾选 20 时原样返回 dmg，等价于原版。
-			dmg = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.applyMomentumDamage(this, enemy, dmg);
-
-			//==== END(挑战·伤害管线 第2步): 攻击方增益，**加法叠加** ====
-			//玻璃大炮 +20% / 破釜沉舟 +30% / 极致攻哈 +20% / 狂暴 +20%（怪物侧）
-			//注意：必须加法，若各自连乘结果会偏大（×1.872 而非 ×1.70）。
-			//放在 dmgBonus 之后、既有乘算增益之前，作为"基础伤害上的加成"。
-			float challengeBonus = com.shatteredpixel.shatteredpixeldungeon.endcontent
-					.challenge.ChallengeEffects.additiveBonus(this);
-			if (challengeBonus != 0f) {
-				dmg *= (1f + challengeBonus);
-			}
-
-			//==== END(挑战·伤害管线 第3步): 低血倍率，**乘法叠加** ====
-			//亡者之怒 ×2（玩家 HP<10%）/ 越战越勇（怪物按已损生命）
-			float challengeMult = com.shatteredpixel.shatteredpixeldungeon.endcontent
-					.challenge.ChallengeEffects.lowHpMultiplier(this);
-			if (challengeMult != 1f) {
-				dmg *= challengeMult;
-			}
-
-			//==== END(修复·152 和平地牢): 违反合约后怪物伤害 +50% ====
-			//文档所有者实测："违反和平后没有buff" ——
-			//根因：我写了 peaceBrokenStatMult()，但**没有任何地方调用它**。
-			//
-			//现在生命 +50% 在挂标记时直接加了（一次性），
-			//伤害 +50% 在这里每次结算时乘（伤害是每回合重算的）。
-			if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.isPeaceBroken(this)) {
-				dmg *= com.shatteredpixel.shatteredpixeldungeon.actors.buffs
-						.PeaceBrokenMark.DMG_MULT;
-			}
-
-			//==== END(挑战 119 怪物浪潮): 怪物输出 ×0.2 ====
-			//HP 已在 Level.createMob 里削过了；命中/闪避/伤害是算出来的，
-			//只能在这里（伤害计算侧）统一削弱。Boss 不削弱。
-			if (!(this instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero)
-					&& this instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) {
-				float waveStat = com.shatteredpixel.shatteredpixeldungeon.endcontent
-						.challenge.ChallengeEffects.mobStatMultiplier(
-								(com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) this);
-				if (waveStat != 1f) {
-					dmg *= waveStat;
-				}
-			}
+			dmg = extensionHooks == null ? dmg
+					: extensionHooks.applyAttackDamageModifiers(this, enemy, dmg);
 
 			if (enemy.buff(GuidingLight.Illuminated.class) != null){
 				enemy.buff(GuidingLight.Illuminated.class).detach();
