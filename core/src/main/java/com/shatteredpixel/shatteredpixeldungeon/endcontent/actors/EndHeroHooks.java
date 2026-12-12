@@ -3,6 +3,8 @@
  */
 package com.shatteredpixel.shatteredpixeldungeon.endcontent.actors;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects;
 
