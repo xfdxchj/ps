@@ -40,4 +40,19 @@ public final class EndCharHooks implements Char.ExtensionHooks {
 		}
 	}
 
+	@Override
+	public int adjustFinalAttackDamage(Char attacker, int damage) {
+		return ChallengeEffects.revengeFuryAttackDamage(attacker, damage);
+	}
+
+	@Override
+	public float challengeSpeedMultiplier(Char character) {
+		return ChallengeEffects.speedModifier(character);
+	}
+
+	@Override
+	public float childLaborSpeedMultiplier(Char character) {
+		return ChallengeEffects.childLaborSpeedMultiplier();
+	}
+
 }
