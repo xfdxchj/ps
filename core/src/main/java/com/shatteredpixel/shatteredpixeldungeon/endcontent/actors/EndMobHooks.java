@@ -82,6 +82,34 @@ public final class EndMobHooks implements Mob.ExtensionHooks {
 	}
 
 	@Override
+	public boolean rollAgingSleep(Mob mob) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.rollAgingSleep(mob);
+	}
+
+	@Override
+	public boolean canHowl(Mob mob) { return Reincarnation.mobCanHowl(); }
+
+	@Override
+	public void spreadStack(Mob mob) {
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.spreadStack(mob);
+	}
+
+	@Override
+	public boolean monstersPassive() {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.monstersPassive();
+	}
+
+	@Override
+	public boolean cuteRatsEnabled(Mob mob) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.cuteRatsEnabled(mob);
+	}
+
+	@Override
+	public boolean isGiant(Mob mob) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.isGiant(mob);
+	}
+
+	@Override
 	public int effectiveExperienceMaxLevel(Mob mob, int maxLevel) {
 		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
 				.ChallengeEffects.heroLevelCap() > com.shatteredpixel.shatteredpixeldungeon
