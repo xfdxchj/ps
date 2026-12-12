@@ -10,6 +10,75 @@ import com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEf
 public final class EndHeroHooks implements Hero.ExtensionHooks {
 
 	@Override
+	public void onWinningAttack() {
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeSfx.onWinningAttack();
+	}
+	@Override public void updateWinningMusic(Hero hero) {
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeSfx.updateWinningMusic(hero);
+	}
+	@Override public void flushPendingMusicLog() {
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeSfx.flushPendingMusicLog();
+	}
+	@Override public boolean rollError404() { return ChallengeEffects.rollError404(); }
+	@Override public void onWinningDeath() {
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeSfx.onWinningDeath();
+	}
+	@Override public boolean handleBlackSoulDeath(Hero hero) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.BlackSoul.handleDeath(hero);
+	}
+	@Override public boolean blackSoulEnabled() {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.BlackSoul.enabled();
+	}
+	@Override public float experienceMultiplier() { return ChallengeEffects.expMultiplier(); }
+	@Override public void tickVoidArmor(Hero hero) {
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.weapons.VoidArmor.tickRegen(hero, 1f);
+	}
+	@Override public void grantTimeGodBubble(Hero hero) { ChallengeEffects.grantTimeGodBubble(hero); }
+	@Override public boolean rollDeityPray() { return ChallengeEffects.rollDeityPray(); }
+	@Override public boolean prayCostsTurn() { return ChallengeEffects.prayCostsTurn(); }
+	@Override public boolean onHeroTurnAudio(Hero hero) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeSfx.onHeroTurn(hero);
+	}
+	@Override public void onHeroTurnEnvironment(Hero hero) { ChallengeEffects.onHeroTurnEnvironment(hero); }
+	@Override public int rollHolyLightHeal(Hero hero) { return ChallengeEffects.rollHolyLightHeal(hero); }
+	@Override public int rollSheepSpawn(Hero hero) { return ChallengeEffects.rollSheepSpawn(hero); }
+	@Override public int sheepRadius() { return ChallengeEffects.sheepRadius(); }
+	@Override public int findSheepSpawnSpot(int position) {
+		return ChallengeEffects.findSheepSpot(position, ChallengeEffects.sheepRadius());
+	}
+	@Override public void onWinningHurt() {
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeSfx.onWinningHurt();
+	}
+	@Override public float ringAffixDefenseMultiplier(Hero hero) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.RingAffix.defenseMultiplier(hero);
+	}
+	@Override public int reduceJujutsuDamage(int damage) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu.reduceDamage(damage);
+	}
+	@Override public void jujutsuKnockback(Hero hero, Char attacker) {
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu.knockback(hero, attacker);
+	}
+	@Override public boolean isUndyingNoInterrupt(Hero hero) {
+		return hero.buff(com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.WildDogMilk.DogMilkBuff.class) != null
+				|| hero.buff(com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.SoulRequiem.SoulRequiemBuff.class) != null;
+	}
+	@Override public boolean consumeRabbitRingFreeAttack(Hero hero) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.RabbitRing.consumeFreeAttack(hero);
+	}
+	@Override public void debugHeroCombat(String message) {
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.log(
+				com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.COMBAT, message);
+	}
+	@Override public void ensureJujutsuReverseTechnique(Hero hero) {
+		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu.gojoActive()
+				&& hero.buff(com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu
+						.Jujutsu.ReverseTechnique.class) == null) {
+			Buff.affect(hero, com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu
+					.Jujutsu.ReverseTechnique.class);
+		}
+	}
+
+	@Override
 	public int mappedDepth(int depth) {
 		return com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.mappedDepth(depth);
 	}
