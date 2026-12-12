@@ -141,6 +141,8 @@ public class Dungeon {
 		boolean reincarnationEnabled();
 		boolean reincarnationShouldEnd(int depth);
 		int prepareReincarnatedLevel(int depth);
+		int[] challengeAreaAtDepth(int depth);
+		Level createChallengeAreaLevel(int areaId, int floorInArea, int depth);
 	}
 	private static ExtensionHooks extensionHooks;
 	public static void setExtensionHooks(ExtensionHooks hooks) { extensionHooks = hooks; }
@@ -610,8 +612,7 @@ public class Dungeon {
 				case 26:
 					//END(移植自魔绫·挑战区): 26F 起按「选中的区域顺序」动态分配层号。
 					// 见 ChallengeArea.floorPlan()：把选中的区域串成一条层号区间，单选也能走通。
-					int[] plan = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeArea
-							.areaAtDepth(depth);
+					int[] plan = extensionHooks == null ? null : extensionHooks.challengeAreaAtDepth(depth);
 					if (plan == null) {
 						//==== END(无尽轮回): 没选挑战区 → 进入新一轮，而不是结局 ====
 						//文档所有者定稿："没有原版的 26 层，26 层直接变成原版一层的，
@@ -631,18 +632,16 @@ public class Dungeon {
 							level = new LastLevel();      //没开 210 → 原版结局
 						}
 					} else {
-						level = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeArea
-								.createAreaLevel(plan[0], plan[1], depth);
+						level = extensionHooks.createChallengeAreaLevel(plan[0], plan[1], depth);
 					}
 					break;
 				default:
 					//END: 26F 之后的层号全部交给挑战区动态分配（未分配则视为终局）
-					int[] plan2 = (depth > 26)
-							? com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeArea.areaAtDepth(depth)
+					int[] plan2 = (depth > 26 && extensionHooks != null)
+							? extensionHooks.challengeAreaAtDepth(depth)
 							: null;
 					if (plan2 != null) {
-						level = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeArea
-								.createAreaLevel(plan2[0], plan2[1], depth);
+						level = extensionHooks.createChallengeAreaLevel(plan2[0], plan2[1], depth);
 					} else {
 						//==== END(无尽轮回): 26+ 之后继续循环，直到九轮走完 ====
 						//文档所有者定稿："9 次后到达原版 26 层，结束。"
@@ -705,7 +704,7 @@ public class Dungeon {
 		level.create();
 
 		//==== END(234 仰望虚空): 删除内部墙体 ====
-		if (extensionHooks != null) extensionHooks.collapseChallengeWalls(level);;
+		if (extensionHooks != null) extensionHooks.collapseChallengeWalls(level);
 
 		//==== END(挑战 61 炸弹狂魔): 每层额外掉落 1 个炸弹 ====
 		//放在 level.create() 之后、level 正式启用之前 ——
