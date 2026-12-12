@@ -136,6 +136,8 @@ public class Dungeon {
 		int fullDungeonMappedDepth(int depth);
 		int crumblingCrossDepth(int depth);
 		void grantConvenienceChallenge(Hero hero);
+		void storeReincarnation(com.watabou.utils.Bundle bundle);
+		void restoreReincarnation(com.watabou.utils.Bundle bundle);
 	}
 	private static ExtensionHooks extensionHooks;
 	public static void setExtensionHooks(ExtensionHooks hooks) { extensionHooks = hooks; }
@@ -1184,8 +1186,7 @@ public class Dungeon {
 			Generator.storeInBundle( bundle );
 
 			//END(无尽轮回): 轮回次数也要存 —— 否则读档后九种诅咒全没了
-			com.shatteredpixel.shatteredpixeldungeon.endcontent
-					.Reincarnation.storeInBundle( bundle );
+			if (extensionHooks != null) extensionHooks.storeReincarnation(bundle);
 
 			int[] bundleArr = new int[generatedLevels.size()];
 			for (int i = 0; i < generatedLevels.size(); i++){
@@ -1380,8 +1381,7 @@ public class Dungeon {
 		Generator.restoreFromBundle( bundle );
 
 		//END(无尽轮回): 读回轮回次数
-		com.shatteredpixel.shatteredpixeldungeon.endcontent
-				.Reincarnation.restoreFromBundle( bundle );
+		if (extensionHooks != null) extensionHooks.restoreReincarnation(bundle);
 
 	}
 	
