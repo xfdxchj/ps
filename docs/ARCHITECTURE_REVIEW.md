@@ -155,3 +155,11 @@ The repository CI is the source of truth for compilation. Several earlier commit
 
 - Aging-sleep probability, Reincarnation howl availability, stack-spread callback, peaceful-dungeon predicate, cute-rat sprite replacement, and giant sprite scaling now route through Mob.ExtensionHooks.
 - Mob retains the original buff, AI, sprite, and scaling operations. Each predicate/callback remains at its original call site, preserving timing and random-roll order.
+
+
+## Mob ranged attack and damage extension boundaries
+
+- Routed rock-throw eligibility and execution through separate hooks, preserving the distinction between AI reachability and the later attack action.
+- Routed magic-mob eligibility, random wand selection, and Reincarnation mapped-depth lookup through hooks. The eligibility roll remains before the independent 13% trigger roll; wand selection still occurs only after both pass.
+- Routed erosion enablement, immovable-block damage immunity and its localized status text, fly splitting, berserk marking, and death-detonation enablement through hooks.
+- Mob continues to own attack timing, spell execution, damage rejection, split callback timing before super.damage, and actual death explosion execution.
