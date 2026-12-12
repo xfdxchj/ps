@@ -191,6 +191,19 @@ public abstract class Char extends Actor {
 		boolean rollRangedDamageImmunity(Char target, Object source);
 		String rangedDamageImmunityMessage();
 		int magicDamageTaken(int damage);
+		int absorbVoidArmor(Char target, int damage);
+		boolean survivesFatalBlow(Char target, int damage);
+		boolean surviveSoulRequiem(Char target, int damage);
+		boolean triggerVoidArmorSecondLife(Char target, int damage);
+		boolean surviveWildDogMilk(Char target, int damage);
+		boolean payToSurvive(Char target, int damage);
+		boolean mobCanSurviveFatal();
+		boolean shouldMobSurviveDeath(com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob mob);
+		int undyingParalysisDuration();
+		int revengeFuryTakenDamage(Char target, int damage);
+		void tryBrokenPowerSummon(com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob mob);
+		void onHeroDamagedBurn(Char target);
+		void debugCombat(String message);
 	}
 
 	private static ExtensionHooks extensionHooks;
@@ -1264,8 +1277,7 @@ public abstract class Char extends Actor {
 		//顺序上排在挑战之后，所以虚空甲是**最后生效**的一层保护。
 		//
 		//absorb() 返回 -1 表示"这次完全免疫"，直接 return 不扣血。
-		int voidResult = com.shatteredpixel.shatteredpixeldungeon.endcontent.weapons
-				.VoidArmor.absorb(this, dmg);
+		int voidResult = extensionHooks == null ? dmg : extensionHooks.absorbVoidArmor(this, dmg);
 		if (voidResult == -1) {
 			if (sprite != null) {
 				sprite.showStatus(
@@ -1356,9 +1368,8 @@ public abstract class Char extends Actor {
 		//被护盾挡下的不算。
 		//触发顺序按原表要求：先 65 及时雨（整局第一次必保），
 		//之后才轮到 104 命悬一线（每次 13%）。
-		if (dmg >= HP
-				&& com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-						.ChallengeEffects.survivingFatalBlow(this, dmg)) {
+		if (dmg >= HP && extensionHooks != null
+				&& extensionHooks.survivesFatalBlow(this, dmg)) {
 			dmg = Math.max(0, HP - 1);          //保留 1 点生命
 			if (sprite != null) {
 				sprite.showStatus(CharSprite.POSITIVE,
@@ -1380,9 +1391,8 @@ public abstract class Char extends Actor {
 		//
 		//所以它与 65/104 一样是**纯粹的保命**，不是"推迟死亡"。
 		//（早先的实现会在 buff 结束时补算死亡，那是旧理解，已废弃。）
-		if (dmg >= HP
-				&& com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-						.SoulRequiem.surviveFatal(this, dmg)) {
+		if (dmg >= HP && extensionHooks != null
+				&& extensionHooks.surviveSoulRequiem(this, dmg)) {
 			return;                             //HP 已在方法内压到 1，不再扣血
 		}
 
@@ -1391,9 +1401,8 @@ public abstract class Char extends Actor {
 		//
 		//放在 128/124 之前 —— 虚空甲是**装备自带**的保命，
 		//优先级高于"靠道具/状态临时获得的保命"。
-		if (dmg >= HP
-				&& com.shatteredpixel.shatteredpixeldungeon.endcontent.weapons
-						.VoidArmor.secondLife(this, dmg)) {
+		if (dmg >= HP && extensionHooks != null
+				&& extensionHooks.triggerVoidArmorSecondLife(this, dmg)) {
 			return;                             //HP 已在方法内压到 1
 		}
 
@@ -1401,18 +1410,16 @@ public abstract class Char extends Actor {
 		//原表："效果持续期间无法死亡（生命值最低为 1）"
 		//与镇魂歌的区别：镇魂歌是"3 回合后仍会还债"，
 		//狗奶是**纯粹的续命** —— 状态结束就恢复正常，不结算期间的死亡。
-		if (dmg >= HP
-				&& com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-						.WildDogMilk.surviveFatal(this, dmg)) {
+		if (dmg >= HP && extensionHooks != null
+				&& extensionHooks.surviveWildDogMilk(this, dmg)) {
 			return;
 		}
 
 		//==== END(挑战 161 钱就是命): 用金币抵消致命伤 ====
 		//原表（文档所有者说明）："在受到致命伤时，用等量金币抵消"
 		//排在最后：如果前面的保命手段都没接住，才轮到花钱买命。
-		if (dmg >= HP
-				&& com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-						.ChallengeEffects.payToSurvive(this, dmg)) {
+		if (dmg >= HP && extensionHooks != null
+				&& extensionHooks.payToSurvive(this, dmg)) {
 			return;
 		}
 
@@ -1428,8 +1435,7 @@ public abstract class Char extends Actor {
 		//用 buff 记录"这次无敌是否已用过"，所以一只怪只能挡一次。
 		if (dmg >= HP
 				&& this instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob
-				&& com.shatteredpixel.shatteredpixeldungeon.endcontent
-						.Reincarnation.mobCanSurviveFatal()
+				&& extensionHooks != null && extensionHooks.mobCanSurviveFatal()
 				&& buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs
 						.ReincarnationUndying.class) == null) {
 			//挂上标记：这只怪的"不灭"已经用掉了
@@ -1444,9 +1450,9 @@ public abstract class Char extends Actor {
 						com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite
 								.POSITIVE, "不灭");
 			}
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.log(
-					com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.COMBAT,
-					"【轮回·不灭】" + getClass().getSimpleName() + " 挡下了致命伤");
+			if (extensionHooks != null) {
+				extensionHooks.debugCombat("【轮回·不灭】" + getClass().getSimpleName() + " 挡下了致命伤");
+			}
 			return;
 		}
 
@@ -1459,17 +1465,14 @@ public abstract class Char extends Actor {
 		//Boss 不参与（把 Boss 变成打不死的会让整局无法通关）。
 		if (dmg >= HP
 				&& this instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob
-				&& com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-						.ChallengeEffects.shouldSurviveDeath(
-								(com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob)
-										this)) {
+				&& extensionHooks != null && extensionHooks.shouldMobSurviveDeath(
+						(com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) this)) {
 			HP = 1;
 			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.prolong(
 					this,
 					com.shatteredpixel.shatteredpixeldungeon.actors.buffs
 							.Paralysis.class,
-					com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-							.ChallengeBalance.UNDYING_PARALYSIS);
+					extensionHooks.undyingParalysisDuration());
 			if (sprite != null) {
 				sprite.showStatus(
 						com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite
@@ -1479,8 +1482,9 @@ public abstract class Char extends Actor {
 		}
 
 		//==== END(移植·复仇狂怒 79): 受伤 +20%×层 ====
-		dmg = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-			.ChallengeEffects.revengeFuryTakenDamage(this, dmg);
+		if (extensionHooks != null) {
+			dmg = extensionHooks.revengeFuryTakenDamage(this, dmg);
+		}
 
 		//==== END(诊断·伤害为 0): 在真正扣血前打印最终值 ====
 		//文档所有者反馈："有的时候伤害为 0，没有九九归一这种挑战的时候触发的。"
@@ -1489,15 +1493,14 @@ public abstract class Char extends Actor {
 		//回溯同一行的"来源/目标/各自的上限"就能定位是哪一步吃掉的：
 		//  · 目标生命 5、伤害 0        → 是伤害管线里被减没的
 		//  · 来源是某法杖/某武器      → 定位到具体道具
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.log(
-				com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.COMBAT,
-				"伤害结算 " + (src == null ? "?" : src.getClass().getSimpleName())
-						+ " → " + getClass().getSimpleName()
-						+ "  dmg=" + dmg
-						+ "  HP前=" + HP + "/" + HT
-						+ "  dr=" + drRoll()
-						+ (this instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero
-								? "  [玩家]" : ""));
+		if (extensionHooks != null) {
+			extensionHooks.debugCombat("伤害结算 " + (src == null ? "?" : src.getClass().getSimpleName())
+					+ " → " + getClass().getSimpleName()
+					+ "  dmg=" + dmg
+					+ "  HP前=" + HP + "/" + HT
+					+ "  dr=" + drRoll()
+					+ (this instanceof Hero ? "  [玩家]" : ""));
+		}
 
 		HP -= dmg;
 
@@ -1508,17 +1511,16 @@ public abstract class Char extends Actor {
 		//区别：那些是"逐个 Boss 改自己的类"，而 144 要覆盖**所有** Boss，
 		//所以放在 Char.damage() 这个公共路径上。
 		//未勾选 144 时 brokenPowerActive 返回 false，等价于原版。
-		if (this instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) {
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.tryBrokenPowerSummon(
-							(com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) this);
+		if (this instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob
+				&& extensionHooks != null) {
+			extensionHooks.tryBrokenPowerSummon(
+					(com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) this);
 		}
 
 		//==== END(挑战 78 烈火焚身): 玩家受击 13% 概率燃烧 ====
 		//只在实际掉血时触发；护盾完全吸收(dmg==0)不算"受击"。
-		if (dmg > 0) {
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects
-					.onHeroDamagedBurn(this);
+		if (dmg > 0 && extensionHooks != null) {
+			extensionHooks.onHeroDamagedBurn(this);
 		}
 
 		if (HP > 0 && buff(Grim.GrimTracker.class) != null){
