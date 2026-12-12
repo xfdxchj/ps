@@ -134,3 +134,13 @@
 
 
 - Dungeon boss-floor policy now routes through `Dungeon.ExtensionHooks.bossLevel(depth)` / `EndDungeonHooks`. The adapter preserves the original challenge-area offsets, endless-reincarnation mapped-floor check, challenge boss interval, and final main-depth bound; Dungeon retains a vanilla 5-floor fallback when no adapter is installed. No random calls are involved. CI run 48990157835 passed desktop distribution and Android debug APK builds.
+
+
+## Dungeon challenge policy extraction — follow-up batch
+
+- Resource-drop policy now crosses the Dungeon boundary through hooks for resource segment/floor calculations and the gambler challenge's no-upgrade-scroll rule. The original random decisions remain in Dungeon at their original call sites; only deterministic policy values are supplied by the adapter. The fallback without an End adapter is vanilla 5-floor segmentation and no gambler restriction.
+- New-region rewards now use hooks for region-start detection, gold multiplier, enchantment-scroll count, and per-floor purity-potion count. Challenge-specific localized message lookup also moved to the adapter; Dungeon still performs the actual gold adjustment, item collection, and player-facing log calls.
+- Post-generation challenge effects now use hooks for wall collapse, bonus-bomb count, peaceful/deity counter resets, auction bid refresh, and boss-guard count/spawning. Dungeon retains the order of operations, bomb placement loop, and boss-floor gate. Any random work inside the delegated challenge methods remains at the same invocation point.
+- Full-dungeon depth mapping and crumbling-dungeon cross mapping now route through hooks; the mapped depth values and level-selection switch remain in Dungeon.
+- CI run 48991928011 passed desktop distribution and Android debug APK builds for commit e4037bf42878c3aed8559bf12905b1d2318f5731.
+- Dungeon still has intentional direct coupling around ChallengeMask persistence/schema, challenge-area level class construction, reincarnation state, specialized level creation, and convenience/test item grants. These are not included in this batch because they cross save compatibility, level lifecycle, or content registration boundaries.
