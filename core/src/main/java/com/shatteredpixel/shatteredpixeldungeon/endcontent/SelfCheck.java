@@ -63,12 +63,25 @@ public final class SelfCheck {
 
 	private static int checkChallenges(){
 		int p = 0;
+		int legacyMask = 0;
 		HashSet<Integer> seen = new HashSet<>();
 
 		for (ChallengeDef d : ChallengeRegistry.ALL){
 			if (!seen.add(d.id)){
 				report("挑战 ID 重复: " + d.id + " (" + d.name + ")");
 				p++;
+			}
+			if (d.id < 0 || !com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+					.ChallengeMask.empty().with(d.id).has(d.id)){
+				report("挑战 ID 超出掩码容量: " + d.id + " (" + d.name + ")");
+				p++;
+			}
+			if (d.legacyBit != 0){
+				if ((legacyMask & d.legacyBit) != 0){
+					report("旧挑战位重复分配: " + d.id + " (" + d.name + ")");
+					p++;
+				}
+				legacyMask |= d.legacyBit;
 			}
 			if (d.relations == null) continue;
 			for (ChallengeRelation r : d.relations){
@@ -85,6 +98,17 @@ public final class SelfCheck {
 					}
 				}
 			}
+		}
+
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeMask mapped =
+				ChallengeRegistry.fromLegacyInt(legacyMask);
+		if (ChallengeRegistry.toLegacyInt(mapped) != legacyMask
+				|| !mapped.equals(
+						com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeMask
+								.fromLegacyInt(legacyMask))
+				|| mapped.toLegacyInt() != legacyMask){
+			report("新旧挑战掩码互转不一致");
+			p++;
 		}
 
 		log("[自检] 挑战 " + ChallengeRegistry.ALL.size()
