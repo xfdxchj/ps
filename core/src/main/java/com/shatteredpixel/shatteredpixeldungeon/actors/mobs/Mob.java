@@ -884,8 +884,7 @@ public abstract class Mob extends Char {
 		}
 		//END(修复·76 原始状态不扔石头): 把"投石"也算成可攻击，
 		//否则 doAttack 里的投石分支永远到不了（Hunting 只在 canAttack 为真时才调 doAttack）。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.extensionHooks.canThrowRock(this, enemy)){
+		if (extensionHooks != null && extensionHooks.canThrowRock(this, enemy)){
 			return true;
 		}
 		return false;
@@ -1086,15 +1085,13 @@ public abstract class Mob extends Char {
 		if (enemy != null && Dungeon.level != null
 				&& (Dungeon.level.adjacent(pos, enemy.pos)
 						|| Dungeon.level.distance(pos, enemy.pos) <= 4)
-				&& com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-						.extensionHooks.rollMagicMob(this)
+				&& extensionHooks != null && extensionHooks.rollMagicMob(this)
 				&& Random.Int(100) < 13) {
 			com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand spell =
-					com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-							.extensionHooks.rollMobMagic(this);
+					extensionHooks.rollMobMagic(this);
 			if (spell != null) {
 				//等级随层数走（否则低层怪物放出高层法术会过于致命）
-				spell.level(Math.max(0, com.shatteredpixel.shatteredpixeldungeon.endcontent.extensionHooks.mappedDepth(Dungeon.depth) / 5));
+				spell.level(Math.max(0, extensionHooks.mappedDepth(Dungeon.depth) / 5));
 
 				//用 CursedWand.cursedZap()：它接受**任意 Char 作为施法者**，
 				//正是"怪物放法术"需要的入口。
@@ -1132,10 +1129,8 @@ public abstract class Mob extends Char {
 		//放在这里的效果是：**怪物该靠近就靠近，实在打不到时才扔石头**。
 		if (enemy != null && Dungeon.level != null
 				&& !Dungeon.level.adjacent(pos, enemy.pos)
-				&& com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-						.ChallengeEffects.canThrowRock(this, enemy)) {
-			if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.extensionHooks.throwRockAt(this, enemy)) {
+				&& extensionHooks != null && extensionHooks.canThrowRock(this, enemy)) {
+			if (extensionHooks.throwRockAt(this, enemy)) {
 				Invisibility.dispel(this);
 				spend( attackDelay() );
 				return true;
@@ -1168,8 +1163,7 @@ public abstract class Mob extends Char {
 		//不含"麻痹"（那太强，一回合不能动会让玩家很挫败）。
 		if (hit && enemy != null && enemy.isAlive()
 				&& alignment == Alignment.ENEMY
-				&& com.shatteredpixel.shatteredpixeldungeon.endcontent
-						.extensionHooks.canErode(this)) {
+				&& extensionHooks != null && extensionHooks.canErode(this)) {
 			applyErosion(enemy);
 		}
 
@@ -1366,13 +1360,10 @@ public abstract class Mob extends Char {
 		//==== END(挑战 28 不动如山): 13% 概率完全免疫 ====
 		//放在入口处：被免疫的这次伤害不进入任何后续流程
 		//（不触发 9 狂暴的标记、不触发流血等）。
-		if (dmg > 0 && com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.extensionHooks.immovableBlocks(this)) {
+		if (dmg > 0 && extensionHooks != null && extensionHooks.immovableBlocks(this)) {
 			if (sprite != null) {
 				sprite.showStatus(com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite.POSITIVE,
-						com.shatteredpixel.shatteredpixeldungeon.messages.Messages.get(
-								com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-										.extensionHooks.immovableBlockMessage()));
+						extensionHooks.immovableBlockMessage());
 			}
 			return;
 		}
@@ -1398,7 +1389,7 @@ public abstract class Mob extends Char {
 		}
 		
 		//END(239 嗡嗡嗡嗡): 受伤时按苍蝇逻辑分裂（在扣血前，与苍蝇 defenseProc 时机一致）
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.extensionHooks.trySplit(this, dmg);
+		if (extensionHooks != null) extensionHooks.trySplit(this, dmg);
 		super.damage( dmg, src );
 
 		//==== END(挑战 9 狂暴): 怪物受击后获得 20% 攻击提升 ====
@@ -1406,8 +1397,7 @@ public abstract class Mob extends Char {
 		//因无敌/拦截（物极必反等）完全不扣血，那种情况不该触发狂暴。
 		//持续 2 回合、不叠加，由 ChallengeBerserkMark 自己维护倒计时。
 		if (hpBefore > HP) {
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.extensionHooks.markBerserk(this);
+			if (extensionHooks != null) extensionHooks.markBerserk(this);
 		}
 	}
 	
@@ -1566,8 +1556,7 @@ public abstract class Mob extends Char {
 			//伤害按"这只怪的最大生命的一定比例"算 —— 越强的怪炸得越狠，
 			//比给一个固定值更符合直觉。
 			//也会炸到别的怪（那才是"爆炸"该有的样子）。
-			if (com.shatteredpixel.shatteredpixeldungeon.endcontent
-					.extensionHooks.canDetonate(this)
+			if (extensionHooks != null && extensionHooks.canDetonate(this)
 					&& Dungeon.level != null) {
 				detonateOnDeath();
 			}
