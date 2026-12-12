@@ -107,6 +107,13 @@ public final class EndDungeonHooks implements Dungeon.ExtensionHooks {
 	@Override public boolean reincarnationShouldEnd(int depth) {
 		return com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.shouldEnd(depth);
 	}
+	@Override public int[] challengeAreaAtDepth(int depth) {
+		return ChallengeArea.areaAtDepth(depth);
+	}
+	@Override public com.shatteredpixel.shatteredpixeldungeon.levels.Level createChallengeAreaLevel(int areaId, int floorInArea, int depth) {
+		return ChallengeArea.createAreaLevel(areaId, floorInArea, depth);
+	}
+
 	@Override public int prepareReincarnatedLevel(int depth) {
 		int mapped = com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.mappedDepth(depth);
 		int cycle = com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.cycleOf(depth);
