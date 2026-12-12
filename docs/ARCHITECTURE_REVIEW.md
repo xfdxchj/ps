@@ -263,3 +263,12 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - Routed Reincarnation's mapped-depth lookup, Hero HP multipliers/floor, Ring Affix accuracy/evasion/melee/missile multipliers, Why challenge accuracy/evasion/damage multipliers, Grimm physical damage bonus, and the ordered ancient-upgrade/deity damage-range adjustment through `Hero.ExtensionHooks` / `EndHeroHooks`.
 - Core Hero retains the original stat and damage calculation locations, talent/buff calculations, and the random damage roll. The damage-range hook preserves ancient-upgrade adjustment before deity blessing scaling.
 - The Char survival batch's corrected CI run 48978537846 passed desktop distribution and Android debug APK builds. The current Hero stat batch is awaiting CI.
+
+
+## Hero lifecycle, turn effects, and combat follow-up
+
+- The Hero source now has no executable `endcontent` package references by source scan.
+- Routed Hero-specific turn/lifecycle callbacks through `Hero.ExtensionHooks`: Jujutsu reverse-technique upkeep, winning-attack/death/hurt audio, pending music log, 404 challenge transition decision, Void Armor regeneration, Time God bubble, Deity prayer roll/cost decision, per-turn audio/environment callbacks, Holy Light healing amount, and sheep-spawn decisions/spot selection.
+- Routed Black Soul experience suppression/death handling, challenge experience multiplier, Ring Affix defense multiplier, Jujutsu damage reduction/knockback, undying interruption predicate, Rabbit Ring free-attack consumption, and Hero combat diagnostics through EndHeroHooks.
+- Core Hero still owns turn consumption, scene transition, buff creation/removal, HP changes/status display, sheep construction/spawning, damage bookkeeping, and death/Ankh ordering. Random rolls and their original call sites remain behind the adapter at the same point in the turn or damage flow.
+- The Hero stat hook batch CI run 48979072933 passed. Current Hero lifecycle batch run 48981464871 is in progress.
