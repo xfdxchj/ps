@@ -149,3 +149,9 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - Moved the Jujutsu health-rule predicate behind a hook; the core still performs the HP/HT scaling.
 - Moved the champion-minion spawn callback behind `onMobAdded`; it remains after the first-entry block, at the original point, so its behavior on subsequent actor additions is preserved.
 - These are delegation-only changes. No HP rule was reordered, no new random call was added, and all actual Mob state mutations remain in Mob.
+
+
+## Additional Mob AI and presentation hooks
+
+- Aging-sleep probability, Reincarnation howl availability, stack-spread callback, peaceful-dungeon predicate, cute-rat sprite replacement, and giant sprite scaling now route through Mob.ExtensionHooks.
+- Mob retains the original buff, AI, sprite, and scaling operations. Each predicate/callback remains at its original call site, preserving timing and random-roll order.
