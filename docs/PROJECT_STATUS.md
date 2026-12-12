@@ -49,3 +49,6 @@
 
 
 - Mob first-entry batch: challenge HP-table lookup, child-labor roll/multiplier, Reincarnation HP scaling and regional stat ratio, Jujutsu HP predicate, and champion-minion spawn callback now route through `Mob.ExtensionHooks`. Core HP/HT and Buff mutations remain in `Mob.onAdd()`; Boss exclusions, firstAdded ordering, and the post-firstAdded summon callback position are preserved. CI pending.
+
+
+- Additional Mob hooks now cover aging sleep, howl, stack spread, peaceful-dungeon behavior, cute-rat sprite replacement, and giant sprite scaling. Core state transitions and rendering remain in Mob; CI pending.
