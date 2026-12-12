@@ -355,3 +355,13 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - The current Dungeon hook contract has 41 methods and EndDungeonHooks implements all 41. The adapter is installed in `ShatteredPixelDungeon.create()` before the superclass create call and before Dungeon initialization can run.
 - ChallengeArea's stale capacity comment was corrected from three longs / 192 bits to four longs / 256 bits. No serialized field names or save layout were changed.
 - CI run 48995255096 passed Desktop distribution and Android debug APK builds for commit 69f8073322adf795497e6e4f65d8429cf1cbac7d. This is build evidence only; no new in-game manual regression is claimed for this batch.
+
+
+## Challenge-mask compatibility boundary and validation
+
+- `Dungeon.restoreGame()` treats the persisted full `challenge_mask` array as canonical and rebuilds the legacy `Dungeon.challenges` projection through `setChallengeMask()`. Only saves without the full-mask key use `setChallenges(legacyInt)` as the legacy migration path. This prevents a malformed or mismatched pair of fields from leaving old and new challenge checks in different states.
+- `Dungeon.preview()` similarly derives the legacy projection from the full mask when present, keeping save-list metadata aligned with the actual restore path.
+- `ChallengeMask.fromLegacyInt()` and `toLegacyInt()` now delegate to `ChallengeRegistry`. The previous raw low-bit implementation incorrectly assumed that legacy bit positions matched challenge table IDs; the registry's explicit `legacyBit` mapping is the only valid conversion boundary (for example, classic challenge IDs are 109–117).
+- Startup `SelfCheck.checkChallenges()` now validates that every registered ID fits the current mask capacity, legacy bits are not assigned more than once, and the complete legacy-mask conversion round-trips. These checks report to the startup diagnostic log; they do not replace in-game playtesting.
+- Comments in `ChallengeMask` and `SPDSettings` were synchronized to four `long` words / IDs 0–255. No Bundle key, preference key, or serialized layout was changed.
+- CI run 48997704847 passed Desktop distribution and Android debug APK for commit 34da7e963ddf2f5cf27da427bb9220c9272ee1f0.
