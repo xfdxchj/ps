@@ -129,6 +129,7 @@ public class Dungeon {
 		float deityDefenseMultiplier();
 		void applyExtremeState(Hero hero);
 		java.util.ArrayList<Item> startingGear();
+		boolean bossLevel(int depth);
 	}
 	private static ExtensionHooks extensionHooks;
 	public static void setExtensionHooks(ExtensionHooks hooks) { extensionHooks = hooks; }
@@ -1078,43 +1079,9 @@ public class Dungeon {
 	}
 	
 	public static boolean bossLevel( int depth ) {
-		//END(修复·挑战区): 挑战区的 Boss 层由 ChallengeArea 决定（区内偏移 4 和 9）。
-		//原实现只认 5/10/15/20/25，挑战区永远不会被判定为 Boss 层。
-		if (depth >= 26) {
-			int[] info = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeArea.areaAtDepth(depth);
-			if (info != null && (info[1] == 4 || info[1] == 9)) return true;
-		}
-		//==== END(修复·无尽没有 Boss): 26+ 映射回原版层号后也要认 Boss 层 ====
-		//无尽轮回里第 26/30/35… 层实际是原版的 1/5/10… 层，
-		//但这里是按**实际层号**判定的，于是 26+ 永远走不到下面那句
-		//`depth % bossInterval == 0`（depth <= maxMainDepth 不成立）——
-		//结果无尽力里的 Boss 层不被当成 Boss 层处理。
-		if (depth > com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.maxMainDepth()
-				&& com.shatteredpixel.shatteredpixeldungeon.endcontent
-						.Reincarnation.enabled()) {
-			int mappedBoss = com.shatteredpixel.shatteredpixeldungeon.endcontent
-					.Reincarnation.mappedDepth(depth);
-			if (mappedBoss > 0) {
-				return mappedBoss % com.shatteredpixel.shatteredpixeldungeon.endcontent
-						.challenge.ChallengeEffects.bossInterval() == 0;
-			}
-		}
-
-		//==== END(适配 6 完整地牢): Boss 层判定不再是写死的 25 层制 ====
-		//原版是每 5 层一个 Boss（5/10/15/20/25）。
-		//勾选 6 完整地牢后主线变成 50 层，Boss 层相应变成 10/20/30/40/50。
-		//
-		//不修的话后果很严重：勾了 6 之后 10/20/30/40/50 都不被认作 Boss 层，
-		//于是 Boss 不生成、楼梯不上锁、玩家直接走下去 —— 整局失去节奏。
-		//
-		//用 bossInterval() 统一取间隔，它未勾选 6 时返回 5（等价原版）。
-		int bossInterval = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.bossInterval();
-		return depth > 0 && depth <= com.shatteredpixel.shatteredpixeldungeon.endcontent
-				.challenge.ChallengeEffects.maxMainDepth()
-				&& depth % bossInterval == 0;
+		if (extensionHooks != null) return extensionHooks.bossLevel(depth);
+		// Vanilla fallback when no End adapter is installed.
+		return depth > 0 && depth <= 25 && depth % 5 == 0;
 	}
 
 	//value used for scaling of damage values and other effects.
