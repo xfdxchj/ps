@@ -143,6 +143,8 @@ public class Dungeon {
 		int prepareReincarnatedLevel(int depth);
 		int[] challengeAreaAtDepth(int depth);
 		Level createChallengeAreaLevel(int areaId, int floorInArea, int depth);
+		boolean isAliceRealmDepth(int depth);
+		Level createAliceRealm();
 	}
 	private static ExtensionHooks extensionHooks;
 	public static void setExtensionHooks(ExtensionHooks hooks) { extensionHooks = hooks; }
@@ -524,10 +526,8 @@ public class Dungeon {
 		//不属于任何一个 branch，也不该走"区域映射 / 关卡类选择"那一套。
 		//
 		//它只由《心爱的少女》这一个物品进入，进入方式见 BelovedGirl.execute()。
-		if (depth == com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-				.AliceRealm.DEPTH) {
-			level = new com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-					.AliceRealm();
+		if (extensionHooks != null && extensionHooks.isAliceRealmDepth(depth)) {
+			level = extensionHooks.createAliceRealm();
 			//END(修复·999层崩溃): 必须手动 create() 才能初始化 transitions/map 等；
 			//否则 InterlevelScene.descend 里 getTransition() 会 NPE。
 			level.create();
