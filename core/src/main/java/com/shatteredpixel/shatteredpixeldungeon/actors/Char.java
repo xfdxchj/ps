@@ -184,6 +184,13 @@ public abstract class Char extends Actor {
 		boolean isHeadshot(Char attacker, Char defender);
 		float affixCritChance(Hero hero);
 		float applyAdaptiveResistance(Char target, Object source, float damage);
+		int applyPreInterceptDamageModifiers(Char target, int damage);
+		int applyPostChampionDamageModifier(Char target, int damage);
+		int finalDamageIntercept(Char target, int damage);
+		boolean isImmuneDamageResult(int damage);
+		boolean rollRangedDamageImmunity(Char target, Object source);
+		String rangedDamageImmunityMessage();
+		int magicDamageTaken(int damage);
 	}
 
 	private static ExtensionHooks extensionHooks;
@@ -1244,36 +1251,11 @@ public abstract class Char extends Actor {
 
 		dmg = Math.round(damage);
 
-		//==== END(挑战 194 怪物之王): 怪物获得 20% 免伤 ====
-		//文档所有者定稿："选择所有怪物增强类后，怪物获得 20% 免伤。"
-		//
-		//放在"最终伤害已算出、但还没扣血"的位置 ——
-		//这样它与护甲、抗性、精英减伤的结算顺序是"最后一道关卡"。
-		//
-		//未勾选 194（或目标不是怪物）时返回 false，等价于原版。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.kingDamageReduction(this)) {
-			dmg = Math.max(1, Math.round(dmg
-					* (1f - com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-							.ChallengeBalance.KING_DAMAGE_REDUCTION)));
+		// End-specific target-side modifiers retain their original order here:
+		// King reduction, Reincarnation monster reduction, then Why damage taken.
+		if (extensionHooks != null) {
+			dmg = extensionHooks.applyPreInterceptDamageModifiers(this, dmg);
 		}
-
-		//==== END(轮回诅咒⑤ 顽抗): 怪物受到的伤害 -10% ====
-		//文档所有者定稿："减伤 10%"，主语是怪物。
-		//与 194 怪物之王是同一个位置，两者**可叠加**（都是减伤）。
-		if (this instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) {
-			float reincDr = com.shatteredpixel.shatteredpixeldungeon.endcontent
-					.Reincarnation.mobDamageReduction();
-			if (reincDr > 0f) {
-				dmg = Math.max(1, Math.round(dmg * (1f - reincDr)));
-			}
-		}
-
-		//==== END(202 为何无泪): 玩家受到的伤害 +33%（集齐全部"为何无X"后 +50%）====
-		//与 194 是同一个位置（最终伤害、扣血之前），两者对**不同对象**生效
-		//（194 作用于怪物，202 作用于玩家），不会互相干扰。
-		dmg = Math.round(dmg * com.shatteredpixel.shatteredpixeldungeon.endcontent
-				.challenge.ChallengeEffects.whyDamageTakenMult(this));
 
 		//==== END(顶级装备·虚空不灭之甲): 免伤 + 概率完全免疫 ====
 		//文档所有者定稿："免伤 15+升级等级%，最大 50；15+升级等级% 概率免疫伤害"。
@@ -1300,11 +1282,10 @@ public abstract class Char extends Actor {
 			dmg = (int) Math.ceil(dmg * buff.damageTakenFactor());
 		}
 
-		//==== END(挑战·伤害管线 第5步): 目标方减伤 —— 脆弱 +13% ====
-		//放在护甲减免（Char.attack 里已算）与冠军减伤之后，即"承伤系数"的最后一环。
-		//对玩家与怪物**都**生效（这才是"双刃剑"）。
-		dmg = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.damageTaken(this, dmg);
+		// Challenge target-side vulnerability remains after ChampionEnemy reduction.
+		if (extensionHooks != null) {
+			dmg = extensionHooks.applyPostChampionDamageModifier(this, dmg);
+		}
 
 		//==== END(挑战·伤害管线 第6步): 最终拦截 ====
 		//物极必反（完全免疫）/ 九九归一（9 的倍数变 1）。
@@ -1313,10 +1294,8 @@ public abstract class Char extends Actor {
 		//护甲完全吸收时伤害本来就是 0，用 <=0 判断会把"没打穿护甲"
 		//误报成"无敌"（玩家实测到的"没勾挑战也有概率触发无敌"）。
 		//而且这两条都没勾时，finalIntercept 原样返回，下面这段等价于不存在。
-		dmg = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.finalIntercept(this, dmg);
-		if (dmg == com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.IMMUNE) {
+		dmg = extensionHooks == null ? dmg : extensionHooks.finalDamageIntercept(this, dmg);
+		if (extensionHooks != null && extensionHooks.isImmuneDamageResult(dmg)) {
 			//确实被 22 物极必反完全免疫
 			sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "invulnerable"));
 			return;
@@ -1326,16 +1305,12 @@ public abstract class Char extends Actor {
 		//放在 22 的拦截**之后**：两者都是"完全免疫"，
 		//放在同一位置语义一致（都是第 6 步的最终拦截）。
 		//只对怪物生效，且只在伤害来自远程武器时判定。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.rollRangedImmunity(this, src)) {
+		if (extensionHooks != null && extensionHooks.rollRangedDamageImmunity(this, src)) {
 			if (sprite != null) {
 				sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "invulnerable"));
 			}
 			com.shatteredpixel.shatteredpixeldungeon.utils.GLog.w(
-					com.shatteredpixel.shatteredpixeldungeon.messages.Messages.get(
-							com.shatteredpixel.shatteredpixeldungeon.endcontent
-									.challenge.ChallengeEffects.class,
-							"no_lower_limit_immune"));
+					extensionHooks.rangedDamageImmunityMessage());
 			return;
 		}
 		
@@ -1346,8 +1321,9 @@ public abstract class Char extends Actor {
 			//放在 AntiMagic 减免**之前**：这是"魔法伤害"这一类的整体压制，
 			//应该作用在原始魔法伤害上，而不是在抗魔减免之后。
 			//玩家与怪物**都**受影响（原表："包括玩家与怪物"）。
-			dmg = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.magicDamageTaken(dmg);
+			if (extensionHooks != null) {
+				dmg = extensionHooks.magicDamageTaken(dmg);
+			}
 
 			dmg -= AntiMagic.drRoll(this, glyphLevel(AntiMagic.class));
 			if (buff(ArcaneArmor.class) != null) {
