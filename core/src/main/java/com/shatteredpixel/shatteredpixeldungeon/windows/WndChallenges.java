@@ -551,7 +551,7 @@ public class WndChallenges extends Window {
 				"挑战组合推荐", details.toString(), options) {
 			@Override
 			protected void onSelect(int index) {
-				if (index < 0 || index >= presets.size() || !isAlive()) return;
+				if (index < 0 || index >= presets.size() || !WndChallenges.this.isAlive()) return;
 				mask = presets.get(index).toMask();
 				page = 0;
 				rebuildAll();
