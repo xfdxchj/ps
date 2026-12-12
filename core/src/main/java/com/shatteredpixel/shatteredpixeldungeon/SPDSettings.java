@@ -253,7 +253,7 @@ public class SPDSettings extends GameSettings {
 
 	//==== END(挑战框架): 完整挑战掩码的持久化 ====
 	//为什么不用 KEY_CHALLENGES：那个键被 getInt(..., 0, MAX_VALUE=4095) 硬夹到 12 位，
-	//装不下表 ID 较大的新规则（位号最大 138）。这里另用 3 个 long 键存完整掩码。
+	//装不下表 ID 较大的新规则。这里另用 4 个 long 键存完整掩码（0–255）。
 
 	/** 完整掩码第 1 段（位号 0–63）。 */
 	public static final String KEY_CHALLENGE_MASK_0 = "challenge_mask_0";
@@ -300,7 +300,7 @@ public class SPDSettings extends GameSettings {
 				com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeMask
 						.of( words );
 
-		//三个键都为空时（首次运行 / 旧版本升级），从旧 int 键翻译，
+		//四个键都为空时（首次运行 / 旧版本升级），从旧 int 键翻译，
 		//避免老玩家已勾选的 12 条挑战凭空消失。
 		if (fromWords.isEmpty()) {
 			return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
