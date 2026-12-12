@@ -118,4 +118,7 @@ public final class EndCharHooks implements Char.ExtensionHooks {
 		return result * ChallengeEffects.kingStatMultiplier(defender);
 	}
 
+	@Override
+	public float eliteStatMultiplier() { return ChallengeEffects.eliteStatMultiplier(); }
+
 }
