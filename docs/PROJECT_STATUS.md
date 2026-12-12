@@ -106,3 +106,7 @@
 
 - Buff integration: potion-origin duration extension now routes through EndBuffHooks; the one-shot source flag is consumed at the original `Buff.prolong` location. CI run 48982284017 pending.
 - Hero lifecycle CI run 48981464871 initially failed due to missing Char/Buff imports in EndHeroHooks; imports have been added and the corrected code is in the current build.
+
+
+- Buff potion-duration hook: CI run 48982284017 passed.
+- Level mob creation: Crumbling Swift/Blessing, mob HP scaling, Giant roll/application and Mystic Revival decision now route through EndLevelHooks. Level retains actual spawn/substitution flow and state changes. CI run 48982543155 pending.
