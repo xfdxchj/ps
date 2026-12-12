@@ -11,7 +11,6 @@ import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeDef;
 import com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeMask;
 import com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeRandomizer;
-import com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengePresetRegistry;
 import com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeRegistry;
 import com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeRelation;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -81,8 +80,8 @@ public class WndChallenges extends Window {
 	/** 滚动区期望高度上限（实际还会受屏幕高度约束）。 */
 
 	//==== END(随机挑战) ====
-	/** END(改版): 随机条高度 = 滑块 22 + 按钮行 16 + 间距。 */
-	private static final int RANDOM_BAR_H = 56;
+	/** END(改版): 随机条高度 = 滑块 22 + 按钮 16 + 间距 2。 */
+	private static final int RANDOM_BAR_H = 40;
 
 	private boolean editable;
 
@@ -477,10 +476,7 @@ public class WndChallenges extends Window {
 					randomSlider.setRect(ox, oy, WIDTH, 22);
 				}
 				if (randomRoll != null) {
-					randomRoll.setRect(ox, oy + 22, 58, 16);
-				}
-				if (presetRoll != null) {
-					presetRoll.setRect(ox + 62, oy + 22, WIDTH - 62, 16);
+					randomRoll.setRect(ox, oy + 22, WIDTH, 16);
 				}
 			}
 		};
@@ -507,7 +503,7 @@ public class WndChallenges extends Window {
 		randomSlider.setSelectedValue(targetLevel);
 		randomBar.add(randomSlider);
 
-		//随机挑战与主题组合推荐并列，组合以关系簇为单位而不是拆散单条挑战。
+		//"随机"按钮（独占一行）
 		randomRoll = new RedButton( Messages.get( this, "roll" ), 6 ) {
 			@Override
 			protected void onClick() {
@@ -517,43 +513,11 @@ public class WndChallenges extends Window {
 			}
 		};
 		randomBar.add( randomRoll );
-
-		presetRoll = new RedButton( "组合", 6 ) {
-			@Override
-			protected void onClick() {
-				super.onClick();
-				showChallengePresets();
-			}
-		};
-		randomBar.add( presetRoll );
 	}
 
 	/** END(改版): 随机条的控件（layout() 里要用）。 */
 	private RedButton randomRoll;
-	private RedButton presetRoll;
 	private com.shatteredpixel.shatteredpixeldungeon.ui.OptionSlider randomSlider;
-
-	/** 打开按完整联动组合整理的推荐列表；选择后替换当前勾选。 */
-	private void showChallengePresets() {
-		if (!isAlive()) return;
-		final java.util.List<ChallengePresetRegistry.Preset> presets =
-				ChallengePresetRegistry.all();
-		String[] options = new String[presets.size()];
-		String details = "选择一个完整挑战组合。\n前置挑战会自动补齐；选择后替换当前勾选。";
-		for (int i = 0; i < presets.size(); i++) {
-			options[i] = presets.get(i).name;
-		}
-		ShatteredPixelDungeon.scene().addToFront(new WndOptions(
-				"挑战组合推荐", details, options) {
-			@Override
-			protected void onSelect(int index) {
-				if (index < 0 || index >= presets.size() || !WndChallenges.this.isAlive()) return;
-				mask = presets.get(index).toMask();
-				page = 0;
-				rebuildAll();
-			}
-		});
-	}
 
 	//==================================================================
 	//分页（END 改版）
@@ -699,7 +663,7 @@ public class WndChallenges extends Window {
 
 		//文字长度会变，让 layout 重新摆一次居中
 		if (pageBar != null) pageBar.setRect(pageBar.left(), pageBar.top(),
-				WIDTH, 18);
+				WIDTH, RANDOM_BAR_H - 2);
 	}
 
 	/**
