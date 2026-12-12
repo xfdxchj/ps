@@ -177,3 +177,10 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - Source scan of executable Mob.java statements found no remaining direct endcontent package references. Remaining textual matches are explanatory comments only.
 - The Mob.ExtensionHooks interface contains 37 methods and EndMobHooks implements all 37; a source-level signature-name check found no missing implementations.
 - Latest complete CI for this checkpoint: run 48975020810, commit 85b409ecde6930d4a91ea220a854d3ca98fc5605, success. This confirms compilation/build only; it does not replace the user's existing 20+ rounds of actual playtesting or add a new manual playtest claim.
+
+
+## Char attack-hit callback boundary
+
+- Consolidated the End challenge attack-hit callbacks into Char.ExtensionHooks.onAttackHit and implemented their existing order in EndCharHooks: bleed, peaceful-contract break, chaos buff, hero-attack charm, mob gold theft, mob attack-hit progression, hero attack progression, then Rabbit Ring free-attack marking.
+- The hook remains at the original point in attackOnce, after the target's damage/death resolution and before the method returns. Core hit detection, damage math, and actor timing remain in Char.
+- The peaceful-contract break still requires a Hero attacker and Mob defender. Rabbit Ring still runs after the other callbacks and only for Hero attackers.
