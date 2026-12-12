@@ -116,3 +116,7 @@
 
 
 - Level source boundary: no executable `endcontent` references remain in `Level.java`. Fairy Fragment decisions/selection/diagnostics and endless upgrade-scroll duplication decision now route through EndLevelHooks; Level retains map, mob, item and heap mutation. Earlier Level mob-creation CI run 48982543155 passed; expanded Level batch run 48983151203 pending.
+
+
+- Level integration boundary: no executable `endcontent` references remain in `Level.java`; expanded Level generation/Fairy Fragment CI run 48983151203 passed.
+- Generator: potion weighting, mixed potion replacement, Gunsmith drop eligibility and Grimm weapon-drop roll now use EndGeneratorHooks. Remaining direct references in Generator are item class registrations for End weapons, not runtime challenge-rule calls. CI run 48983393889 pending.
