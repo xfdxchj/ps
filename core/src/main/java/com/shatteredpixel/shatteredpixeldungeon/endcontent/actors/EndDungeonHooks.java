@@ -49,6 +49,10 @@ public final class EndDungeonHooks implements Dungeon.ExtensionHooks {
 	@Override public void applyExtremeState(Hero hero) { ChallengeEffects.applyExtremeState(hero); }
 	@Override public java.util.ArrayList<Item> startingGear() { return ChallengeEffects.startingGear(); }
 
+	@Override public int resourceSegment(int depth) { return ChallengeEffects.resourceSegment(depth); }
+	@Override public int resourceFloorInSegment(int depth) { return ChallengeEffects.resourceFloorInSegment(depth); }
+	@Override public boolean gamblerNoUpgradeScrolls() { return ChallengeEffects.gamblerNoUpgradeScrolls(); }
+
 	@Override public boolean bossLevel(int depth) {
 		if (depth >= 26) {
 			int[] info = ChallengeArea.areaAtDepth(depth);
