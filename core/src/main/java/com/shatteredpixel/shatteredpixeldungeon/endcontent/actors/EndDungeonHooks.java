@@ -19,7 +19,15 @@ public final class EndDungeonHooks implements Dungeon.ExtensionHooks {
 		com.shatteredpixel.shatteredpixeldungeon.endcontent.JingmiAssets.reset();
 		com.shatteredpixel.shatteredpixeldungeon.endcontent.JingmiAssets.apply();
 	}
-	@Override public boolean jingmiEnabled() { return ChallengeEffects.jingmiEnabled(); }
+	@Override public void reloadJingmiSoundsIfEnabled() {
+		if (!ChallengeEffects.jingmiEnabled()) return;
+		// Sounds may already have been preloaded before the challenge mask is read.
+		// Unload before loading so the replacement assets actually take effect.
+		for (String sound : com.shatteredpixel.shatteredpixeldungeon.Assets.Sounds.all) {
+			com.watabou.noosa.audio.Sample.INSTANCE.unload(sound);
+			com.watabou.noosa.audio.Sample.INSTANCE.load(sound);
+		}
+	}
 	@Override public void initializeChallengeAudio() { ChallengeSfx.init(); }
 	@Override public void resetJujutsuRun() {
 		com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu.resetRun();
