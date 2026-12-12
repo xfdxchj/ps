@@ -167,6 +167,7 @@ public abstract class Char extends Actor {
 	/** Optional hooks for behavior supplied by game extensions. */
 	public interface ExtensionHooks {
 		String nameOverride(Char character);
+		void onAttackHit(Char attacker, Char defender);
 	}
 
 	private static ExtensionHooks extensionHooks;
@@ -963,62 +964,7 @@ public abstract class Char extends Actor {
 			//  3) 87 盗贼鼠群 —— 怪物攻击时偷玩家金币
 			//  4) 13 狂热    —— 攻击方（怪物）累加攻速层数
 			//  5) 24 以牙还牙 —— 最后做，因为它会发起一次新攻击
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects
-					.onAttackHitBleed(enemy);
-			//==== END(挑战 152 和平地牢): 玩家动手即"违反合约" ====
-			//文档所有者说明："直到你违反了和平合约"。
-			//玩家只要**命中过任何怪物**就算违反，此后本层怪物恢复攻击性。
-			//换层时由 Dungeon.newLevel() 调用 resetPeaceful() 重置。
-			if (this instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero
-					&& enemy instanceof com.shatteredpixel.shatteredpixeldungeon.actors
-							.mobs.Mob) {
-				com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-						.ChallengeEffects.breakPeace();
-			}
-			//==== END(挑战 8 混乱): 命中时给被打的一方挂随机 buff ====
-			//原表："战斗过程中产生随机 buff" —— 没指定对象，
-			//这里选"防守方"，因为"谁挨打谁出状况"最直观，
-			//而且玩家与怪物都会中招，符合"双刃剑"的倾向。
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.rollChaosBuff(enemy);
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects
-					.onHeroAttackCharm(this, enemy);
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects
-					.onMobStealGold(this, enemy);
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects
-					.onMobAttackHit(this);
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects
-					.onHeroAttack(this, enemy);
-
-			//==== END(挑战 127 黑兔戒指): 每回合第一次命中返还一个回合 ====
-			//放在最后：其余触发类效果都结算完了再决定"要不要把回合还给玩家"。
-			//只对玩家生效；每回合最多一次（计数在 RabbitRing 内部管理）。
-			//
-			//==== END(修复·黑兔戒指不生效·第二版) ====
-			//文档所有者反馈（第二次）："没效果。"
-			//
-			//**上一版为什么还是没用**：
-			//我原来在这里直接 {@code spend(-Actor.TICK)} —— 但攻击的调用方是
-			//{@code Hero.onAttackComplete()}：
-			//<pre>
-			//  boolean hit = attack(attackTarget);   // ← 我在这里 spend(-TICK)
-			//  Invisibility.dispel();
-			//  spend( attackDelay() );               // ← 紧接着又花掉一整回合
-			//</pre>
-			//返还的 1 与紧接着花掉的 1 **正好抵消** —— 完全没效果。
-			//
-			//**正确做法**：不在这里改时间，而是**挂一个标记**，
-			//让 {@code Hero.onAttackComplete()} 知道"这一击是免费的"，
-			//于是它跳过那次 {@code spend(attackDelay())}。
-			//这才是"一回合攻击两次"的真正含义 —— 第二次出手不消耗回合。
-			if (this instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero
-					&& com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-							.RabbitRing.shouldRefundTurn(
-									(com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero) this)) {
-				com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-						.RabbitRing.markFreeAttack(
-								(com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero) this);
-			}
+			if (extensionHooks != null) extensionHooks.onAttackHit(this, enemy);
 
 			return true;
 			
