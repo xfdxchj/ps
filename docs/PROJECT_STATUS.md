@@ -95,3 +95,7 @@
 
 
 - Char integration boundary: all executable `endcontent` references have now been removed from `Char.java` by source scan. The core retains combat sequencing and state mutation; EndCharHooks provides optional rule decisions/effects. The survival batch's CI caught and corrected a float-vs-int duration contract mismatch; final CI pending.
+
+
+- Char integration boundary source scan: no executable `endcontent` references remain in `Char.java`. The corrected survival-hook build passed CI run 48978537846 (desktop + Android).
+- Hero stat batch: mapped depth, HP modifiers, accuracy/evasion, melee/missile damage multipliers, Why modifiers, Grimm physical bonus and ancient/deity damage-range scaling now use EndHeroHooks. CI pending.
