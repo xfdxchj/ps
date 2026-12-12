@@ -73,3 +73,6 @@
 
 
 - Char combat follow-up: challenge/Reincarnation armor adjustments, Heaven Fall Bow armor-ignore predicate, and the ordered challenge/Jujutsu/Reincarnation base attack damage adjustments now route through EndCharHooks. Their positions in the attack pipeline are unchanged. CI pending.
+
+
+- Char hit-stat batch: accuracy/evasion overrides and Wild Dog Milk/King multipliers now route through EndCharHooks. Random hit rolls and buff modifiers remain in the core method. CI pending.
