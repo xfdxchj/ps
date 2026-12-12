@@ -19,4 +19,25 @@ public final class EndCharHooks implements Char.ExtensionHooks {
 				? Messages.get(Rat.class, "name")
 				: null;
 	}
+	@Override
+	public void onAttackHit(Char attacker, Char defender) {
+		ChallengeEffects.onAttackHitBleed(defender);
+		if (attacker instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero
+				&& defender instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) {
+			ChallengeEffects.breakPeace();
+		}
+		ChallengeEffects.rollChaosBuff(defender);
+		ChallengeEffects.onHeroAttackCharm(attacker, defender);
+		ChallengeEffects.onMobStealGold(attacker, defender);
+		ChallengeEffects.onMobAttackHit(attacker);
+		ChallengeEffects.onHeroAttack(attacker, defender);
+		if (attacker instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero) {
+			com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero hero =
+					(com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero) attacker;
+			if (com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.RabbitRing.shouldRefundTurn(hero)) {
+				com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.RabbitRing.markFreeAttack(hero);
+			}
+		}
+	}
+
 }
