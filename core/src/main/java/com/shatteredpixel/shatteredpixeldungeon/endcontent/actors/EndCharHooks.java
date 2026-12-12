@@ -14,6 +14,51 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 public final class EndCharHooks implements Char.ExtensionHooks {
 
 	@Override
+	public int applyPreInterceptDamageModifiers(Char target, int damage) {
+		if (ChallengeEffects.kingDamageReduction(target)) {
+			damage = Math.max(1, Math.round(damage
+					* (1f - com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+							.ChallengeBalance.KING_DAMAGE_REDUCTION)));
+		}
+		if (target instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) {
+			float reduction = com.shatteredpixel.shatteredpixeldungeon.endcontent
+					.Reincarnation.mobDamageReduction();
+			if (reduction > 0f) damage = Math.max(1, Math.round(damage * (1f - reduction)));
+		}
+		return Math.round(damage * ChallengeEffects.whyDamageTakenMult(target));
+	}
+
+	@Override
+	public int applyPostChampionDamageModifier(Char target, int damage) {
+		return ChallengeEffects.damageTaken(target, damage);
+	}
+
+	@Override
+	public int finalDamageIntercept(Char target, int damage) {
+		return ChallengeEffects.finalIntercept(target, damage);
+	}
+
+	@Override
+	public boolean isImmuneDamageResult(int damage) {
+		return damage == ChallengeEffects.IMMUNE;
+	}
+
+	@Override
+	public boolean rollRangedDamageImmunity(Char target, Object source) {
+		return ChallengeEffects.rollRangedImmunity(target, source);
+	}
+
+	@Override
+	public String rangedDamageImmunityMessage() {
+		return Messages.get(ChallengeEffects.class, "no_lower_limit_immune");
+	}
+
+	@Override
+	public int magicDamageTaken(int damage) {
+		return ChallengeEffects.magicDamageTaken(damage);
+	}
+
+	@Override
 	public boolean isHeadshot(Char attacker, Char defender) {
 		return ChallengeEffects.isHeadshot(attacker, defender);
 	}
