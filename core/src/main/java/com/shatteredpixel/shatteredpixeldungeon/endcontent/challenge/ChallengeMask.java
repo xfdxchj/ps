@@ -12,17 +12,16 @@ package com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge;
  * <h3>为什么需要它</h3>
  * 原版 {@code Dungeon.challenges} 是 {@code int}，只能装 32 位
  * （实际被 {@code Challenges.MAX_VALUE = 4095} 夹到 12 位）。
- * 而权威清单有 <b>108 条</b>规则（表 ID 最大 138），{@code int} 和
- * {@code long} 都不够，因此改用 {@code long[]}。
+ * 规则表 ID 已扩展到 239，{@code int} 和 {@code long} 都不够，
+ * 因此使用四段 {@code long[]} 保存 0–255 的位号。
  *
  * <h3>关键设计：位号 = 表 ID，不是数组下标</h3>
- * 原表编号有断层（50/51/53/66/82-85/89/91-94/98/99/102/105-107 是空号），
- * 所以<b>不能用数组下标当位号</b>——否则以后插入新规则会让所有旧存档错位。
- * 这里直接把表 ID 当位号：{@code bit(ID)}，最大需要 139 位 -> 3 个 {@code long}。
+ * 原表编号有断层，所以<b>不能用数组下标当位号</b>——否则以后插入新规则会让所有旧存档错位。
+ * 这里直接把表 ID 当位号：{@code bit(ID)}；四个 {@code long} 当前可覆盖 ID 0–255。
  *
  * <h3>存档兼容</h3>
  * 用 {@code long[]} 存储，{@code Bundle} 原生支持。
- * 旧的 int 掩码（原版 12 条挑战）通过 {@link #fromLegacyInt(int)} 迁移到低 12 位。
+ * 旧的 int 掩码通过 {@link #fromLegacyInt(int)} 按规则注册表中的 {@code legacyBit} 映射迁移。
  *
  * <p>本类**不可变**（immutable），所有修改操作返回新实例，避免引用共享导致的串档 bug。
  */
@@ -71,13 +70,10 @@ public final class ChallengeMask {
 	/**
 	 * END(存档兼容): 从原版 int 掩码迁移。
 	 *
-	 * <p>原版 12 条挑战占用 bit 0..11（{@code NO_FOOD=1} … {@code INFLATION=2048}，
-	 * 以及越界的 {@code DHXD=8192} 会被丢弃）。直接放到低 12 位。
+	 * <p>旧 int 位与新规则表 ID 并不相同，必须通过注册表的 {@code legacyBit} 映射。
 	 */
 	public static ChallengeMask fromLegacyInt(int legacy) {
-		long[] b = new long[WORDS];
-		b[0] = legacy & 0xFFFFFFFFL;
-		return new ChallengeMask(b);
+		return ChallengeRegistry.fromLegacyInt(legacy);
 	}
 
 	/** 导出为 long[]（存盘用）。 */
@@ -89,10 +85,10 @@ public final class ChallengeMask {
 
 	/**
 	 * END(存档兼容): 导出为原版 int 掩码（只取低 12 位）。
-	 * <p>供 {@code Dungeon.challenges} 与旧 {@code Challenges.isItemBlocked} 等继续使用。
+	 * <p>按注册表中的 {@code legacyBit} 导出旧逻辑所需的兼容掩码。
 	 */
 	public int toLegacyInt() {
-		return (int) (bits[0] & 0xFFFL);   // 只保留原版 12 位
+		return ChallengeRegistry.toLegacyInt(this);
 	}
 
 	//==== 位运算 ====
