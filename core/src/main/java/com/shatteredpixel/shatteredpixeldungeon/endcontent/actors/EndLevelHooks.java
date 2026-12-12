@@ -4,6 +4,8 @@
 package com.shatteredpixel.shatteredpixeldungeon.endcontent.actors;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 
@@ -25,4 +27,30 @@ public final class EndLevelHooks implements Level.ExtensionHooks {
 	@Override public boolean rollMysticRevival(Mob mob) {
 		return ChallengeEffects.rollMysticRevival(mob);
 	}
+
+	@Override public Level.Feeling overrideFeeling(Level.Feeling current) {
+		if (ChallengeEffects.floodedEnabled()) return Level.Feeling.WATER;
+		if (ChallengeEffects.abandonedEnabled()) return Level.Feeling.GRASS;
+		return current;
+	}
+	@Override public int consumeVengefulSouls() {
+		return ChallengeEffects.consumeVengefulSouls();
+	}
+	@Override public void spawnVengefulWraith(int cell) {
+		ChallengeEffects.spawnWraithAt(cell);
+	}
+	@Override public void startLegionIfEnabled() {
+		ChallengeEffects.startLegionIfEnabled();
+	}
+	@Override public boolean chernobylEnabled() { return ChallengeEffects.chernobylEnabled(); }
+	@Override public boolean flowerEnabled() { return ChallengeEffects.flowerEnabled(); }
+	@Override public boolean rollFlower() { return ChallengeEffects.rollFlower(); }
+	@Override public float chestCountMultiplier() { return ChallengeEffects.chestCountMultiplier(); }
+	@Override public int chestContentBonus() { return ChallengeEffects.chestContentBonus(); }
+	@Override public boolean mimicsEnabled() { return ChallengeEffects.mimicsEnabled(); }
+	@Override public boolean shouldConvertDropToGold(Item item) {
+		return ChallengeEffects.shouldConvertDropToGold(item);
+	}
+	@Override public float dropKeepChance(Item item) { return ChallengeEffects.dropKeepChance(item); }
+	@Override public boolean extraDropCopy(Item item) { return ChallengeEffects.extraDropCopy(item); }
 }
