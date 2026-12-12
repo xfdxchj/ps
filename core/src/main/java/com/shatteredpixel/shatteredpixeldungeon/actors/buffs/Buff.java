@@ -32,6 +32,14 @@ import com.watabou.utils.Reflection;
 import java.util.HashSet;
 
 public class Buff extends Actor {
+
+	public interface ExtensionHooks {
+		boolean consumePotionDurationFlag();
+		float potionDurationMultiplier();
+	}
+	private static ExtensionHooks extensionHooks;
+	public static void setExtensionHooks(ExtensionHooks hooks) { extensionHooks = hooks; }
+
 	
 	public Char target;
 
@@ -198,12 +206,8 @@ public class Buff extends Actor {
 		//怎么区分"这个 buff 是药水给的" —— 用调用方打的标记：
 		//{@code Potion.apply()} 生效前打上标记，这里查一次、用完即清
 		//（不清的话会连带影响之后其它来源的 buff）。
-		float mult = 1f;
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.consumePotionDurationFlag()) {
-			mult = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeBalance.POTION_DURATION_MULT;
-		}
+		float mult = extensionHooks != null && extensionHooks.consumePotionDurationFlag()
+				? extensionHooks.potionDurationMultiplier() : 1f;
 
 		buff.postpone( duration * mult * target.resist(buffClass) );
 		return buff;
