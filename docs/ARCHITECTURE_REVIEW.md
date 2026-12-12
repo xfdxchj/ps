@@ -278,3 +278,10 @@ The repository CI is the source of truth for compilation. Several earlier commit
 
 - `Buff.prolong(...)` no longer calls challenge classes directly. It consumes the one-shot potion-origin duration flag and obtains the duration multiplier through `Buff.ExtensionHooks` / `EndBuffHooks`.
 - The flag is still consumed exactly once at the same point immediately before `postpone`; non-potion buff durations remain multiplied by 1.0. The original target resistance calculation and postpone call are unchanged.
+
+
+## Level mob-creation hooks
+
+- Added `Level.ExtensionHooks` / `EndLevelHooks` for the challenge-owned mob creation rules at the existing `Level.createMob()` insertion points: Crumbling Swift/Blessing, mob HP multiplier, Giant roll/application, and Mystic Revival replacement decision.
+- The core still owns mob instantiation, Champion roll, HP/HT mutations, Haste/Bless application, Wraith construction/stat initialization/state, and return flow. The adapter preserves the same decision order and random-roll call sites.
+- Buff potion-duration hook CI run 48982284017 passed. Level mob-creation hook CI run 48982543155 pending.
