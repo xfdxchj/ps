@@ -300,3 +300,10 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - In addition to the earlier mob-creation and generation/drop hooks, the Fairy Fragment flow now delegates enablement, floor eligibility, drop-cell selection, missing-fragment selection and diagnostics through `EndLevelHooks`. Level retains the actual heap drop and sprite handling, including its existing null checks and exception guard.
 - Endless first-cycle scroll duplication is also delegated as a decision while the original copy count and item-spawn loop remain in Level.
 - CI run 48982543155 passed for the earlier Level mob-creation hooks. The expanded generation/Fairy Fragment batch is under CI run 48983151203.
+
+
+## Generator item-rule hooks
+
+- Added `Generator.ExtensionHooks` / `EndGeneratorHooks` for potion category weighting, mixed-potion replacement, Gunsmith weapon-roll enablement, and Grimm weapon-drop roll.
+- The core generator retains category selection, random sampling, weapon tier selection, and final item return. The mixed-potion adapter preserves the Potion-of-Strength exclusion and only replaces generated potion-category items. No new random call was introduced.
+- Level's expanded generation/Fairy Fragment hook batch passed CI run 48983151203. Generator batch CI run 48983393889 pending.
