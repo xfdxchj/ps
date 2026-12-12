@@ -119,7 +119,7 @@ public class Dungeon {
 
 	public interface ExtensionHooks {
 		void resetAndApplyJingmiAssets();
-		boolean jingmiEnabled();
+		void reloadJingmiSoundsIfEnabled();
 		void initializeChallengeAudio();
 		void resetJujutsuRun();
 		void applyChallengeAreaSelection();
@@ -299,16 +299,7 @@ public class Dungeon {
 		//==== END(修复·静谧音效没替换完全) ====
 		//批量预载发生在 app 启动时（ShatteredPixelDungeon.onCreate），那时挑战掩码还没读，
 		//声音是按原路径加载的 —— 开门声之类换不掉。掩码就绪后**重新加载一遍**即可覆盖。
-		if (extensionHooks != null && extensionHooks.jingmiEnabled()) {
-			//==== END(修复·音效没换成功) ====
-			//根因：Sample.load(String[]) 对**已经在 ids 里的资源直接跳过**，
-			//而这些音效在 app 启动时已预载 —— 再 load 一遍等于没做。
-			//修法：逐个 unload（释放旧对象）再 load，才会真正换成静谧版。
-			for (String snd : com.shatteredpixel.shatteredpixeldungeon.Assets.Sounds.all){
-				com.watabou.noosa.audio.Sample.INSTANCE.unload(snd);
-				com.watabou.noosa.audio.Sample.INSTANCE.load(snd);
-			}
-		}
+		if (extensionHooks != null) extensionHooks.reloadJingmiSoundsIfEnabled();
 
 		//END(挑战·音频): 只加载已勾选挑战用到的音频（31 个文件不全量预载）。
 		if (extensionHooks != null) extensionHooks.initializeChallengeAudio();
