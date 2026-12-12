@@ -184,3 +184,9 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - Consolidated the End challenge attack-hit callbacks into Char.ExtensionHooks.onAttackHit and implemented their existing order in EndCharHooks: bleed, peaceful-contract break, chaos buff, hero-attack charm, mob gold theft, mob attack-hit progression, hero attack progression, then Rabbit Ring free-attack marking.
 - The hook remains at the original point in attackOnce, after the target's damage/death resolution and before the method returns. Core hit detection, damage math, and actor timing remain in Char.
 - The peaceful-contract break still requires a Hero attacker and Mob defender. Rabbit Ring still runs after the other callbacks and only for Hero attackers.
+
+
+## Char final attack damage and speed hooks
+
+- Routed the post-defenseProc revenge-fury damage adjustment through EndCharHooks at the same point before defender.damage().
+- Routed the shared challenge speed multiplier and child-labor speed multiplier through hooks. Char still owns buff checks and multiplies speed at the original positions, preserving the common Hero/Mob speed pipeline.
