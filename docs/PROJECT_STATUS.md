@@ -61,3 +61,6 @@
 
 
 - Mob decoupling checkpoint completed: no executable endcontent references remain in Mob.java; 37/37 ExtensionHooks methods are implemented by EndMobHooks. Latest complete CI run 48975020810 for 85b409e succeeded. This is a build verification, not a new in-game playtest.
+
+
+- Char first extraction: ordered attack-hit side effects (including peaceful contract and Rabbit Ring free-attack marker) now route through EndCharHooks. The hook remains at the original attackOnce position; damage calculation itself is not yet migrated. CI pending.
