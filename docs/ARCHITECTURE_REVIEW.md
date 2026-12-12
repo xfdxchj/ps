@@ -240,3 +240,12 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - The ordered incoming-damage challenge stages now route through hooks: King reduction, Reincarnation monster reduction, Why damage-taken multiplier; post-Champion vulnerability; final damage interception and its immune sentinel; ranged-attack immunity; and anti-magic challenge reduction.
 - The core still owns the surrounding damage pipeline, status display, early returns, ChampionEnemy reduction, AntiMagic glyph roll, and actual HP subtraction. Hook boundaries preserve the prior ordering. No random call was added or moved in these calculations.
 - The first CI attempt for the adaptive-resistance hook exposed a source-type mismatch (`damage(Object, int)` passed an Object source); the hook contract was corrected to accept Object. CI run 48977486265 then passed desktop distribution and Android debug APK builds.
+
+
+## Char survival and post-hit side-effect hooks
+
+- Routed the incoming damage survival chain through `Char.ExtensionHooks`: challenge fatal-blow protection, Soul Requiem, Void Armor second life, Wild Dog Milk, pay-to-survive, Reincarnation's one-use fatal protection, and the challenge's undying-mob rule.
+- The core retains the ordered survival checks, HP changes, buff application, status messages, early returns, and paralysis timing. The adapter supplies predicates/effects and the configured duration; no survival priority was reordered.
+- Routed Revenge Fury incoming-damage scaling, Broken Power's post-hit summon callback, and the hero-damaged burn callback through the adapter at their original positions.
+- Routed Char's combat diagnostic output through the same adapter. Diagnostic messages remain in the core call sites; the extension owns the logging backend.
+- Source scan now finds no executable `endcontent` package references in `Char.java` except one remaining combat diagnostic call that is scheduled for the final cleanup pass.
