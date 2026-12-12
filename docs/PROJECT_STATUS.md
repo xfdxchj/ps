@@ -89,3 +89,6 @@
 
 - Char incoming-damage follow-up: ordered King/Reincarnation/Why reductions, post-Champion challenge modifier, final interception sentinel, ranged immunity and anti-magic challenge reduction now use EndCharHooks. The surrounding vanilla damage flow remains core-owned. CI pending.
 - Char headshot/critical/adaptive-resistance hook batch compiled successfully in CI run 48977486265 after correcting the generic damage-source type. Desktop distribution and Android debug APK both passed.
+
+
+- Char survival batch: fatal-blow protections, Soul Requiem, Void Armor second life, Wild Dog Milk, pay-to-survive, Reincarnation one-use protection, undying-mob handling, Revenge Fury incoming scaling, Broken Power summon and hero-damaged burn now route through EndCharHooks. Char retains survival ordering and actual HP/buff/status mutations. CI pending.
