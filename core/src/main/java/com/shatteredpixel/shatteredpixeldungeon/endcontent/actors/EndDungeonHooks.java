@@ -10,7 +10,7 @@ import com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeAr
 import com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects;
 import com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeSfx;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.ui.changelist.v0_9_0.SPDSettings;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 
 /** Bridges End run initialization and per-run state resets into Dungeon.init(). */
 public final class EndDungeonHooks implements Dungeon.ExtensionHooks {
