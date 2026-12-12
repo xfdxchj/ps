@@ -173,6 +173,7 @@ public abstract class Char extends Actor {
 		float childLaborSpeedMultiplier(Char character);
 		float adjustAccuracyStat(Char attacker, float accuracy);
 		float adjustEvasionStat(Char defender, float evasion);
+		float eliteStatMultiplier();
 		boolean tryAscensionRevive(Char character);
 		void onCharacterKilled(Char character, Object source, int overkillDamage);
 		void onCharacterDeath(Char character);
@@ -789,8 +790,7 @@ public abstract class Char extends Actor {
 				//必须乘在**调用侧** —— ChampionEnemy 的子类（Blazing/Projecting…）
 				//都是直接 return 常量、不调 super，改基类方法不会生效。
 				dmg *= buff.meleeDamageFactor()
-						* com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-								.ChallengeEffects.eliteStatMultiplier();
+						* (extensionHooks == null ? 1f : extensionHooks.eliteStatMultiplier());
 			}
 
 			dmg *= AscensionChallenge.statModifier(this);
@@ -1028,8 +1028,7 @@ public abstract class Char extends Actor {
 		for (ChampionEnemy buff : attacker.buffs(ChampionEnemy.class)){
 			//END(挑战 14): 精英命中 ×1.2（调用侧相乘，子类不调 super）
 			acuRoll *= buff.evasionAndAccuracyFactor()
-					* com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-							.ChallengeEffects.eliteStatMultiplier();
+					* (extensionHooks == null ? 1f : extensionHooks.eliteStatMultiplier());
 		}
 		acuRoll *= AscensionChallenge.statModifier(attacker);
 		if (Dungeon.hero.heroClass != HeroClass.CLERIC
@@ -1047,8 +1046,7 @@ public abstract class Char extends Actor {
 		for (ChampionEnemy buff : defender.buffs(ChampionEnemy.class)){
 			//END(挑战 14): 精英闪避 ×1.2（调用侧相乘，子类不调 super）
 			defRoll *= buff.evasionAndAccuracyFactor()
-					* com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-							.ChallengeEffects.eliteStatMultiplier();
+					* (extensionHooks == null ? 1f : extensionHooks.eliteStatMultiplier());
 		}
 		defRoll *= AscensionChallenge.statModifier(defender);
 		if (Dungeon.hero.heroClass != HeroClass.CLERIC
