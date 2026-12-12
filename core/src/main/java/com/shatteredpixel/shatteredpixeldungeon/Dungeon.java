@@ -130,6 +130,9 @@ public class Dungeon {
 		void applyExtremeState(Hero hero);
 		java.util.ArrayList<Item> startingGear();
 		boolean bossLevel(int depth);
+		int resourceSegment(int depth);
+		int resourceFloorInSegment(int depth);
+		boolean gamblerNoUpgradeScrolls();
 	}
 	private static ExtensionHooks extensionHooks;
 	public static void setExtensionHooks(ExtensionHooks hooks) { extensionHooks = hooks; }
@@ -1194,10 +1197,10 @@ public class Dungeon {
 
 	public static boolean posNeeded() {
 		//2 POS each floor set
-		int posLeftThisSet = 2 - (LimitedDrops.STRENGTH_POTIONS.count - com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.resourceSegment(depth) * 2);
+		int posLeftThisSet = 2 - (LimitedDrops.STRENGTH_POTIONS.count - (extensionHooks != null ? extensionHooks.resourceSegment(depth) : depth / 5) * 2);
 		if (posLeftThisSet <= 0) return false;
 
-		int floorThisSet = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.resourceFloorInSegment(depth);
+		int floorThisSet = (extensionHooks != null ? extensionHooks.resourceFloorInSegment(depth) : depth % 5);
 
 		//pos drops every two floors, (numbers 1-2, and 3-4) with a 50% chance for the earlier one each time.
 		int targetPOSLeft = 2 - floorThisSet/2;
@@ -1208,12 +1211,6 @@ public class Dungeon {
 
 	}
 	
-	/** 便捷引用，避免在 depth/5 相关处反复写全限定名。 */
-	private static com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-			.ChallengeEffects CE() {
-		return null;   //占位：见下方替换说明
-	}
-
 	public static boolean souNeeded() {
 
 		//==== END(挑战 81 搏杀赌徒): 不再主动刷新升级卷轴 ====
@@ -1223,27 +1220,26 @@ public class Dungeon {
 		//注意放在**掷骰之前**返回：下方的 Random.Int() 会消耗关卡 RNG，
 		//提前返回可以让"勾了 81"时的随机序列与"没勾"时保持一致，
 		//不至于因为这条规则而改变同种子的关卡布局。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.gamblerNoUpgradeScrolls()) {
+		if ((extensionHooks != null && extensionHooks.gamblerNoUpgradeScrolls())) {
 			return false;
 		}
 
 		int souLeftThisSet;
 		//3 SOU each floor set
-		souLeftThisSet = 3 - (LimitedDrops.UPGRADE_SCROLLS.count - com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.resourceSegment(depth) * 3);
+		souLeftThisSet = 3 - (LimitedDrops.UPGRADE_SCROLLS.count - (extensionHooks != null ? extensionHooks.resourceSegment(depth) : depth / 5) * 3);
 		if (souLeftThisSet <= 0) return false;
 
-		int floorThisSet = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.resourceFloorInSegment(depth);
+		int floorThisSet = (extensionHooks != null ? extensionHooks.resourceFloorInSegment(depth) : depth % 5);
 		//chance is floors left / scrolls left
 		return Random.Int(5 - floorThisSet) < souLeftThisSet;
 	}
 	
 	public static boolean asNeeded() {
 		//1 AS each floor set
-		int asLeftThisSet = 1 - (LimitedDrops.ARCANE_STYLI.count - com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.resourceSegment(depth));
+		int asLeftThisSet = 1 - (LimitedDrops.ARCANE_STYLI.count - (extensionHooks != null ? extensionHooks.resourceSegment(depth) : depth / 5));
 		if (asLeftThisSet <= 0) return false;
 
-		int floorThisSet = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.resourceFloorInSegment(depth);
+		int floorThisSet = (extensionHooks != null ? extensionHooks.resourceFloorInSegment(depth) : depth % 5);
 		//chance is floors left / scrolls left
 		return Random.Int(5 - floorThisSet) < asLeftThisSet;
 	}
@@ -1251,7 +1247,7 @@ public class Dungeon {
 	public static boolean enchStoneNeeded(){
 		//1 enchantment stone, spawns on chapter 2 or 3
 		if (!LimitedDrops.ENCH_STONE.dropped()){
-			int region = 1 + com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.resourceSegment(depth);
+			int region = 1 + (extensionHooks != null ? extensionHooks.resourceSegment(depth) : depth / 5);
 			if (region > 1){
 				int floorsVisited = depth - 5;
 				if (floorsVisited > 4) floorsVisited--; //skip floor 10
@@ -1280,9 +1276,9 @@ public class Dungeon {
 		if (depth >= 26) return false;
 
 		//one laboratory each floor set, in floor 3 or 4, 1/2 chance each floor
-		int region = 1 + com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.resourceSegment(depth);
+		int region = 1 + (extensionHooks != null ? extensionHooks.resourceSegment(depth) : depth / 5);
 		if (region > LimitedDrops.LAB_ROOM.count){
-			int floorThisRegion = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.resourceFloorInSegment(depth);
+			int floorThisRegion = (extensionHooks != null ? extensionHooks.resourceFloorInSegment(depth) : depth % 5);
 			if (floorThisRegion >= 4 || (floorThisRegion == 3 && Random.Int(2) == 0)){
 				return true;
 			}
