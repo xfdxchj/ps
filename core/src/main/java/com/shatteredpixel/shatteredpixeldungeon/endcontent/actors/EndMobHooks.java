@@ -46,6 +46,42 @@ public final class EndMobHooks implements Mob.ExtensionHooks {
 	}
 
 	@Override
+	public int configuredHitPoints(Mob mob, int currentHitPoints) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+				.ChallengeEffects.crumblingHP(mob, currentHitPoints);
+	}
+
+	@Override
+	public float childLaborHitPointMultiplier(Mob mob) {
+		if (!com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+				.ChallengeEffects.rollChildLabor()) return 0f;
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+				.ChallengeEffects.childLaborHpMultiplier();
+	}
+
+	@Override
+	public float reincarnationHitPointMultiplier(Mob mob) {
+		return Reincarnation.mobMaxHpMultiplier();
+	}
+
+	@Override
+	public int applyMobStatRatio(Mob mob, int currentHitPoints, int depth) {
+		return Reincarnation.applyStatRatio(currentHitPoints, depth, mob);
+	}
+
+	@Override
+	public boolean doubleHitPointsForJujutsu(Mob mob) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu
+				.kaisenActive();
+	}
+
+	@Override
+	public void onMobAdded(Mob mob) {
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+				.ChallengeEffects.spawnChampionMinions(mob);
+	}
+
+	@Override
 	public int effectiveExperienceMaxLevel(Mob mob, int maxLevel) {
 		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
 				.ChallengeEffects.heroLevelCap() > com.shatteredpixel.shatteredpixeldungeon
