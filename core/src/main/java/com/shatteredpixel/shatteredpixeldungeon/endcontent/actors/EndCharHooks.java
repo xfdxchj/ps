@@ -14,6 +14,73 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 public final class EndCharHooks implements Char.ExtensionHooks {
 
 	@Override
+	public int absorbVoidArmor(Char target, int damage) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.weapons.VoidArmor.absorb(target, damage);
+	}
+
+	@Override
+	public boolean survivesFatalBlow(Char target, int damage) {
+		return ChallengeEffects.survivingFatalBlow(target, damage);
+	}
+
+	@Override
+	public boolean surviveSoulRequiem(Char target, int damage) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.SoulRequiem.surviveFatal(target, damage);
+	}
+
+	@Override
+	public boolean triggerVoidArmorSecondLife(Char target, int damage) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.weapons.VoidArmor.secondLife(target, damage);
+	}
+
+	@Override
+	public boolean surviveWildDogMilk(Char target, int damage) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.WildDogMilk.surviveFatal(target, damage);
+	}
+
+	@Override
+	public boolean payToSurvive(Char target, int damage) {
+		return ChallengeEffects.payToSurvive(target, damage);
+	}
+
+	@Override
+	public boolean mobCanSurviveFatal() {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.mobCanSurviveFatal();
+	}
+
+	@Override
+	public boolean shouldMobSurviveDeath(com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob mob) {
+		return ChallengeEffects.shouldSurviveDeath(mob);
+	}
+
+	@Override
+	public int undyingParalysisDuration() {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+				.ChallengeBalance.UNDYING_PARALYSIS;
+	}
+
+	@Override
+	public int revengeFuryTakenDamage(Char target, int damage) {
+		return ChallengeEffects.revengeFuryTakenDamage(target, damage);
+	}
+
+	@Override
+	public void tryBrokenPowerSummon(com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob mob) {
+		ChallengeEffects.tryBrokenPowerSummon(mob);
+	}
+
+	@Override
+	public void onHeroDamagedBurn(Char target) {
+		ChallengeEffects.onHeroDamagedBurn(target);
+	}
+
+	@Override
+	public void debugCombat(String message) {
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.log(
+				com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.COMBAT, message);
+	}
+
+	@Override
 	public int applyPreInterceptDamageModifiers(Char target, int damage) {
 		if (ChallengeEffects.kingDamageReduction(target)) {
 			damage = Math.max(1, Math.round(damage
