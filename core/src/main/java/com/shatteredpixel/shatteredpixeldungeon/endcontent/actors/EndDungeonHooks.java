@@ -75,6 +75,9 @@ public final class EndDungeonHooks implements Dungeon.ExtensionHooks {
 		ChallengeEffects.spawnBossGuards(level, count);
 	}
 
+	@Override public int fullDungeonMappedDepth(int depth) { return ChallengeEffects.fullDungeonMappedDepth(depth); }
+	@Override public int crumblingCrossDepth(int depth) { return ChallengeEffects.crumblingCrossDepth(depth); }
+
 	@Override public boolean bossLevel(int depth) {
 		if (depth >= 26) {
 			int[] info = ChallengeArea.areaAtDepth(depth);
