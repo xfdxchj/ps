@@ -64,3 +64,6 @@
 
 
 - Char first extraction: ordered attack-hit side effects (including peaceful contract and Rabbit Ring free-attack marker) now route through EndCharHooks. The hook remains at the original attackOnce position; damage calculation itself is not yet migrated. CI pending.
+
+
+- Char follow-up: post-defenseProc revenge-fury damage adjustment and shared challenge/child-labor speed multipliers now route through EndCharHooks. Damage order and speed buff order remain unchanged. CI pending.
