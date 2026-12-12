@@ -292,3 +292,11 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - Expanded `Level.ExtensionHooks` / `EndLevelHooks` to cover flooded/abandoned feeling overrides, vengeful-soul consumption and Wraith spawn callback, Legion start, Chernobyl/flower generation decisions, flower rolls, chest count/content/mimic settings, gold conversion, drop keep chance, and extra-drop-copy decisions.
 - Level retains all map traversal, terrain/blob placement, plant creation, chest/mimic conversion, item/heap creation, random respawn-cell selection, and actual item duplication/drop operations. Hooks are called at the same points and do not add random calls.
 - The remaining Level direct references are limited to a few specialized rules (endless scroll-copy count) and Fairy Fragment spawn/diagnostic flow; these are being reviewed separately rather than moved mechanically.
+
+
+## Level source boundary checkpoint
+
+- A source scan now finds no executable `endcontent` package references in `Level.java`.
+- In addition to the earlier mob-creation and generation/drop hooks, the Fairy Fragment flow now delegates enablement, floor eligibility, drop-cell selection, missing-fragment selection and diagnostics through `EndLevelHooks`. Level retains the actual heap drop and sprite handling, including its existing null checks and exception guard.
+- Endless first-cycle scroll duplication is also delegated as a decision while the original copy count and item-spawn loop remain in Level.
+- CI run 48982543155 passed for the earlier Level mob-creation hooks. The expanded generation/Fairy Fragment batch is under CI run 48983151203.
