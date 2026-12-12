@@ -76,3 +76,6 @@
 
 
 - Char hit-stat batch: accuracy/evasion overrides and Wild Dog Milk/King multipliers now route through EndCharHooks. Random hit rolls and buff modifiers remain in the core method. CI pending.
+
+
+- Char elite-stat multiplier now uses EndCharHooks at all three original hit/defense/damage sites. No loop or multiplier ordering changed. CI pending.
