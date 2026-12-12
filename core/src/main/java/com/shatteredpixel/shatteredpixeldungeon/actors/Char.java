@@ -428,17 +428,15 @@ public abstract class Char extends Actor {
 		//  · 有日志、enemy=null      → 目标丢失
 		//
 		//用 Dbg.COMBAT 分类，可以和"伤害结算"的日志对着看。
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.log(
-				com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.COMBAT,
-				"近战尝试 " + getClass().getSimpleName()
-						+ (enemy == null ? " → null（目标丢失！）"
-								: (" → " + enemy.getClass().getSimpleName()
-										+ "  位置=" + pos + "→" + enemy.pos
-										+ "  距离=" + (com.shatteredpixel.shatteredpixeldungeon
-												.Dungeon.level == null ? -1
-												: com.shatteredpixel.shatteredpixeldungeon
-														.Dungeon.level.distance(pos, enemy.pos))
-										+ "  存活=" + enemy.isAlive())));
+		if (extensionHooks != null) {
+			extensionHooks.debugCombat("近战尝试 " + getClass().getSimpleName()
+					+ (enemy == null ? " → null（目标丢失！）"
+							: (" → " + enemy.getClass().getSimpleName()
+									+ "  位置=" + pos + "→" + enemy.pos
+									+ "  距离=" + (Dungeon.level == null ? -1
+											: Dungeon.level.distance(pos, enemy.pos))
+									+ "  存活=" + enemy.isAlive())));
+		}
 
 		return attack(enemy, 1f, 0f, 1f);
 	}
