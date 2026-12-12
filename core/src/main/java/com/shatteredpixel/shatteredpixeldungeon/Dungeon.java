@@ -110,6 +110,7 @@ public class Dungeon {
 		void initializeChallengeAudio();
 		void resetJujutsuRun();
 		void applyChallengeAreaSelection();
+		void restoreChallengeAreaSelection(boolean hasSavedAreaMask);
 		void resetReincarnation();
 		void resetTimelyRain();
 		boolean deityBlessing(Hero hero);
@@ -1346,6 +1347,8 @@ public class Dungeon {
 		energy = bundle.getInt( ENERGY );
 
 		Statistics.restoreFromBundle( bundle );
+		// Rebuild area-derived static flags after process restart; legacy saves keep their stored Hollow flag.
+		if (extensionHooks != null) extensionHooks.restoreChallengeAreaSelection(bundle.contains("challengeMask"));
 		Generator.restoreFromBundle( bundle );
 
 		//END(无尽轮回): 读回轮回次数
