@@ -101,6 +101,33 @@ public final class EndDungeonHooks implements Dungeon.ExtensionHooks {
 		com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.restoreFromBundle(bundle);
 	}
 
+	@Override public boolean reincarnationEnabled() {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.enabled();
+	}
+	@Override public boolean reincarnationShouldEnd(int depth) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.shouldEnd(depth);
+	}
+	@Override public int prepareReincarnatedLevel(int depth) {
+		int mapped = com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.mappedDepth(depth);
+		int cycle = com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.cycleOf(depth);
+		if (cycle > com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.cycles()) {
+			com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.setCycles(cycle);
+			com.shatteredpixel.shatteredpixeldungeon.endcontent.ReincarnationCurse curse =
+					com.shatteredpixel.shatteredpixeldungeon.endcontent.ReincarnationCurse.forCycle(cycle - 1);
+			if (curse != null) {
+				com.shatteredpixel.shatteredpixeldungeon.utils.GLog.newLine();
+				com.shatteredpixel.shatteredpixeldungeon.utils.GLog.w("【轮回 " + cycle + "·" + curse.title + "】" + curse.flavor);
+				com.shatteredpixel.shatteredpixeldungeon.utils.GLog.w("  " + curse.effect);
+			}
+		}
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.log(
+				com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.LEVEL,
+				"轮回层：显示=" + depth + "  映射=" + mapped
+						+ "  轮回=" + com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.cycles()
+						+ "  " + com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.summary());
+		return mapped;
+	}
+
 	@Override public void grantConvenienceChallenge(Hero hero) {
 		if (hero == null) return;
 			// Convenience challenge: provide a broad test inventory for rapid content validation.
