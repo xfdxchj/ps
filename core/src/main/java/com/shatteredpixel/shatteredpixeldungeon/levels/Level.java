@@ -121,6 +121,17 @@ import java.util.HashMap;
 import java.util.HashSet;
 
 public abstract class Level implements Bundlable {
+
+	public interface ExtensionHooks {
+		boolean crumblingSwiftBlessed(Mob mob);
+		float mobHpMultiplier(Mob mob);
+		boolean rollGiant(Mob mob);
+		void applyGiant(Mob mob);
+		boolean rollMysticRevival(Mob mob);
+	}
+	private static ExtensionHooks extensionHooks;
+	public static void setExtensionHooks(ExtensionHooks hooks) { extensionHooks = hooks; }
+
 	
 	public static enum Feeling {
 		NONE,
@@ -879,8 +890,7 @@ public abstract class Level implements Bundlable {
 		//与创建路径无关，因此不受此影响。
 
 		//5 区刷原 1 区怪物时的"移速×2 + 永久祝福"（见配置表说明）
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.crumblingSwiftBlessed(m)) {
+		if (extensionHooks != null && extensionHooks.crumblingSwiftBlessed(m)) {
 			//移速 ×2：用 Adrenaline 不是"速度"，这里改用 Haste（本 fork 的加速 buff）
 			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.affect(
 					m, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste.class);
@@ -896,8 +906,7 @@ public abstract class Level implements Bundlable {
 		//只改 HP/HT —— 伤害/命中/闪避是方法计算出来的，改字段无效，
 		//它们的削弱由 ChallengeEffects 在计算侧处理（见 mobDamageMultiplier）。
 		//Boss/小 Boss 不削弱（已定稿）。
-		float statMult = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.mobHPMultiplier(m);
+		float statMult = extensionHooks == null ? 1f : extensionHooks.mobHpMultiplier(m);
 		if (statMult != 1f) {
 			m.HT = Math.max(1, Math.round(m.HT * statMult));
 			m.HP = m.HT;
@@ -906,10 +915,8 @@ public abstract class Level implements Bundlable {
 		//==== END(挑战 10 巨型化): 13% 怪物 HP ×1.5 + 体型放大 ====
 		//放在 119 的削弱**之后**：两者共存时先削到 20% 再 ×1.5，
 		//最终为原值的 30%，顺序符合"先应用挑战的数值修正、再叠加体型"的直觉。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.rollGiant(m)) {
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.applyGiant(m);
+		if (extensionHooks != null && extensionHooks.rollGiant(m)) {
+			extensionHooks.applyGiant(m);
 		}
 
 		//==== END(挑战 73 神秘复苏): 13% 直接换成一只真幽灵 ====
@@ -918,8 +925,7 @@ public abstract class Level implements Bundlable {
 		//它复活时用 HT/10 算血量，HT=1 -> 复活出 0 血怪物，
 		//表现为无血条、查看空白、几回合后崩溃。
 		//改为在**实例化出口**直接返回 Wraith，贴图/血条/机制全部正确。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.rollMysticRevival(m)) {
+		if (extensionHooks != null && extensionHooks.rollMysticRevival(m)) {
 			com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Wraith w =
 					new com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Wraith();
 			w.adjustStats(Dungeon.scalingDepth());
