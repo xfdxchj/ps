@@ -539,13 +539,9 @@ public class WndChallenges extends Window {
 		final java.util.List<ChallengePresetRegistry.Preset> presets =
 				ChallengePresetRegistry.all();
 		String[] options = new String[presets.size()];
-		StringBuilder details = new StringBuilder("选择一个完整挑战组合。\n选择后会替换当前已勾选的挑战。\n\n");
+		String details = "选择一个完整挑战组合。\n前置挑战会自动补齐；选择后替换当前勾选。";
 		for (int i = 0; i < presets.size(); i++) {
-			ChallengePresetRegistry.Preset preset = presets.get(i);
-			options[i] = preset.name;
-			details.append(preset.name).append("：").append(preset.description)
-					.append("（").append(preset.challengeCount()).append(" 条）");
-			if (i + 1 < presets.size()) details.append("\n");
+			options[i] = presets.get(i).name;
 		}
 		ShatteredPixelDungeon.scene().addToFront(new WndOptions(
 				"挑战组合推荐", details.toString(), options) {
