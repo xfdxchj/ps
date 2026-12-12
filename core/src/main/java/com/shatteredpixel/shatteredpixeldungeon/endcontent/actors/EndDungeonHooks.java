@@ -52,6 +52,18 @@ public final class EndDungeonHooks implements Dungeon.ExtensionHooks {
 	@Override public int resourceSegment(int depth) { return ChallengeEffects.resourceSegment(depth); }
 	@Override public int resourceFloorInSegment(int depth) { return ChallengeEffects.resourceFloorInSegment(depth); }
 	@Override public boolean gamblerNoUpgradeScrolls() { return ChallengeEffects.gamblerNoUpgradeScrolls(); }
+	@Override public boolean isRegionStart(int depth) { return ChallengeEffects.isRegionStart(depth); }
+	@Override public float goldOnNewRegionMultiplier() { return ChallengeEffects.goldOnNewRegionMultiplier(); }
+	@Override public int enchantScrollsOnNewRegion() { return ChallengeEffects.enchantScrollsOnNewRegion(); }
+	@Override public int chernobylPurifyPerFloor() { return ChallengeEffects.chernobylPurifyPerFloor(); }
+	@Override public String destituteLostMessage(int lost) {
+		return com.shatteredpixel.shatteredpixeldungeon.messages.Messages.get(
+				ChallengeEffects.class, "destitute_lost", lost);
+	}
+	@Override public String enchantRegionGainMessage(int count) {
+		return com.shatteredpixel.shatteredpixeldungeon.messages.Messages.get(
+				ChallengeEffects.class, "enchant_region_gain", count);
+	}
 
 	@Override public boolean bossLevel(int depth) {
 		if (depth >= 26) {
