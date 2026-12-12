@@ -133,6 +133,12 @@ public class Dungeon {
 		int resourceSegment(int depth);
 		int resourceFloorInSegment(int depth);
 		boolean gamblerNoUpgradeScrolls();
+		boolean isRegionStart(int depth);
+		float goldOnNewRegionMultiplier();
+		int enchantScrollsOnNewRegion();
+		int chernobylPurifyPerFloor();
+		String destituteLostMessage(int lost);
+		String enchantRegionGainMessage(int count);
 	}
 	private static ExtensionHooks extensionHooks;
 	public static void setExtensionHooks(ExtensionHooks hooks) { extensionHooks = hooks; }
@@ -637,28 +643,23 @@ public class Dungeon {
 		//==== END(挑战 43 一贫如洗 + 79 高级附魔台): 进入新区域时结算 ====
 		//判据沿用原版的区域划分 depth % 5（每 5 层一组，"完整地牢"下也一样）。
 		//第 1 层是起点，不触发。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.isRegionStart(depth) && hero != null) {
+		if ((extensionHooks != null && extensionHooks.isRegionStart(depth)) && hero != null) {
 
 			//---- 43 一贫如洗：金币 -20% ----
-			float goldMult = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.goldOnNewRegionMultiplier();
+			float goldMult = (extensionHooks != null ? extensionHooks.goldOnNewRegionMultiplier() : 1f);
 			if (goldMult != 1f) {
 				int before = gold;
 				gold = (int) Math.floor(gold * goldMult);
 				int lost = before - gold;
 				if (lost > 0) {
 					com.shatteredpixel.shatteredpixeldungeon.utils.GLog.w(
-							com.shatteredpixel.shatteredpixeldungeon.messages.Messages.get(
-									com.shatteredpixel.shatteredpixeldungeon.endcontent
-											.challenge.ChallengeEffects.class,
-									"destitute_lost", lost));
+							extensionHooks.destituteLostMessage(lost));
 				}
 			}
 
 			//---- 79 高级附魔台：每区域 1 个附魔秘卷 ----
 			//"附魔秘卷"即 StoneOfEnchantment（原版强化装备的道具）。
-			int scrolls = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.enchantScrollsOnNewRegion();
+			int scrolls = (extensionHooks != null ? extensionHooks.enchantScrollsOnNewRegion() : 0);
 			if (scrolls > 0 && !bossLevel()) {
 				for (int i = 0; i < scrolls; i++) {
 					//直接进背包而不是丢地上：这是"区域奖励"，掉在出生点容易被漏掉
@@ -666,18 +667,14 @@ public class Dungeon {
 							.StoneOfEnchantment().collect();
 				}
 				com.shatteredpixel.shatteredpixeldungeon.utils.GLog.i(
-						com.shatteredpixel.shatteredpixeldungeon.messages.Messages.get(
-								com.shatteredpixel.shatteredpixeldungeon.endcontent
-										.challenge.ChallengeEffects.class,
-								"enchant_region_gain", scrolls));
+						extensionHooks.enchantRegionGainMessage(scrolls));
 			}
 		}
 
 		//==== END(挑战 49 切尔诺贝利): 每层额外给净化药水 ====
 		//注意这是**每层**（不是每区域），所以放在上面 depth%5==1 的块**外面**。
 		//原表："全图毒气…开局给净化药水，每层额外给" —— 没有解药这层就没法玩。
-		int purify = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.chernobylPurifyPerFloor();
+		int purify = (extensionHooks != null ? extensionHooks.chernobylPurifyPerFloor() : 0);
 		if (purify > 0 && hero != null) {
 			for (int i = 0; i < purify; i++) {
 				//直接进背包：丢在出生点容易被毒气盖住而看不见
