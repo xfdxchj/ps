@@ -307,3 +307,13 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - Added `Generator.ExtensionHooks` / `EndGeneratorHooks` for potion category weighting, mixed-potion replacement, Gunsmith weapon-roll enablement, and Grimm weapon-drop roll.
 - The core generator retains category selection, random sampling, weapon tier selection, and final item return. The mixed-potion adapter preserves the Potion-of-Strength exclusion and only replaces generated potion-category items. No new random call was introduced.
 - Level's expanded generation/Fairy Fragment hook batch passed CI run 48983151203. Generator batch CI run 48983393889 pending.
+
+
+## Dungeon lifecycle hooks and initialization ordering
+
+- Jingmi sound replacement is now encapsulated by `EndDungeonHooks.reloadJingmiSoundsIfEnabled()`. Dungeon retains the original call point after the challenge mask is loaded; the adapter retains the enabled check and the unload-then-load sequence for preloaded sound assets.
+- Deity defense scaling now consistently uses `Dungeon.ExtensionHooks.deityDefenseMultiplier()`, rather than bypassing the adapter at the accuracy/evasion scaling site.
+- New-run challenge-area setup was moved to after `Statistics.reset()`. The reset now clears `Statistics.challengeMask`, so a new run cannot inherit a prior run's static area selection. The adapter then derives the active area from the current challenge mask, with the legacy settings fallback preserved.
+- The challenge-area selection hook must remain after statistics reset. Moving it earlier would allow reset to clear area flags and could make the prior static mask override the newly selected area.
+- CI run 48989390514 passed desktop distribution and Android debug APK builds for this checkpoint.
+- Remaining Dungeon coupling is substantial and intentionally unresolved: challenge progression and resource rules, challenge-area level routing, reincarnation, special level types, convenience/test grants, and challenge-mask save/preview compatibility. These paths affect generation, persistence, and RNG order; migrate them in bounded batches with explicit compatibility review rather than a broad textual replacement.
