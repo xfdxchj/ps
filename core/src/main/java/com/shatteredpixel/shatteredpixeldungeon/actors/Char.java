@@ -171,6 +171,8 @@ public abstract class Char extends Actor {
 		int adjustFinalAttackDamage(Char attacker, int damage);
 		float challengeSpeedMultiplier(Char character);
 		float childLaborSpeedMultiplier(Char character);
+		float adjustAccuracyStat(Char attacker, float accuracy);
+		float adjustEvasionStat(Char defender, float evasion);
 		boolean tryAscensionRevive(Char character);
 		void onCharacterKilled(Char character, Object source, int overkillDamage);
 		void onCharacterDeath(Char character);
@@ -991,32 +993,10 @@ public abstract class Char extends Actor {
 		//attackSkill/defenseSkill 都是**方法**，各 mob 子类各自覆写，
 		//改字段没有用。所以在这里（全游戏唯一的命中判定点）统一按表覆写。
 		//未勾选 1 时两个方法原样返回，本段等价于不存在。
-		acuStat = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.crumblingAccuracy(attacker, acuStat);
-		defStat = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.crumblingEvasion(defender, defStat);
-
-		//==== END(挑战 124 野生狗奶): 命中与闪避 ×0.25 ====
-		//原表："全属性降低 75%" —— 命中与闪避也算"属性"。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-				.WildDogMilk.isActive(attacker)) {
-			acuStat *= com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-					.WildDogMilk.STAT_MULT;
+		if (extensionHooks != null) {
+			acuStat = extensionHooks.adjustAccuracyStat(attacker, acuStat);
+			defStat = extensionHooks.adjustEvasionStat(defender, defStat);
 		}
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-				.WildDogMilk.isActive(defender)) {
-			defStat *= com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-					.WildDogMilk.STAT_MULT;
-		}
-
-		//==== END(挑战 143 吾为王者): Boss 命中/闪避 +20% ====
-		//放在碎破覆写**之后**：碎破给的是"配置表里的绝对值"，
-		//而 143 是在那个值之上再乘 1.2。顺序反过来结果不同。
-		//未勾选 143 或目标不是 Boss 时返回 1.0，等价于原版。
-		acuStat *= com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.kingStatMultiplier(attacker);
-		defStat *= com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.kingStatMultiplier(defender);
 
 		if (defender instanceof Hero && ((Hero) defender).damageInterrupt){
 			((Hero) defender).interrupt();
