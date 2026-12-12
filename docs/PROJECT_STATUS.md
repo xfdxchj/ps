@@ -120,3 +120,14 @@
 
 - Level integration boundary: no executable `endcontent` references remain in `Level.java`; expanded Level generation/Fairy Fragment CI run 48983151203 passed.
 - Generator: potion weighting, mixed potion replacement, Gunsmith drop eligibility and Grimm weapon-drop roll now use EndGeneratorHooks. Remaining direct references in Generator are item class registrations for End weapons, not runtime challenge-rule calls. CI run 48983393889 pending.
+
+
+## Dungeon lifecycle integration checkpoint
+
+- Added/expanded `Dungeon.ExtensionHooks` usage for run initialization. Jingmi sound replacement now executes inside `EndDungeonHooks`; the core no longer knows the End challenge predicate or the asset unload/reload implementation. The unload-before-load order is unchanged.
+- The deity defense multiplier is now read through the existing hook contract at both Hero scaling sites; Dungeon no longer reads `ChallengeBalance.DEITY_DEF_MULT` directly.
+- Fixed new-run challenge-area initialization ordering: `Statistics.reset()` now clears the previous run's static challenge-area mask, and the selected area is applied after the statistics reset. This prevents a previous run's area selection from taking precedence and prevents reset-cleared area flags from being left false after initialization.
+- Corrected the persisted ChallengeMask size comment to match the current four-long (256-bit) representation. No save key or serialized field format changed.
+- CI run 48989390514 for commit 20bacce144865a35a6565898e9d26963c1e488b9 passed both desktop distribution and Android debug APK builds.
+- Dungeon is **not yet fully decoupled**: it still contains direct End references for challenge rules/area progression, endless reincarnation, specialized level generation, convenience test equipment, and save/preview migration. These require separate semantic batches; do not remove them mechanically.
+- This CI result is build verification only. It does not replace the user's previously reported 20+ complete or long-form manual playthrough tests, nor does it claim a new in-game playtest in this pass.
