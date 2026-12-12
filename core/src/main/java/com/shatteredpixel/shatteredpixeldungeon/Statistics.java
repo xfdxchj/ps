@@ -140,7 +140,8 @@ public class Statistics {
 		qualifiedForRandomVictoryBadge = GamesInProgress.randomizedClass;
 		
 		amuletObtained = false;
-		//END(挑战区)
+		//END(挑战区): 每局重新从当前挑战设置应用区域，不能沿用上一局的静态选择。
+		challengeMask = 0;
 		Hollow_Holiday = false;
 		AbyssCityRules = 0;
 		NoTime = false;
