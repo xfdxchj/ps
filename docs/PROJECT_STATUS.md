@@ -82,3 +82,6 @@
 
 
 - Char attack-damage stage: End-specific damage modifiers from holy power through mob-wave scaling now execute in EndCharHooks as one ordered stage at the original point. Vanilla and defenseProc stages remain in Char. CI pending.
+
+
+- Char combat follow-up: headshot eligibility and ring-affix critical chance now route through EndCharHooks. Mahoraga adaptive-resistance state/classification and Yog fist ownership are handled by the adapter, while Char retains the original damage-pipeline insertion point. CI pending.
