@@ -110,3 +110,6 @@
 
 - Buff potion-duration hook: CI run 48982284017 passed.
 - Level mob creation: Crumbling Swift/Blessing, mob HP scaling, Giant roll/application and Mystic Revival decision now route through EndLevelHooks. Level retains actual spawn/substitution flow and state changes. CI run 48982543155 pending.
+
+
+- Level generation/drop hooks expanded: feeling overrides, vengeful wraiths, Legion start, Chernobyl/flower rules, chest/mimic settings, gold conversion and drop-copy/drop-keep decisions now use EndLevelHooks. Level retains actual world and item mutation. CI run 48982891903 pending.
