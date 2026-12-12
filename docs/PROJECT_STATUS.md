@@ -144,3 +144,7 @@
 - Full-dungeon depth mapping and crumbling-dungeon cross mapping now route through hooks; the mapped depth values and level-selection switch remain in Dungeon.
 - CI run 48991928011 passed desktop distribution and Android debug APK builds for commit e4037bf42878c3aed8559bf12905b1d2318f5731.
 - Dungeon still has intentional direct coupling around ChallengeMask persistence/schema, challenge-area level class construction, reincarnation state, specialized level creation, and convenience/test item grants. These are not included in this batch because they cross save compatibility, level lifecycle, or content registration boundaries.
+
+
+- Convenience challenge starting inventory is now delegated to `EndDungeonHooks.grantConvenienceChallenge(Hero)`. Dungeon retains the challenge gate and call timing; the adapter owns the test-item grants, special backpack insertion, random legendary-weapon selection, and catalog/discovery registration. The 13 evolved-wand class imports and the large test-inventory block were removed from Dungeon. The old stale comment claiming gem grants was removed; no gem feature was reintroduced.
+- CI run 48992658492 passed desktop distribution and Android debug APK builds for commit 980ee0cfbba7feee613a1744dc51fa42b4bad7af.
