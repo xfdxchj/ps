@@ -181,6 +181,9 @@ public abstract class Char extends Actor {
 		int modifyArmorReduction(Char attacker, Char defender, int armor);
 		boolean ignoresArmor(Char attacker);
 		float modifyBaseAttackDamage(Char attacker, float damage);
+		boolean isHeadshot(Char attacker, Char defender);
+		float affixCritChance(Hero hero);
+		float applyAdaptiveResistance(Char target, Char source, float damage);
 	}
 
 	private static ExtensionHooks extensionHooks;
@@ -645,8 +648,7 @@ public abstract class Char extends Actor {
 			//
 			//现在改用 MissileWeapon.maxDamageRoll()：它把力量加成也取满，
 			//得到的才是"这一次能打出的最大伤害"。
-			if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.isHeadshot(this, enemy)) {
+			if (extensionHooks != null && extensionHooks.isHeadshot(this, enemy)) {
 				com.shatteredpixel.shatteredpixeldungeon.items.Item w =
 						(this instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero)
 								? ((com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero) this)
@@ -665,8 +667,8 @@ public abstract class Char extends Actor {
 			//END(230 原神地牢): 玩家暴击（词条）—— 命中后 2 倍伤害
 			boolean affixCrit = false;
 			if (this instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero){
-				float crit = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.RingAffix.critChance(
-						(com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero) this);
+				float crit = extensionHooks == null ? 0f
+						: extensionHooks.affixCritChance((Hero) this);
 				if (crit > 0f && Random.Float() < crit){
 					dmg *= 2f;
 					affixCrit = true;
@@ -1169,38 +1171,10 @@ public abstract class Char extends Actor {
 		float damage = dmg;
 
 		//==== END(231 魔虚罗): 古神 / 古神之拳的适应性减伤 ====
-		//统计玩家用近战/投掷/法术造成的伤害，按档位获得对应方式的减伤。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.mahoragaEnabled()
-				&& com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-						.AdaptiveResistance.isAdaptiveTarget(this)) {
-			int at = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.AdaptiveResistance.classify(src);
-			if (at >= 0) {
-				//END(修复·魔像罗): 古神之拳不独立适应，统一记在古神本体上
-				Char adaptOwner = this;
-				if (this instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.YogFist
-						&& Dungeon.level != null) {
-					for (com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob m
-							: Dungeon.level.mobs) {
-						if (m instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs
-								.YogDzewa && m.isAlive()) {
-							adaptOwner = m;
-							break;
-						}
-					}
-				}
-				com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-						.AdaptiveResistance ar = adaptOwner.buff(
-						com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-								.AdaptiveResistance.class);
-				if (ar == null) {
-					ar = Buff.affect(adaptOwner,
-							com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-									.AdaptiveResistance.class);
-				}
-				damage = ar.apply(at, damage);
-			}
+		//挑战状态、伤害分类、适应记录与减伤由扩展适配器处理；
+		//Char 只接收最终伤害值，保持原有承伤管线位置。
+		if (extensionHooks != null) {
+			damage = extensionHooks.applyAdaptiveResistance(this, src, damage);
 		}
 
 		//if dmg is from a character we already reduced it in Char.attack
