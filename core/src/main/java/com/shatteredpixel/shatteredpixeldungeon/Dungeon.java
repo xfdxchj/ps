@@ -138,6 +138,9 @@ public class Dungeon {
 		void grantConvenienceChallenge(Hero hero);
 		void storeReincarnation(com.watabou.utils.Bundle bundle);
 		void restoreReincarnation(com.watabou.utils.Bundle bundle);
+		boolean reincarnationEnabled();
+		boolean reincarnationShouldEnd(int depth);
+		int prepareReincarnatedLevel(int depth);
 	}
 	private static ExtensionHooks extensionHooks;
 	public static void setExtensionHooks(ExtensionHooks hooks) { extensionHooks = hooks; }
@@ -622,8 +625,7 @@ public class Dungeon {
 						//**前提**：勾选了挑战 210「永无止境」。
 						//文档所有者定稿："开启靠永无止境挑战" ——
 						//没勾选时整个轮回系统等于不存在，26 层走原版结局。
-						if (com.shatteredpixel.shatteredpixeldungeon.endcontent
-								.Reincarnation.enabled()){
+						if (extensionHooks != null && extensionHooks.reincarnationEnabled()){
 							level = createReincarnatedLevel(depth);
 						} else {
 							level = new LastLevel();      //没开 210 → 原版结局
@@ -649,11 +651,9 @@ public class Dungeon {
 						//  · 没勾选 210「永无止境」 → 原版死路（轮回系统不存在）
 						//  · 还在九轮之内           → 生成循环层（怪物吃对应诅咒）
 						//  · 九轮走完               → 交给原版结局（LastLevel）
-						if (!com.shatteredpixel.shatteredpixeldungeon.endcontent
-								.Reincarnation.enabled()){
+						if (extensionHooks == null || !extensionHooks.reincarnationEnabled()){
 							level = new DeadEndLevel();        //没开 210 → 原版死路
-						} else if (com.shatteredpixel.shatteredpixeldungeon.endcontent
-								.Reincarnation.shouldEnd(depth)){
+						} else if (extensionHooks != null && extensionHooks.reincarnationShouldEnd(depth)){
 							level = new LastLevel();           //九轮走完 → 正常结局
 						} else {
 							level = createReincarnatedLevel(depth);
@@ -782,38 +782,9 @@ public class Dungeon {
 	 * 只把映射值**传给生成器**，显示层号就不受影响。
 	 */
 	private static Level createReincarnatedLevel(int depth){
-		int mapped = com.shatteredpixel.shatteredpixeldungeon.endcontent
-				.Reincarnation.mappedDepth(depth);
+		int mapped = extensionHooks == null ? depth : extensionHooks.prepareReincarnatedLevel(depth);
 
-		//每进入一个新循环的第一个层 → 轮回 +1
-		int cycle = com.shatteredpixel.shatteredpixeldungeon.endcontent
-				.Reincarnation.cycleOf(depth);
-		if (cycle > com.shatteredpixel.shatteredpixeldungeon.endcontent
-				.Reincarnation.cycles()){
-			com.shatteredpixel.shatteredpixeldungeon.endcontent
-					.Reincarnation.setCycles(cycle);
-
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.ReincarnationCurse cz =
-					com.shatteredpixel.shatteredpixeldungeon.endcontent
-							.ReincarnationCurse.forCycle(cycle - 1);
-			if (cz != null){
-				com.shatteredpixel.shatteredpixeldungeon.utils.GLog.newLine();
-				com.shatteredpixel.shatteredpixeldungeon.utils.GLog
-						.w("【轮回 " + cycle + "·" + cz.title + "】" + cz.flavor);
-				com.shatteredpixel.shatteredpixeldungeon.utils.GLog.w("  " + cz.effect);
-			}
-		}
-
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.log(
-				com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.LEVEL,
-				"轮回层：显示=" + depth + "  映射=" + mapped
-						+ "  轮回=" + com.shatteredpixel.shatteredpixeldungeon.endcontent
-								.Reincarnation.cycles()
-						+ "  " + com.shatteredpixel.shatteredpixeldungeon.endcontent
-								.Reincarnation.summary());
-
-		//==== END(修复·轮回 26 层结构): 生成期间把 Dungeon.depth 临时换成映射层号，
-		//否则 SewerLevel 的选房/装饰仍按 depth=26（5 区）来铺，结果结构变成 5 区。
+		// Keep the displayed/saved depth unchanged; only generation uses the mapped floor.
 		int realDepth = Dungeon.depth;
 		try {
 			Dungeon.depth = mapped;
@@ -822,7 +793,6 @@ public class Dungeon {
 			Dungeon.depth = realDepth;
 		}
 	}
-
 	/**
 	 * END(无尽轮回): 按**原版楼层号**创建关卡。
 	 *
