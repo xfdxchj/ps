@@ -121,4 +121,29 @@ public final class EndCharHooks implements Char.ExtensionHooks {
 	@Override
 	public float eliteStatMultiplier() { return ChallengeEffects.eliteStatMultiplier(); }
 
+	@Override
+	public float applyAttackDamageModifiers(Char attacker, Char defender, float damage) {
+		damage *= ChallengeEffects.holyPowerDamageMultiplier(defender);
+		damage *= com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.GoldenMead.madnessAttackMultiplier(attacker);
+		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.WildDogMilk.isActive(attacker)) {
+			damage *= com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.WildDogMilk.STAT_MULT;
+		}
+		damage *= com.shatteredpixel.shatteredpixeldungeon.endcontent.items.ReincarnationRing.damageMultiplier(attacker);
+		damage = ChallengeEffects.applyMomentumDamage(attacker, defender, damage);
+		float bonus = ChallengeEffects.additiveBonus(attacker);
+		if (bonus != 0f) damage *= 1f + bonus;
+		float lowHp = ChallengeEffects.lowHpMultiplier(attacker);
+		if (lowHp != 1f) damage *= lowHp;
+		if (ChallengeEffects.isPeaceBroken(attacker)) {
+			damage *= com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PeaceBrokenMark.DMG_MULT;
+		}
+		if (!(attacker instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero)
+				&& attacker instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) {
+			float wave = ChallengeEffects.mobStatMultiplier(
+					(com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) attacker);
+			if (wave != 1f) damage *= wave;
+		}
+		return damage;
+	}
+
 }
