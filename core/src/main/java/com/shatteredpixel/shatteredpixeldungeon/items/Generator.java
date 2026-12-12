@@ -225,6 +225,16 @@ import java.util.LinkedHashMap;
 
 public class Generator {
 
+	public interface ExtensionHooks {
+		float potionSpawnMultiplier();
+		Item mixedPotionReplacement(Category category, Class<?> itemClass);
+		boolean gunsmithEnabled();
+		MeleeWeapon rollGrimmWeaponDrop();
+	}
+	private static ExtensionHooks extensionHooks;
+	public static void setExtensionHooks(ExtensionHooks hooks) { extensionHooks = hooks; }
+
+
 	public enum Category {
 		TRINKET ( 0, 0, Trinket.class),
 
@@ -722,8 +732,7 @@ public class Generator {
 		//语义不同（那会变成"某种药水更容易出"）。
 		//
 		//未勾选 201 时倍率为 1，走的还是原版那条路径。
-		float potionMult = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.potionSpawnMultiplier();
+		float potionMult = extensionHooks == null ? 1f : extensionHooks.potionSpawnMultiplier();
 		if (potionMult != 1f) {
 			java.util.HashMap<Category, Float> boosted =
 					new java.util.HashMap<>(defaultCatProbs);
@@ -814,15 +823,13 @@ public class Generator {
 	private static Item mixedPotionReplace(Category cat, Class<?> itemCls) {
 		if (cat != Category.POTION) return null;
 		if (itemCls == null) return null;
-		if (!com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.mixedPotionsEnabled()) return null;
+		if (extensionHooks == null) return null;
 
 		//力量药水除外
 		if (itemCls == com.shatteredpixel.shatteredpixeldungeon.items.potions
 				.PotionOfStrength.class) return null;
 
-		return new com.shatteredpixel.shatteredpixeldungeon.items.potions.brews
-				.UnstableBrew();
+		return extensionHooks.mixedPotionReplacement(cat, itemCls);
 	}
 
 	public static Item randomUsingDefaults( Category cat ){
@@ -945,7 +952,7 @@ public class Generator {
 		floorSet = (int)GameMath.gate(0, floorSet, floorSetTierProbs.length-1);
 
 		//==== END(ReReARPD gun port): gunsmith weapon drop ====
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.gunsmithEnabled()
+		if (extensionHooks != null && extensionHooks.gunsmithEnabled()
 				&& Random.Float() < 0.35f){
 			MeleeWeapon gun = randomGun(floorSet);
 			if (gun != null) return gun;
@@ -959,8 +966,7 @@ public class Generator {
 		//出现概率、出现楼层、稀有度都与普通 T5 武器一致。
 		//
 		//未勾选 125/133/136 时 grimmWeaponFor 返回 null，零影响。
-		MeleeWeapon grimm = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.rollGrimmWeaponDrop();
+		MeleeWeapon grimm = extensionHooks == null ? null : extensionHooks.rollGrimmWeaponDrop();
 		if (grimm != null) {
 			return grimm;
 		}
