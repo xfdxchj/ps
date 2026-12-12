@@ -256,3 +256,10 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - The final remaining `Char.java` combat diagnostic call now routes through `Char.ExtensionHooks.debugCombat`.
 - A source scan of the current `Char.java` reports no executable `endcontent` package references. Core still owns the actual combat pipeline, HP changes, buff operations, status display, and call ordering; the adapter owns optional End rules and diagnostics.
 - CI for the survival-hook batch found that the configured undying paralysis duration is a float, not an int. The hook contract was corrected to preserve the original type; the corrected build is pending.
+
+
+## Hero stat and damage-scaling hooks
+
+- Routed Reincarnation's mapped-depth lookup, Hero HP multipliers/floor, Ring Affix accuracy/evasion/melee/missile multipliers, Why challenge accuracy/evasion/damage multipliers, Grimm physical damage bonus, and the ordered ancient-upgrade/deity damage-range adjustment through `Hero.ExtensionHooks` / `EndHeroHooks`.
+- Core Hero retains the original stat and damage calculation locations, talent/buff calculations, and the random damage roll. The damage-range hook preserves ancient-upgrade adjustment before deity blessing scaling.
+- The Char survival batch's corrected CI run 48978537846 passed desktop distribution and Android debug APK builds. The current Hero stat batch is awaiting CI.
