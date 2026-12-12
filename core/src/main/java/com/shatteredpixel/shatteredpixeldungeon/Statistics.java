@@ -86,14 +86,17 @@ public class Statistics {
 	/** END(移植自魔绫·挑战区): 冥犬剧情标志（DeathRong 对话分支用，拼写沿用原版）。 */
 	public static boolean defalult_deaddog = false;
 	//END(port from MagicLing)
+	/** Hollow 终局修复次数：属于当前存档的战斗状态。 */
 	public static int RepaierTowerCount = 0;
 	//END(port from MagicLing·Galaxy)
 	public static int sakaBackStage = 0;
 	public static boolean lanterfireactive = false;
 	public static boolean noGoReadHungry = false;
+	/** 火龙是否已被击败；用于出口与任务物品状态。 */
 	public static boolean GameKillFireDargon = false;
 	public static int anCityQuest2Progress = 0;
 	public static int survey_research_points = 0;
+	/** Hollow 终局阶段标记，供四柱 Boss 的阶段效果读取。 */
 	public static boolean isOldDay = false;
 	/** END(移植自魔绫·挑战区): 是否处于 Boss Rush 模式（影响部分 Boss 掉落/层表）。 */
 	public static boolean bossRushMode = false;
@@ -142,6 +145,10 @@ public class Statistics {
 		amuletObtained = false;
 		//END(挑战区): 每局重新从当前挑战设置应用区域，不能沿用上一局的静态选择。
 		challengeMask = 0;
+		//这些字段属于单局战斗状态，不能泄漏到下一局。
+		RepaierTowerCount = 0;
+		GameKillFireDargon = false;
+		isOldDay = false;
 		Hollow_Holiday = false;
 		AbyssCityRules = 0;
 		NoTime = false;
@@ -197,6 +204,9 @@ public class Statistics {
 	private static final String DEADDOD         = "defalult_deaddog";
 	private static final String WON		        = "won";
 	private static final String ASCENDED		= "ascended";
+	private static final String REPAIER_TOWER_COUNT = "repaier_tower_count";
+	private static final String GAME_KILL_FIRE_DRAGON = "game_kill_fire_dragon";
+	private static final String IS_OLD_DAY = "is_old_day";
 	
 	public static void storeInBundle( Bundle bundle ) {
 		//END(修复·存档隔离): 保存本存档选定的挑战区
@@ -251,6 +261,9 @@ public class Statistics {
 		bundle.put( DEADDOD,     defalult_deaddog );
 		bundle.put( WON,        gameWon );
 		bundle.put( ASCENDED,   ascended );
+		bundle.put( REPAIER_TOWER_COUNT, RepaierTowerCount );
+		bundle.put( GAME_KILL_FIRE_DRAGON, GameKillFireDargon );
+		bundle.put( IS_OLD_DAY, isOldDay );
 	}
 	
 	public static void restoreFromBundle( Bundle bundle ) {
@@ -320,6 +333,10 @@ public class Statistics {
 		if (bundle.contains( DEADDOD ))     defalult_deaddog = bundle.getBoolean( DEADDOD );
 		gameWon         = bundle.getBoolean( WON );
 		ascended        = bundle.getBoolean( ASCENDED );
+		//旧存档缺少这些键时，Bundle 默认值分别为 0 / false。
+		RepaierTowerCount = bundle.getInt( REPAIER_TOWER_COUNT );
+		GameKillFireDargon = bundle.getBoolean( GAME_KILL_FIRE_DRAGON );
+		isOldDay = bundle.getBoolean( IS_OLD_DAY );
 	}
 	
 	public static void preview( GamesInProgress.Info info, Bundle bundle ){
