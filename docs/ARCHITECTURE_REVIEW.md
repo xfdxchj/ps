@@ -163,3 +163,10 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - Routed magic-mob eligibility, random wand selection, and Reincarnation mapped-depth lookup through hooks. The eligibility roll remains before the independent 13% trigger roll; wand selection still occurs only after both pass.
 - Routed erosion enablement, immovable-block damage immunity and its localized status text, fly splitting, berserk marking, and death-detonation enablement through hooks.
 - Mob continues to own attack timing, spell execution, damage rejection, split callback timing before super.damage, and actual death explosion execution.
+
+
+## Mob sprite and diagnostic extension boundaries
+
+- Routed the absurd-world sprite mode, its one-time sprite roll, and its diagnostic toggle through hooks. Sprite-class selection, the persisted ChallengeAbsurdMark value, reflection fallback, and actual sprite replacement remain in Mob.
+- Routed Mob's optional diagnostic messages through a small debugLog hook, removing the final direct dependency on the End debug utility while preserving the same log category and message text.
+- With these changes, Mob's remaining endcontent integration is intended to be exclusively through ExtensionHooks; package-name matches in comments are historical explanations, not executable dependencies.
