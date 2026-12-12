@@ -67,3 +67,6 @@
 
 
 - Char follow-up: post-defenseProc revenge-fury damage adjustment and shared challenge/child-labor speed multipliers now route through EndCharHooks. Damage order and speed buff order remain unchanged. CI pending.
+
+
+- Char death/revival batch: ascension revive, ordered revenge-spread/Jujutsu kill callbacks, and on-death ally-rage callback now route through EndCharHooks. HP/death branching and die sequence remain core-owned. CI pending.
