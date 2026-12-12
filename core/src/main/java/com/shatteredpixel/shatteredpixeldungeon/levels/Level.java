@@ -128,6 +128,19 @@ public abstract class Level implements Bundlable {
 		boolean rollGiant(Mob mob);
 		void applyGiant(Mob mob);
 		boolean rollMysticRevival(Mob mob);
+		Feeling overrideFeeling(Feeling current);
+		int consumeVengefulSouls();
+		void spawnVengefulWraith(int cell);
+		void startLegionIfEnabled();
+		boolean chernobylEnabled();
+		boolean flowerEnabled();
+		boolean rollFlower();
+		float chestCountMultiplier();
+		int chestContentBonus();
+		boolean mimicsEnabled();
+		boolean shouldConvertDropToGold(Item item);
+		float dropKeepChance(Item item);
+		boolean extraDropCopy(Item item);
 	}
 	private static ExtensionHooks extensionHooks;
 	public static void setExtensionHooks(ExtensionHooks hooks) { extensionHooks = hooks; }
@@ -349,13 +362,7 @@ public abstract class Level implements Bundlable {
 		//
 		//放在 feeling 抽签**之后**：强制覆盖，不受随机结果影响。
 		//150 与 154 互斥（框架已声明），所以这里只需按顺序判断。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.floodedEnabled()) {
-			feeling = Feeling.WATER;
-		} else if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.abandonedEnabled()) {
-			feeling = Feeling.GRASS;
-		}
+		if (extensionHooks != null) feeling = extensionHooks.overrideFeeling(feeling);
 		
 		do {
 			width = height = length = 0;
@@ -403,13 +410,11 @@ public abstract class Level implements Bundlable {
 		//原表："被击杀怪物 10% 概率在下一层以幽灵形式复仇"
 		//上一层死亡时记下的数量在这里取出来生成。
 		//consumeVengefulSouls() 会同时清空计数，所以每层只生成一次。
-		int vengeful = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.consumeVengefulSouls();
+		int vengeful = extensionHooks == null ? 0 : extensionHooks.consumeVengefulSouls();
 		for (int i = 0; i < vengeful; i++) {
 			int cell = randomRespawnCell(null);
 			if (cell == -1) break;
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.spawnWraithAt(cell);
+			if (extensionHooks != null) extensionHooks.spawnVengefulWraith(cell);
 		}
 
 		//==== END(挑战 129 心爱的少女): 童话残片 ====
@@ -418,8 +423,7 @@ public abstract class Level implements Bundlable {
 		spawnFairyFragmentIfDue();
 
 		//==== END(移植·星界军团 26): 本层启动分波刷怪 ====
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-			.ChallengeEffects.startLegionIfEnabled();
+		if (extensionHooks != null) extensionHooks.startLegionIfEnabled();
 	}
 
 	/**
@@ -512,8 +516,7 @@ public abstract class Level implements Bundlable {
 
 	private void applyChernobyl() {
 
-		if (!com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.chernobylEnabled()) {
+		if (extensionHooks == null || !extensionHooks.chernobylEnabled()) {
 			return;   //未勾选 49，直接跳过（省掉整图遍历与 Blob 分配）
 		}
 
@@ -572,16 +575,14 @@ public abstract class Level implements Bundlable {
 	 */
 	private void applyFlowerChallenge() {
 
-		if (!com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.flowerEnabled()) {
+		if (extensionHooks == null || !extensionHooks.flowerEnabled()) {
 			return;   //未勾选 54，直接跳过（省掉整图遍历）
 		}
 
 		for (int i = 0; i < length(); i++) {
 			if (map[i] != Terrain.GRASS) continue;
 			if (heaps.get(i) != null) continue;              // 有物品的格子不动
-			if (!com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.rollFlower()) {
+			if (extensionHooks == null || !extensionHooks.rollFlower()) {
 				continue;
 			}
 
@@ -614,13 +615,11 @@ public abstract class Level implements Bundlable {
 	 */
 	private void applyChestChallenges() {
 
-		boolean wantExtra = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.chestCountMultiplier() != 1f;
-		int contentBonus = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.chestContentBonus();
+		float chestMultiplier = extensionHooks == null ? 1f : extensionHooks.chestCountMultiplier();
+		boolean wantExtra = chestMultiplier != 1f;
+		int contentBonus = extensionHooks == null ? 0 : extensionHooks.chestContentBonus();
 		//==== END(移植·惊喜礼物 82) ====
-		boolean wantMimics = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.mimicsEnabled();
+		boolean wantMimics = extensionHooks != null && extensionHooks.mimicsEnabled();
 
 		if (!wantExtra && contentBonus <= 0 && !wantMimics) return;
 
@@ -666,8 +665,7 @@ public abstract class Level implements Bundlable {
 			//---- 62 芙莉莲：按概率再生成一个宝箱 ----
 			//用"概率追加"表达 +20%：长期期望数量正好是 1.2 倍。
 			if (wantExtra) {
-				float mult = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-						.ChallengeEffects.chestCountMultiplier();
+				float mult = chestMultiplier;
 				if (Random.Float() < (mult - 1f) / mult) {
 					int pos = randomRespawnCell(null);
 					if (pos != -1) {
@@ -1418,8 +1416,7 @@ public abstract class Level implements Bundlable {
 		//而换算成金币才符合"只刷金币"的字面意思。
 		//
 		//**任务/剧情物品不换算**（天狗面具等），否则主线会断。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.shouldConvertDropToGold(item)) {
+		if (extensionHooks != null && extensionHooks.shouldConvertDropToGold(item)) {
 			//END(修复·黄金地牢金币公式): 按物品售价的 60% 折算成金币
 			int value = Math.max(1, Math.round(item.value() * 0.60f));
 
@@ -1436,8 +1433,7 @@ public abstract class Level implements Bundlable {
 		//放在最前：被"减少"规则丢弃的物品直接走 dummy heap 分支，
 		//不进入任何后续逻辑（不生成 Heap、不进 FOV 记录）。
 		//用概率表达倍率 —— Level.drop() 每次只处理一个物品，没有"数量"可乘。
-		float keepChance = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.dropKeepChance(item);
+		float keepChance = extensionHooks == null ? 1f : extensionHooks.dropKeepChance(item);
 		if (keepChance < 1f && Random.Float() >= keepChance) {
 			Heap heap = new Heap();
 			ItemSprite sprite = heap.sprite = new ItemSprite();
@@ -1454,8 +1450,8 @@ public abstract class Level implements Bundlable {
 		//
 		//修法：只在"不是玩家主动丢弃"时才追加。
 		//用一个显式标记区分 —— 玩家丢弃的路径会把它置位（见 Item.doDrop）。
-		if (!suppressDropBonus && com.shatteredpixel.shatteredpixeldungeon
-				.endcontent.challenge.ChallengeEffects.extraDropCopy(item)) {
+		if (!suppressDropBonus && extensionHooks != null
+				&& extensionHooks.extraDropCopy(item)) {
 			Item extra = item.duplicate();
 			if (extra != null && extra != item) {
 				//把追加的那份放到同一格（稍后 heap.drop 会合并数量）
