@@ -1252,16 +1252,15 @@ public class Dungeon {
 		QuickSlotButton.reset();
 		Toolbar.swappedQuickslots = false;
 
-		Dungeon.challenges = bundle.getInt( CHALLENGES );
-		//END(挑战框架): 优先用完整掩码；没有（旧存档）则从 int 翻译。
+		int legacyChallenges = bundle.getInt( CHALLENGES );
+		//END(挑战框架): 优先用完整掩码；没有（旧存档）则从旧 int 翻译。
+		//完整掩码是权威数据，加载后重新生成旧 int 投影，避免两份字段不一致。
 		if (bundle.contains( CHALLENGE_MASK )) {
-			Dungeon.challengeMask =
+			setChallengeMask(
 					com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeMask
-							.of( bundle.getLongArray( CHALLENGE_MASK ) );
+							.of( bundle.getLongArray( CHALLENGE_MASK ) ) );
 		} else {
-			Dungeon.challengeMask =
-					com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeRegistry
-							.fromLegacyInt( Dungeon.challenges );
+			setChallenges( legacyChallenges );
 		}
 		Dungeon.mobsToChampion = bundle.getFloat( MOBS_TO_CHAMPION );
 
@@ -1395,6 +1394,10 @@ public class Dungeon {
 			info.challengeMask =
 					com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeMask
 							.of( bundle.getLongArray( CHALLENGE_MASK ) );
+			//完整掩码是权威数据，存档列表中的旧 int 状态也从它派生。
+			info.challenges =
+					com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeRegistry
+							.toLegacyInt( info.challengeMask );
 		} else {
 			info.challengeMask =
 					com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeRegistry
