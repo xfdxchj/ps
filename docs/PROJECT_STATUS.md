@@ -55,3 +55,6 @@
 
 
 - Mob ranged/combat batch: rock throwing, magic casting, erosion, immovable-block immunity, fly splitting, berserk marking, and detonation gate now route through EndMobHooks. Attack and damage sequencing remain in Mob. CI pending.
+
+
+- Mob sprite/diagnostic batch: absurd-world sprite predicates and randomization gate now route through EndMobHooks; Mob retains sprite-class persistence and reflection fallback. Diagnostic output now uses the adapter. The goal of removing executable endcontent references from Mob is reached pending source/CI verification.
