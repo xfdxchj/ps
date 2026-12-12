@@ -141,6 +141,13 @@ public abstract class Level implements Bundlable {
 		boolean shouldConvertDropToGold(Item item);
 		float dropKeepChance(Item item);
 		boolean extraDropCopy(Item item);
+		boolean endlessUpgradeScrollCopiesEnabled();
+		boolean belovedGirlEnabled();
+		boolean shouldSpawnFairyFragment(int depth);
+		int pickFairyFragmentCell(Level level);
+		Item rollMissingFairyFragmentKind();
+		void debugChallenge(String message);
+		void debugChallengeError(String message, Throwable error);
 	}
 	private static ExtensionHooks extensionHooks;
 	public static void setExtensionHooks(ExtensionHooks hooks) { extensionHooks = hooks; }
@@ -282,9 +289,7 @@ public abstract class Level implements Bundlable {
 				if (!Dungeon.isChallenged(Challenges.NO_SCROLLS) || Dungeon.LimitedDrops.UPGRADE_SCROLLS.count%2 != 0){
 					//END(210 永无止境): 每次轮回后升级卷轴获得量 +100%（即 1 + 轮回次数 份）
 					int copies = 1;
-					if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-							.ChallengeEffects.endlessEnabled()
-							&& com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.cycles() >= 1){
+					if (extensionHooks != null && extensionHooks.endlessUpgradeScrollCopiesEnabled()){
 						copies = 2;   //END(修订 210): 翻倍只在第一次轮回生效
 					}
 					for (int i = 0; i < copies; i++){
@@ -434,13 +439,11 @@ public abstract class Level implements Bundlable {
 	 * 而合成要求"9 枚不同的残片"。
 	 */
 	private void spawnFairyFragmentIfDue() {
-		if (!com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.belovedGirlEnabled()) {
+		if (extensionHooks == null || !extensionHooks.belovedGirlEnabled()) {
 			return;
 		}
 		if (Dungeon.branch != 0) return;             //挑战支线不刷
-		if (!com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-				.FairyFragment.shouldSpawnOnFloor(Dungeon.depth)) {
+		if (!extensionHooks.shouldSpawnFairyFragment(Dungeon.depth)) {
 			return;
 		}
 
@@ -450,29 +453,19 @@ public abstract class Level implements Bundlable {
 		//本方法每一层都会跑，而它在 Level.create() 的**末尾** ——
 		//那时场景可能还没准备好（sprite 为 null）。把每一步都打出来，
 		//崩在哪一步一目了然。
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.log(
-				com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.CHALLENGE,
-				"129 残片检查：层=" + Dungeon.depth
-						+ "  分支=" + Dungeon.branch
-						+ "  应刷=" + true);
+		if (extensionHooks != null) extensionHooks.debugChallenge(
+				"129 残片检查：层=" + Dungeon.depth + "  分支=" + Dungeon.branch + "  应刷=" + true);
 
 		//找一块可以放东西的空地
-		int cell = com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-				.FairyFragment.pickDropCell(this);
+		int cell = extensionHooks == null ? -1 : extensionHooks.pickFairyFragmentCell(this);
 		if (cell < 0) {
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.log(
-					com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.CHALLENGE,
-					"129 残片：找不到落点，跳过");
+			if (extensionHooks != null) extensionHooks.debugChallenge("129 残片：找不到落点，跳过");
 			return;
 		}
 
-		com.shatteredpixel.shatteredpixeldungeon.items.Item f =
-				com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-						.FairyFragment.rollMissingKind();
+		Item f = extensionHooks == null ? null : extensionHooks.rollMissingFairyFragmentKind();
 		if (f == null) {
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.log(
-					com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.CHALLENGE,
-					"129 残片：已集齐，不再刷");
+			if (extensionHooks != null) extensionHooks.debugChallenge("129 残片：已集齐，不再刷");
 			return;
 		}
 
@@ -484,14 +477,11 @@ public abstract class Level implements Bundlable {
 			if (h != null && h.sprite != null) {
 				h.sprite.drop(cell);
 			}
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.log(
-					com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.CHALLENGE,
-					"129 残片：已放到格 " + cell
-							+ "  heap=" + (h != null)
+			if (extensionHooks != null) extensionHooks.debugChallenge(
+					"129 残片：已放到格 " + cell + "  heap=" + (h != null)
 							+ "  sprite=" + (h != null && h.sprite != null));
 		} catch (Throwable t) {
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.err(
-					com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.CHALLENGE,
+			if (extensionHooks != null) extensionHooks.debugChallengeError(
 					"129 残片放置失败（已吞掉，不让它拖崩整层生成）", t);
 		}
 	}
