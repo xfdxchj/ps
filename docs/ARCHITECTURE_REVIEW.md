@@ -249,3 +249,10 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - Routed Revenge Fury incoming-damage scaling, Broken Power's post-hit summon callback, and the hero-damaged burn callback through the adapter at their original positions.
 - Routed Char's combat diagnostic output through the same adapter. Diagnostic messages remain in the core call sites; the extension owns the logging backend.
 - Source scan now finds no executable `endcontent` package references in `Char.java` except one remaining combat diagnostic call that is scheduled for the final cleanup pass.
+
+
+## Char integration boundary completion checkpoint
+
+- The final remaining `Char.java` combat diagnostic call now routes through `Char.ExtensionHooks.debugCombat`.
+- A source scan of the current `Char.java` reports no executable `endcontent` package references. Core still owns the actual combat pipeline, HP changes, buff operations, status display, and call ordering; the adapter owns optional End rules and diagnostics.
+- CI for the survival-hook batch found that the configured undying paralysis duration is a float, not an int. The hook contract was corrected to preserve the original type; the corrected build is pending.
