@@ -139,6 +139,13 @@ public class Dungeon {
 		int chernobylPurifyPerFloor();
 		String destituteLostMessage(int lost);
 		String enchantRegionGainMessage(int count);
+		void collapseChallengeWalls(Level level);
+		int bonusBombsPerLevel();
+		void resetPeacefulChallenge();
+		void resetDeityPrayerChallenge();
+		void rollAuctionChallengeBid();
+		int bossGuardCount();
+		void spawnBossGuards(Level level, int count);
 	}
 	private static ExtensionHooks extensionHooks;
 	public static void setExtensionHooks(ExtensionHooks hooks) { extensionHooks = hooks; }
@@ -878,15 +885,13 @@ public class Dungeon {
 		level.create();
 
 		//==== END(234 仰望虚空): 删除内部墙体 ====
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.collapseWalls(level);
+		if (extensionHooks != null) extensionHooks.collapseChallengeWalls(level);;
 
 		//==== END(挑战 61 炸弹狂魔): 每层额外掉落 1 个炸弹 ====
 		//放在 level.create() 之后、level 正式启用之前 ——
 		//此时地图与既有掉落都已就位，再补一个炸弹不会打乱关卡的 RNG 序列。
 		//Boss 层也生效（原表未排除）。
-		int bonusBombs = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.bonusBombsPerLevel();
+		int bonusBombs = (extensionHooks != null ? extensionHooks.bonusBombsPerLevel() : 0);
 		for (int i = 0; i < bonusBombs; i++) {
 			int cell = level.randomRespawnCell(null);
 			if (cell != -1) {
@@ -906,8 +911,7 @@ public class Dungeon {
 		//而 newLevel 每层只跑一次，语义清晰。
 		//==== END(挑战 152 和平地牢): 换层重置合约 ====
 		//文档所有者说明："每下一层重置" —— 上一层的违约不带下去。
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.resetPeaceful();
+		if (extensionHooks != null) extensionHooks.resetPeacefulChallenge();
 
 
 		//（挑战 120 404 的接线在 Hero.act()：每回合 0.5% 概率）
@@ -917,19 +921,15 @@ public class Dungeon {
 		//天使形态（166）会把"每 2 回合停一次"放宽到"每 4 回合"，
 		//而 angelForm() 依赖当前掩码 —— 换局时计数器应该从头开始，
 		//否则新的一局会从上局的位置接着数。
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.resetDeityPrays();
+		if (extensionHooks != null) extensionHooks.resetDeityPrayerChallenge();
 
 		//==== END(挑战 88 拍卖行): 换层时重新定价 + 掷抬价 ====
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.rollAuctionBidUp();
+		if (extensionHooks != null) extensionHooks.rollAuctionChallengeBid();
 
 		if (bossLevel()) {
-			int guards = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.bossGuardCount();
+			int guards = (extensionHooks != null ? extensionHooks.bossGuardCount() : 0);
 			if (guards > 0) {
-				com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-						.ChallengeEffects.spawnBossGuards(level, guards);
+				extensionHooks.spawnBossGuards(level, guards);
 			}
 		}
 
