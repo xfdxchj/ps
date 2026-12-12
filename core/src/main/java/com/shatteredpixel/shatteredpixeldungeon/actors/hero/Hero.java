@@ -233,6 +233,7 @@ public class Hero extends Char {
 		boolean isUndyingNoInterrupt(Hero hero);
 		boolean consumeRabbitRingFreeAttack(Hero hero);
 		void debugHeroCombat(String message);
+		void ensureJujutsuReverseTechnique(Hero hero);
 	}
 
 	private static ExtensionHooks extensionHooks;
