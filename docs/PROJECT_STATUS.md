@@ -99,3 +99,6 @@
 
 - Char integration boundary source scan: no executable `endcontent` references remain in `Char.java`. The corrected survival-hook build passed CI run 48978537846 (desktop + Android).
 - Hero stat batch: mapped depth, HP modifiers, accuracy/evasion, melee/missile damage multipliers, Why modifiers, Grimm physical bonus and ancient/deity damage-range scaling now use EndHeroHooks. CI pending.
+
+
+- Hero source boundary: no executable `endcontent` references remain in `Hero.java`. Turn, death, audio, challenge decisions and combat callbacks now route through EndHeroHooks while Hero retains gameplay sequencing and state mutations. Current lifecycle batch CI run 48981464871 pending.
