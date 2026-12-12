@@ -423,8 +423,8 @@ public class Dungeon {
 
 		if (isChallenged(Challenges.CONVENIENCE) && extensionHooks != null) {
 			extensionHooks.grantConvenienceChallenge(hero);
-		}	}
-
+		}
+	}
 
 	public static boolean isChallenged( int mask ) {
 		return (challenges & mask) != 0;
