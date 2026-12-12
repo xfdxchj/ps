@@ -40,6 +40,12 @@ public final class EndMobHooks implements Mob.ExtensionHooks {
 	}
 
 	@Override
+	public boolean rollFlyingThiefInvisible(Mob mob) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+				.ChallengeEffects.rollFlyingThiefInvisible(mob);
+	}
+
+	@Override
 	public int effectiveExperienceMaxLevel(Mob mob, int maxLevel) {
 		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
 				.ChallengeEffects.heroLevelCap() > com.shatteredpixel.shatteredpixeldungeon
