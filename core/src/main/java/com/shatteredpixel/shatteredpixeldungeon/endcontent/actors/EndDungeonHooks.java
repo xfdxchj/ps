@@ -48,4 +48,21 @@ public final class EndDungeonHooks implements Dungeon.ExtensionHooks {
 	}
 	@Override public void applyExtremeState(Hero hero) { ChallengeEffects.applyExtremeState(hero); }
 	@Override public java.util.ArrayList<Item> startingGear() { return ChallengeEffects.startingGear(); }
+
+	@Override public boolean bossLevel(int depth) {
+		if (depth >= 26) {
+			int[] info = ChallengeArea.areaAtDepth(depth);
+			if (info != null && (info[1] == 4 || info[1] == 9)) return true;
+		}
+		if (depth > ChallengeEffects.maxMainDepth()
+				&& com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.enabled()) {
+			int mappedBoss = com.shatteredpixel.shatteredpixeldungeon.endcontent
+					.Reincarnation.mappedDepth(depth);
+			if (mappedBoss > 0) {
+				return mappedBoss % ChallengeEffects.bossInterval() == 0;
+			}
+		}
+		return depth > 0 && depth <= ChallengeEffects.maxMainDepth()
+				&& depth % ChallengeEffects.bossInterval() == 0;
+	}
 }
