@@ -232,3 +232,11 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - Moved the Mahoraga adaptive-resistance decision, attack classification, Yog fist-to-Yog-Dzewa owner resolution, buff acquisition, and resistance application behind one adapter method. `Char` retains the damage-pipeline insertion point and receives only the resulting damage value.
 - The headshot's maximum missile-damage calculation and the actual critical-damage multiplier remain in `Char`; only extension-owned decisions moved. The critical random roll remains at its original call site and therefore preserves RNG order.
 - The adaptive-resistance hook is called at the original position before non-character environmental damage adjustments. The adapter retains the existing Yog boss/fist mapping and buff creation semantics.
+
+
+## Char adaptive resistance and incoming-damage modifier hooks
+
+- Headshot eligibility, ring-affix critical chance, and the Mahoraga adaptive-resistance calculation now route through `Char.ExtensionHooks` / `EndCharHooks`. Char retains the original attack/damage insertion points and applies the returned result.
+- The ordered incoming-damage challenge stages now route through hooks: King reduction, Reincarnation monster reduction, Why damage-taken multiplier; post-Champion vulnerability; final damage interception and its immune sentinel; ranged-attack immunity; and anti-magic challenge reduction.
+- The core still owns the surrounding damage pipeline, status display, early returns, ChampionEnemy reduction, AntiMagic glyph roll, and actual HP subtraction. Hook boundaries preserve the prior ordering. No random call was added or moved in these calculations.
+- The first CI attempt for the adaptive-resistance hook exposed a source-type mismatch (`damage(Object, int)` passed an Object source); the hook contract was corrected to accept Object. CI run 48977486265 then passed desktop distribution and Android debug APK builds.
