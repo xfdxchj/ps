@@ -217,3 +217,10 @@ The repository CI is the source of truth for compilation. Several earlier commit
 
 - Routed the shared elite-stat multiplier through EndCharHooks at all three existing call sites: attacker accuracy roll, defender evasion roll, and ChampionEnemy melee damage scaling.
 - The multiplier is still applied inside each existing loop, after the champion's own factor, preserving the original stacking order.
+
+
+## Char ordered attack damage modifier stage
+
+- Consolidated the contiguous post-bonus attack-damage stage into EndCharHooks.applyAttackDamageModifiers: holy-power target multiplier, Golden Mead, Wild Dog Milk, Reincarnation Ring, momentum tracking, additive challenge bonus, low-HP multiplier, peaceful-contract break bonus, and mob-wave output scaling.
+- The hook is called at the original point after base damage multipliers and flat bonus, and before vanilla Guided Light/Berserk/Fury/Champion/Ascension/defenseProc handling. The exact modifier order and the momentum update point are preserved.
+- This moves only the End-specific modifier stage; core damage calculation and all vanilla modifiers remain in Char.
