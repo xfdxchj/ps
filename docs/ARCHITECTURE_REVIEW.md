@@ -197,3 +197,11 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - Routed the ascension-revival predicate, post-lethal revenge-spread/Jujutsu kill callbacks, and character-death ally-rage callback through EndCharHooks.
 - The revive check remains before the normal death branch. Revenge spread still runs before Jujutsu onKill, and both remain before die(source). The generic death callback remains at the beginning of Char.die().
 - Char retains HP clamping, the branch decision, and the actual die/destroy sequence.
+
+
+## Char armor and base attack-damage boundaries
+
+- Moved the challenge armor-table override and Reincarnation monster armor multiplier into one ordered adapter method. It is called at the original point after the vanilla/Ascension DR roll and before Hero-specific zero-armor rules.
+- Moved the Heaven Fall Bow armor-ignore predicate behind a hook; it remains after Sniper and Monk unarmed armor handling, so its original priority is unchanged.
+- Moved the challenge base-damage table override, Jujutsu monster damage multiplier, and Reincarnation monster stat-ratio multiplier into one adapter method. Their exact order is preserved and the method is called after the base damage roll but before headshot, affix crit, and subsequent multipliers.
+- No random calls were added or moved by this batch.
