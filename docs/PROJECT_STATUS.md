@@ -113,3 +113,6 @@
 
 
 - Level generation/drop hooks expanded: feeling overrides, vengeful wraiths, Legion start, Chernobyl/flower rules, chest/mimic settings, gold conversion and drop-copy/drop-keep decisions now use EndLevelHooks. Level retains actual world and item mutation. CI run 48982891903 pending.
+
+
+- Level source boundary: no executable `endcontent` references remain in `Level.java`. Fairy Fragment decisions/selection/diagnostics and endless upgrade-scroll duplication decision now route through EndLevelHooks; Level retains map, mob, item and heap mutation. Earlier Level mob-creation CI run 48982543155 passed; expanded Level batch run 48983151203 pending.
