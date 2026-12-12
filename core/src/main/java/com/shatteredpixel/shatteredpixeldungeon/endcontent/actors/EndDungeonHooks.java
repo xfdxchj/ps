@@ -107,6 +107,12 @@ public final class EndDungeonHooks implements Dungeon.ExtensionHooks {
 	@Override public boolean reincarnationShouldEnd(int depth) {
 		return com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.shouldEnd(depth);
 	}
+	@Override public boolean isAliceRealmDepth(int depth) {
+		return depth == com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.AliceRealm.DEPTH;
+	}
+	@Override public com.shatteredpixel.shatteredpixeldungeon.levels.Level createAliceRealm() {
+		return new com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.AliceRealm();
+	}
 	@Override public int[] challengeAreaAtDepth(int depth) {
 		return ChallengeArea.areaAtDepth(depth);
 	}
