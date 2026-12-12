@@ -272,3 +272,9 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - Routed Black Soul experience suppression/death handling, challenge experience multiplier, Ring Affix defense multiplier, Jujutsu damage reduction/knockback, undying interruption predicate, Rabbit Ring free-attack consumption, and Hero combat diagnostics through EndHeroHooks.
 - Core Hero still owns turn consumption, scene transition, buff creation/removal, HP changes/status display, sheep construction/spawning, damage bookkeeping, and death/Ankh ordering. Random rolls and their original call sites remain behind the adapter at the same point in the turn or damage flow.
 - The Hero stat hook batch CI run 48979072933 passed. Current Hero lifecycle batch run 48981464871 is in progress.
+
+
+## Buff potion-duration hook
+
+- `Buff.prolong(...)` no longer calls challenge classes directly. It consumes the one-shot potion-origin duration flag and obtains the duration multiplier through `Buff.ExtensionHooks` / `EndBuffHooks`.
+- The flag is still consumed exactly once at the same point immediately before `postpone`; non-potion buff durations remain multiplied by 1.0. The original target resistance calculation and postpone call are unchanged.
