@@ -335,3 +335,12 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - Full-dungeon and crumbling-dungeon depth transforms now route through hooks, while the level-selection switch remains in Dungeon.
 - CI run 48991928011 passed Desktop distribution and Android debug APK.
 - Remaining Dungeon references are not all candidates for blind extraction: challenge-mask save/preview migration, challenge-area level construction, reincarnation state transitions, specialized level types, and convenience/test item grants need separate review of persistence, level lifecycle, and content ownership.
+
+
+## Convenience challenge inventory ownership
+
+- The large convenience-challenge starting inventory block was moved from `Dungeon.initHero` into `EndDungeonHooks.grantConvenienceChallenge(Hero)`.
+- Dungeon retains the `CONVENIENCE` challenge gate and invokes the adapter at the same point after starting gear / extreme-state setup. The adapter owns all End-specific item construction, special backpack-front insertion for guaranteed visibility, random legendary-weapon selection, and catalog/discovery marking.
+- The random legendary selection remains in the same startup phase and uses the same random source; the code was moved rather than redesigned. No new random rolls were added.
+- Removed Dungeon's evolved-wand class imports and the stale comment referring to gem grants. This is only an ownership cleanup; the convenience challenge's current test inventory is retained, and no gem system is restored.
+- CI run 48992658492 passed Desktop distribution and Android debug APK.
