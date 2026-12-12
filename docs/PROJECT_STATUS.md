@@ -85,3 +85,7 @@
 
 
 - Char combat follow-up: headshot eligibility and ring-affix critical chance now route through EndCharHooks. Mahoraga adaptive-resistance state/classification and Yog fist ownership are handled by the adapter, while Char retains the original damage-pipeline insertion point. CI pending.
+
+
+- Char incoming-damage follow-up: ordered King/Reincarnation/Why reductions, post-Champion challenge modifier, final interception sentinel, ranged immunity and anti-magic challenge reduction now use EndCharHooks. The surrounding vanilla damage flow remains core-owned. CI pending.
+- Char headshot/critical/adaptive-resistance hook batch compiled successfully in CI run 48977486265 after correcting the generic damage-source type. Desktop distribution and Android debug APK both passed.
