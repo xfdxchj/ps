@@ -344,3 +344,14 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - The random legendary selection remains in the same startup phase and uses the same random source; the code was moved rather than redesigned. No new random rolls were added.
 - Removed Dungeon's evolved-wand class imports and the stale comment referring to gem grants. This is only an ownership cleanup; the convenience challenge's current test inventory is retained, and no gem system is restored.
 - CI run 48992658492 passed Desktop distribution and Android debug APK.
+
+
+## Dungeon extension boundary — challenge routing and special runtime services
+
+- Challenge-area routing now uses `Dungeon.ExtensionHooks.challengeAreaAtDepth(int)` and `createChallengeAreaLevel(int,int,int)`. `EndDungeonHooks` delegates to `ChallengeArea`; Dungeon retains the branch/depth decision tree, including the 26F reincarnation-vs-area decision and the post-26F continuation decision. The adapter returns the same area plan and calls the same area constructors, preserving area ordering and in-area offsets.
+- The Alice Realm special floor is now detected and instantiated through `isAliceRealmDepth(int)` / `createAliceRealm()`. Dungeon still gives this floor its original highest priority, explicitly calls `level.create()`, and returns before ordinary branch routing.
+- The Chernobyl gas keeper startup call now routes through `ensureChernobylKeeper()`. The call remains after `Actor.init()` and `level.addRespawner()`, preserving the original actor lifecycle point that prevents the keeper from being cleared or starting before the level is ready.
+- Dungeon's remaining executable End package references are now limited to the ChallengeMask / ChallengeRegistry state and persistence compatibility paths. These are intentional data-schema boundaries for now, not challenge gameplay rules or level constructors. Do not remove or relocate them without reviewing old-save compatibility and the challenge-mask public API.
+- The current Dungeon hook contract has 41 methods and EndDungeonHooks implements all 41. The adapter is installed in `ShatteredPixelDungeon.create()` before the superclass create call and before Dungeon initialization can run.
+- ChallengeArea's stale capacity comment was corrected from three longs / 192 bits to four longs / 256 bits. No serialized field names or save layout were changed.
+- CI run 48995255096 passed Desktop distribution and Android debug APK builds for commit 69f8073322adf795497e6e4f65d8429cf1cbac7d. This is build evidence only; no new in-game manual regression is claimed for this batch.
