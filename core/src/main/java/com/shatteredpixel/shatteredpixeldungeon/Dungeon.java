@@ -117,6 +117,23 @@ import java.util.TimeZone;
 
 public class Dungeon {
 
+	public interface ExtensionHooks {
+		void resetAndApplyJingmiAssets();
+		boolean jingmiEnabled();
+		void initializeChallengeAudio();
+		void resetJujutsuRun();
+		void applyChallengeAreaSelection();
+		void resetReincarnation();
+		void resetTimelyRain();
+		boolean deityBlessing(Hero hero);
+		float deityDefenseMultiplier();
+		void applyExtremeState(Hero hero);
+		java.util.ArrayList<Item> startingGear();
+	}
+	private static ExtensionHooks extensionHooks;
+	public static void setExtensionHooks(ExtensionHooks hooks) { extensionHooks = hooks; }
+
+
 	//enum of items which have limited spawns, records how many have spawned
 	//could all be their own separate numbers, but this allows iterating, much nicer for bundling/initializing.
 	public static enum LimitedDrops {
@@ -277,14 +294,12 @@ public class Dungeon {
 		setChallengeMask( SPDSettings.challengeMask() );
 
 		//==== END(移植·我的世界 228): 应用整套贴图替换 ====
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.JingmiAssets.reset();
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.JingmiAssets.apply();
+		if (extensionHooks != null) extensionHooks.resetAndApplyJingmiAssets();
 
 		//==== END(修复·静谧音效没替换完全) ====
 		//批量预载发生在 app 启动时（ShatteredPixelDungeon.onCreate），那时挑战掩码还没读，
 		//声音是按原路径加载的 —— 开门声之类换不掉。掩码就绪后**重新加载一遍**即可覆盖。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects
-			.jingmiEnabled()) {
+		if (extensionHooks != null && extensionHooks.jingmiEnabled()) {
 			//==== END(修复·音效没换成功) ====
 			//根因：Sample.load(String[]) 对**已经在 ids 里的资源直接跳过**，
 			//而这些音效在 app 启动时已预载 —— 再 load 一遍等于没做。
@@ -296,10 +311,10 @@ public class Dungeon {
 		}
 
 		//END(挑战·音频): 只加载已勾选挑战用到的音频（31 个文件不全量预载）。
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeSfx.init();
+		if (extensionHooks != null) extensionHooks.initializeChallengeAudio();
 
 		//END(235 无量空处): 重置本局状态
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu.resetRun();
+		if (extensionHooks != null) extensionHooks.resetJujutsuRun();
 
 		//END(便利挑战): 激活便利挑战时解锁全部炼金配方页
 		if (isChallenged(Challenges.CONVENIENCE)) {
@@ -317,15 +332,7 @@ public class Dungeon {
 		//  1) 存档里已有的 Statistics.challengeMask（本局已定，不能被外部设置污染）
 		//  2) 从当前 challengeMask 推导出的区域掩码（新入口）
 		//  3) SPDSettings.challengeAreas()（旧键，兼容老存档）
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeArea
-				.applySelection( com.shatteredpixel.shatteredpixeldungeon.endcontent
-						.challenge.ChallengeArea.areasFromChallengeMask(
-								Statistics.challengeMask != 0
-										? Statistics.challengeMask
-										: (Dungeon.challengeMask != null
-												? Dungeon.challengeMask.areaBits()
-												: 0),
-								SPDSettings.challengeAreas() ) );
+		if (extensionHooks != null) extensionHooks.applyChallengeAreaSelection();
 		mobsToChampion = 1;
 
 		Actor.clear();
@@ -349,7 +356,7 @@ public class Dungeon {
 		Notes.reset();
 
 		//END(无尽轮回): 新的一局从"尚未轮回"开始
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.reset();
+		if (extensionHooks != null) extensionHooks.resetReincarnation();
 
 		quickslot.reset();
 		QuickSlotButton.reset();
@@ -383,8 +390,7 @@ public class Dungeon {
 		//==== END(挑战 65 及时雨): 每局重置"第一次必保"标记 ====
 		//该标记是静态的，若不重置会跨局残留 —— 上一局用掉了，
 		//这一局就不会触发，玩家会以为规则坏了。
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects
-				.resetTimelyRain();
+		if (extensionHooks != null) extensionHooks.resetTimelyRain();
 
 		//==== END(挑战 155 家传戒指 / 156 家传铠甲): 开局额外装备 ====
 		//必须在 initHero 之后 —— 那时 hero.belongings 才建好，能收纳物品。		//==== END(挑战 151 圣明神明): 生命/命中/闪避 +50%，攻击 +30% ====
@@ -393,10 +399,8 @@ public class Dungeon {
 		//
 		//数值部分在这里一次性结算（与 68 极端状态同一位置）。
 		//"每回合停止祷告"由 Hero.act() 处理。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.deityBlessing(hero)) {
-			hero.grimmScaleMaxHP(com.shatteredpixel.shatteredpixeldungeon.endcontent
-					.challenge.ChallengeBalance.DEITY_DEF_MULT);
+		if (extensionHooks != null && extensionHooks.deityBlessing(hero)) {
+			hero.grimmScaleMaxHP(extensionHooks.deityDefenseMultiplier());
 			hero.grimmScaleAccuracyAndEvasion(com.shatteredpixel.shatteredpixeldungeon
 					.endcontent.challenge.ChallengeBalance.DEITY_DEF_MULT);
 			//攻击 +30%：加在 damageRoll 的乘算里（见 Hero.damageRoll）
@@ -406,13 +410,12 @@ public class Dungeon {
 		//放在 initHero 之后、发放装备之前 ——
 		//必须在这里算，因为它改的是 HT（最大生命）；
 		//若放到"每次升级时"，后续升级会把 HT 抬回去，破坏"最低 10"。
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.applyExtremeState(hero);
+		if (extensionHooks != null) extensionHooks.applyExtremeState(hero);
 
 		//用 collect() 而不是直接塞背包：collect 会走正常的入包流程
 		//（处理堆叠、容量、图鉴登记），比手工操作 belongings 可靠。
-		for (Item gear : com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.startingGear()) {
+		for (Item gear : extensionHooks == null
+				? new java.util.ArrayList<Item>() : extensionHooks.startingGear()) {
 			if (gear != null) {
 				gear.identify();
 				gear.collect();
