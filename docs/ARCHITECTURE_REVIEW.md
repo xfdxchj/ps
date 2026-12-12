@@ -224,3 +224,11 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - Consolidated the contiguous post-bonus attack-damage stage into EndCharHooks.applyAttackDamageModifiers: holy-power target multiplier, Golden Mead, Wild Dog Milk, Reincarnation Ring, momentum tracking, additive challenge bonus, low-HP multiplier, peaceful-contract break bonus, and mob-wave output scaling.
 - The hook is called at the original point after base damage multipliers and flat bonus, and before vanilla Guided Light/Berserk/Fury/Champion/Ascension/defenseProc handling. The exact modifier order and the momentum update point are preserved.
 - This moves only the End-specific modifier stage; core damage calculation and all vanilla modifiers remain in Char.
+
+
+## Char headshot, affix critical chance, and adaptive resistance hooks
+
+- Routed the headshot predicate and ring-affix critical chance lookup through `Char.ExtensionHooks` / `EndCharHooks`.
+- Moved the Mahoraga adaptive-resistance decision, attack classification, Yog fist-to-Yog-Dzewa owner resolution, buff acquisition, and resistance application behind one adapter method. `Char` retains the damage-pipeline insertion point and receives only the resulting damage value.
+- The headshot's maximum missile-damage calculation and the actual critical-damage multiplier remain in `Char`; only extension-owned decisions moved. The critical random roll remains at its original call site and therefore preserves RNG order.
+- The adaptive-resistance hook is called at the original position before non-character environmental damage adjustments. The adapter retains the existing Yog boss/fist mapping and buff creation semantics.
