@@ -102,3 +102,7 @@
 
 
 - Hero source boundary: no executable `endcontent` references remain in `Hero.java`. Turn, death, audio, challenge decisions and combat callbacks now route through EndHeroHooks while Hero retains gameplay sequencing and state mutations. Current lifecycle batch CI run 48981464871 pending.
+
+
+- Buff integration: potion-origin duration extension now routes through EndBuffHooks; the one-shot source flag is consumed at the original `Buff.prolong` location. CI run 48982284017 pending.
+- Hero lifecycle CI run 48981464871 initially failed due to missing Char/Buff imports in EndHeroHooks; imports have been added and the corrected code is in the current build.
