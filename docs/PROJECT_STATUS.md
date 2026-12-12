@@ -58,3 +58,6 @@
 
 
 - Mob sprite/diagnostic batch: absurd-world sprite predicates and randomization gate now route through EndMobHooks; Mob retains sprite-class persistence and reflection fallback. Diagnostic output now uses the adapter. The goal of removing executable endcontent references from Mob is reached pending source/CI verification.
+
+
+- Mob decoupling checkpoint completed: no executable endcontent references remain in Mob.java; 37/37 ExtensionHooks methods are implemented by EndMobHooks. Latest complete CI run 48975020810 for 85b409e succeeded. This is a build verification, not a new in-game playtest.
