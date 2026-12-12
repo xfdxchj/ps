@@ -131,3 +131,11 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - The `properties.add(Property.DEMONIC)` operation remains in `Mob.onAdd()`; only the challenge-state query moved behind the adapter. This keeps the engine responsible for mutating its own property set.
 - The hook remains at the original point: inside the `firstAdded` block, after Ascension HP scaling and the crumbling-HP override, and before child-labor, invisibility, reincarnation HP, endless-scaling, and Jujutsu adjustments. No random roll or additional state mutation was introduced.
 - If no adapter is registered, the optional rule is inactive; normal startup registers `EndMobHooks` before gameplay.
+
+
+## Mob one-time invisibility roll boundary
+
+- Added `Mob.ExtensionHooks.rollFlyingThiefInvisible(Mob)` and delegated the flying-thief challenge decision to `EndMobHooks`.
+- `Mob.onAdd()` still owns the resulting `invisible = 1` state change. The call remains at its original location inside the `firstAdded` initialization block, so the challenge's one-time probability roll is not repeated per turn or per sprite creation.
+- Boss exclusion, challenge gating, the dungeon-of-monsters probability adjustment, and the random roll remain inside the existing `ChallengeEffects` implementation. No RNG call was added or moved; only the call boundary changed.
+- The optional hook fallback is false when no adapter is registered.
