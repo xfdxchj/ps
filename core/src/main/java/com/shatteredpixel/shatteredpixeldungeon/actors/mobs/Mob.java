@@ -123,6 +123,17 @@ public abstract class Mob extends Char {
 		boolean monstersPassive();
 		boolean cuteRatsEnabled(Mob mob);
 		boolean isGiant(Mob mob);
+		boolean canThrowRock(Mob mob, Char enemy);
+		boolean throwRockAt(Mob mob, Char enemy);
+		boolean rollMagicMob(Mob mob);
+		com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand rollMobMagic(Mob mob);
+		int mappedDepth(int depth);
+		boolean canErode(Mob mob);
+		boolean immovableBlocks(Mob mob);
+		String immovableBlockMessage();
+		void trySplit(Mob mob, int damage);
+		void markBerserk(Mob mob);
+		boolean canDetonate(Mob mob);
 		int effectiveExperienceMaxLevel(Mob mob, int maxLevel);
 		int overrideExperience(Mob mob, int experience);
 		void onEnemyDeathBeforeLoot(Mob mob, Object cause);
@@ -874,7 +885,7 @@ public abstract class Mob extends Char {
 		//END(修复·76 原始状态不扔石头): 把"投石"也算成可攻击，
 		//否则 doAttack 里的投石分支永远到不了（Hunting 只在 canAttack 为真时才调 doAttack）。
 		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.canThrowRock(this, enemy)){
+				.extensionHooks.canThrowRock(this, enemy)){
 			return true;
 		}
 		return false;
@@ -1076,14 +1087,14 @@ public abstract class Mob extends Char {
 				&& (Dungeon.level.adjacent(pos, enemy.pos)
 						|| Dungeon.level.distance(pos, enemy.pos) <= 4)
 				&& com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-						.ChallengeEffects.rollMagicMob(this)
+						.extensionHooks.rollMagicMob(this)
 				&& Random.Int(100) < 13) {
 			com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand spell =
 					com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-							.ChallengeEffects.rollMobMagic();
+							.extensionHooks.rollMobMagic(this);
 			if (spell != null) {
 				//等级随层数走（否则低层怪物放出高层法术会过于致命）
-				spell.level(Math.max(0, com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.mappedDepth(Dungeon.depth) / 5));
+				spell.level(Math.max(0, com.shatteredpixel.shatteredpixeldungeon.endcontent.extensionHooks.mappedDepth(Dungeon.depth) / 5));
 
 				//用 CursedWand.cursedZap()：它接受**任意 Char 作为施法者**，
 				//正是"怪物放法术"需要的入口。
@@ -1124,7 +1135,7 @@ public abstract class Mob extends Char {
 				&& com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
 						.ChallengeEffects.canThrowRock(this, enemy)) {
 			if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeRockFall.throwRockAt(this, enemy)) {
+					.extensionHooks.throwRockAt(this, enemy)) {
 				Invisibility.dispel(this);
 				spend( attackDelay() );
 				return true;
@@ -1158,7 +1169,7 @@ public abstract class Mob extends Char {
 		if (hit && enemy != null && enemy.isAlive()
 				&& alignment == Alignment.ENEMY
 				&& com.shatteredpixel.shatteredpixeldungeon.endcontent
-						.Reincarnation.mobCanErode()) {
+						.extensionHooks.canErode(this)) {
 			applyErosion(enemy);
 		}
 
@@ -1356,12 +1367,12 @@ public abstract class Mob extends Char {
 		//放在入口处：被免疫的这次伤害不进入任何后续流程
 		//（不触发 9 狂暴的标记、不触发流血等）。
 		if (dmg > 0 && com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.immovableBlocks(this)) {
+				.extensionHooks.immovableBlocks(this)) {
 			if (sprite != null) {
 				sprite.showStatus(com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite.POSITIVE,
 						com.shatteredpixel.shatteredpixeldungeon.messages.Messages.get(
 								com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-										.ChallengeEffects.class, "immovable_block"));
+										.extensionHooks.immovableBlockMessage()));
 			}
 			return;
 		}
@@ -1387,7 +1398,7 @@ public abstract class Mob extends Char {
 		}
 		
 		//END(239 嗡嗡嗡嗡): 受伤时按苍蝇逻辑分裂（在扣血前，与苍蝇 defenseProc 时机一致）
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.FlySplit.trySplit(this, dmg);
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.extensionHooks.trySplit(this, dmg);
 		super.damage( dmg, src );
 
 		//==== END(挑战 9 狂暴): 怪物受击后获得 20% 攻击提升 ====
@@ -1396,7 +1407,7 @@ public abstract class Mob extends Char {
 		//持续 2 回合、不叠加，由 ChallengeBerserkMark 自己维护倒计时。
 		if (hpBefore > HP) {
 			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.markBerserk(this);
+					.extensionHooks.markBerserk(this);
 		}
 	}
 	
@@ -1556,7 +1567,7 @@ public abstract class Mob extends Char {
 			//比给一个固定值更符合直觉。
 			//也会炸到别的怪（那才是"爆炸"该有的样子）。
 			if (com.shatteredpixel.shatteredpixeldungeon.endcontent
-					.Reincarnation.mobCanDetonate()
+					.extensionHooks.canDetonate(this)
 					&& Dungeon.level != null) {
 				detonateOnDeath();
 			}
