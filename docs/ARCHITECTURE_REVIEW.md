@@ -205,3 +205,9 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - Moved the Heaven Fall Bow armor-ignore predicate behind a hook; it remains after Sniper and Monk unarmed armor handling, so its original priority is unchanged.
 - Moved the challenge base-damage table override, Jujutsu monster damage multiplier, and Reincarnation monster stat-ratio multiplier into one adapter method. Their exact order is preserved and the method is called after the base damage roll but before headshot, affix crit, and subsequent multipliers.
 - No random calls were added or moved by this batch.
+
+
+## Char accuracy and evasion hooks
+
+- Routed accuracy/evasion stat adjustments through EndCharHooks in their original location: challenge table override, Wild Dog Milk attribute reduction, then King challenge multiplier.
+- The random hit rolls, infinite-accuracy/evasion checks, buffs, and champion roll multipliers remain in Char and retain their original order.
