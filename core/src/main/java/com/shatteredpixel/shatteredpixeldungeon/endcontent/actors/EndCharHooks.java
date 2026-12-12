@@ -14,6 +14,52 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 public final class EndCharHooks implements Char.ExtensionHooks {
 
 	@Override
+	public boolean isHeadshot(Char attacker, Char defender) {
+		return ChallengeEffects.isHeadshot(attacker, defender);
+	}
+
+	@Override
+	public float affixCritChance(com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero hero) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.RingAffix.critChance(hero);
+	}
+
+	@Override
+	public float applyAdaptiveResistance(Char target, Char source, float damage) {
+		if (!ChallengeEffects.mahoragaEnabled()
+				|| !com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+						.AdaptiveResistance.isAdaptiveTarget(target)) {
+			return damage;
+		}
+		int attackType = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+				.AdaptiveResistance.classify(source);
+		if (attackType < 0) return damage;
+
+		// Yog fists contribute to Yog-Dzewa's shared adaptation record.
+		Char adaptOwner = target;
+		if (target instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.YogFist
+				&& com.shatteredpixel.shatteredpixeldungeon.Dungeon.level != null) {
+			for (com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob mob
+					: com.shatteredpixel.shatteredpixeldungeon.Dungeon.level.mobs) {
+				if (mob instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.YogDzewa
+						&& mob.isAlive()) {
+					adaptOwner = mob;
+					break;
+				}
+			}
+		}
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.AdaptiveResistance resistance =
+				adaptOwner.buff(com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+						.AdaptiveResistance.class);
+		if (resistance == null) {
+			resistance = com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.affect(
+					adaptOwner,
+					com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+							.AdaptiveResistance.class);
+		}
+		return resistance.apply(attackType, damage);
+	}
+
+	@Override
 	public String nameOverride(Char character) {
 		return ChallengeEffects.cuteRatName(character) != null
 				? Messages.get(Rat.class, "name")
