@@ -43,3 +43,6 @@
 
 
 - 最新 Mob 初始化审查：全怪物恶魔属性规则已通过 `Mob.ExtensionHooks.allMobsDemonic()` 委托给 `EndMobHooks`；`Property.DEMONIC` 的实际写入仍由 `Mob.onAdd()` 负责，调用位置及前后 HP/生成处理顺序不变。该次提交后的 CI 结果待回归。
+
+
+- 后续 Mob 初始化审查：飞天神偷的一次性隐身判定现通过 `Mob.ExtensionHooks.rollFlyingThiefInvisible()` 委托给 `EndMobHooks`；`invisible = 1` 仍由 `Mob.onAdd()` 设置，判定仍位于原 `firstAdded` 初始化位置。Boss 排除、概率提升和随机数调用均保留在原挑战逻辑中。本轮 CI 待确认。
