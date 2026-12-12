@@ -54,7 +54,7 @@ public final class EndCharHooks implements Char.ExtensionHooks {
 	}
 
 	@Override
-	public int undyingParalysisDuration() {
+	public float undyingParalysisDuration() {
 		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
 				.ChallengeBalance.UNDYING_PARALYSIS;
 	}
