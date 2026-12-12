@@ -183,7 +183,7 @@ public abstract class Char extends Actor {
 		float modifyBaseAttackDamage(Char attacker, float damage);
 		boolean isHeadshot(Char attacker, Char defender);
 		float affixCritChance(Hero hero);
-		float applyAdaptiveResistance(Char target, Char source, float damage);
+		float applyAdaptiveResistance(Char target, Object source, float damage);
 	}
 
 	private static ExtensionHooks extensionHooks;
