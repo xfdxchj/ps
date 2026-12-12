@@ -170,3 +170,10 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - Routed the absurd-world sprite mode, its one-time sprite roll, and its diagnostic toggle through hooks. Sprite-class selection, the persisted ChallengeAbsurdMark value, reflection fallback, and actual sprite replacement remain in Mob.
 - Routed Mob's optional diagnostic messages through a small debugLog hook, removing the final direct dependency on the End debug utility while preserving the same log category and message text.
 - With these changes, Mob's remaining endcontent integration is intended to be exclusively through ExtensionHooks; package-name matches in comments are historical explanations, not executable dependencies.
+
+
+## Mob boundary completion checkpoint
+
+- Source scan of executable Mob.java statements found no remaining direct endcontent package references. Remaining textual matches are explanatory comments only.
+- The Mob.ExtensionHooks interface contains 37 methods and EndMobHooks implements all 37; a source-level signature-name check found no missing implementations.
+- Latest complete CI for this checkpoint: run 48975020810, commit 85b409ecde6930d4a91ea220a854d3ca98fc5605, success. This confirms compilation/build only; it does not replace the user's existing 20+ rounds of actual playtesting or add a new manual playtest claim.
