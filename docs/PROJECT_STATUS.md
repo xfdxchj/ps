@@ -46,3 +46,6 @@
 
 
 - 后续 Mob 初始化审查：飞天神偷的一次性隐身判定现通过 `Mob.ExtensionHooks.rollFlyingThiefInvisible()` 委托给 `EndMobHooks`；`invisible = 1` 仍由 `Mob.onAdd()` 设置，判定仍位于原 `firstAdded` 初始化位置。Boss 排除、概率提升和随机数调用均保留在原挑战逻辑中。本轮 CI 待确认。
+
+
+- Mob first-entry batch: challenge HP-table lookup, child-labor roll/multiplier, Reincarnation HP scaling and regional stat ratio, Jujutsu HP predicate, and champion-minion spawn callback now route through `Mob.ExtensionHooks`. Core HP/HT and Buff mutations remain in `Mob.onAdd()`; Boss exclusions, firstAdded ordering, and the post-firstAdded summon callback position are preserved. CI pending.
