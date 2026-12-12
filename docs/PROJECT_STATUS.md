@@ -70,3 +70,6 @@
 
 
 - Char death/revival batch: ascension revive, ordered revenge-spread/Jujutsu kill callbacks, and on-death ally-rage callback now route through EndCharHooks. HP/death branching and die sequence remain core-owned. CI pending.
+
+
+- Char combat follow-up: challenge/Reincarnation armor adjustments, Heaven Fall Bow armor-ignore predicate, and the ordered challenge/Jujutsu/Reincarnation base attack damage adjustments now route through EndCharHooks. Their positions in the attack pipeline are unchanged. CI pending.
