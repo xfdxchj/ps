@@ -199,7 +199,7 @@ public abstract class Char extends Actor {
 		boolean payToSurvive(Char target, int damage);
 		boolean mobCanSurviveFatal();
 		boolean shouldMobSurviveDeath(com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob mob);
-		int undyingParalysisDuration();
+		float undyingParalysisDuration();
 		int revengeFuryTakenDamage(Char target, int damage);
 		void tryBrokenPowerSummon(com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob mob);
 		void onHeroDamagedBurn(Char target);
