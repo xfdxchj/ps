@@ -110,6 +110,29 @@ public final class EndMobHooks implements Mob.ExtensionHooks {
 	}
 
 	@Override
+	public boolean canThrowRock(Mob mob, com.shatteredpixel.shatteredpixeldungeon.actors.Char enemy) { return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.canThrowRock(mob, enemy); }
+	@Override
+	public boolean throwRockAt(Mob mob, com.shatteredpixel.shatteredpixeldungeon.actors.Char enemy) { return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeRockFall.throwRockAt(mob, enemy); }
+	@Override
+	public boolean rollMagicMob(Mob mob) { return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.rollMagicMob(mob); }
+	@Override
+	public com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand rollMobMagic(Mob mob) { return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.rollMobMagic(); }
+	@Override
+	public int mappedDepth(int depth) { return Reincarnation.mappedDepth(depth); }
+	@Override
+	public boolean canErode(Mob mob) { return Reincarnation.mobCanErode(); }
+	@Override
+	public boolean immovableBlocks(Mob mob) { return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.immovableBlocks(mob); }
+	@Override
+	public String immovableBlockMessage() { return com.shatteredpixel.shatteredpixeldungeon.messages.Messages.get(com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.class, "immovable_block"); }
+	@Override
+	public void trySplit(Mob mob, int damage) { com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.FlySplit.trySplit(mob, damage); }
+	@Override
+	public void markBerserk(Mob mob) { com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects.markBerserk(mob); }
+	@Override
+	public boolean canDetonate(Mob mob) { return Reincarnation.mobCanDetonate(); }
+
+	@Override
 	public int effectiveExperienceMaxLevel(Mob mob, int maxLevel) {
 		return com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
 				.ChallengeEffects.heroLevelCap() > com.shatteredpixel.shatteredpixeldungeon
