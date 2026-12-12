@@ -117,6 +117,12 @@ public abstract class Mob extends Char {
 		int applyMobStatRatio(Mob mob, int currentHitPoints, int depth);
 		boolean doubleHitPointsForJujutsu(Mob mob);
 		void onMobAdded(Mob mob);
+		boolean rollAgingSleep(Mob mob);
+		boolean canHowl(Mob mob);
+		void spreadStack(Mob mob);
+		boolean monstersPassive();
+		boolean cuteRatsEnabled(Mob mob);
+		boolean isGiant(Mob mob);
 		int effectiveExperienceMaxLevel(Mob mob, int maxLevel);
 		int overrideExperience(Mob mob, int experience);
 		void onEnemyDeathBeforeLoot(Mob mob, Object cause);
@@ -379,8 +385,7 @@ public abstract class Mob extends Char {
 		//
 		//放在 138 之前：两条同时勾选时，63 的"全都是小鼠"优先
 		//（否则 138 的随机会把小鼠又随机掉，那 63 就形同虚设）。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.cuteRatsEnabled(this)) {
+		if (extensionHooks != null && extensionHooks.cuteRatsEnabled(this)) {
 			s = new com.shatteredpixel.shatteredpixeldungeon.sprites.RatSprite();
 			return s;
 		}
@@ -437,8 +442,7 @@ public abstract class Mob extends Char {
 
 		//==== END(挑战 10 巨型化): 体型放大 ====
 		//在贴图确定**之后**设置：若 138 换了贴图，放大仍要生效。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.isGiant(this)) {
+		if (extensionHooks != null && extensionHooks.isGiant(this)) {
 			s.scale.set(com.shatteredpixel.shatteredpixeldungeon.actors.buffs
 					.ChallengeGiantMark.SCALE);
 		}
@@ -542,9 +546,8 @@ public abstract class Mob extends Char {
 		//放在 paralysed 判定**之前**：挂上 MagicalSleep 后，
 		//本回合就直接消耗掉（与"睡眠 1 回合"的语义一致）。
 		//Boss / 精英怪免疫，见 ChallengeEffects.rollAgingSleep。
-		if (state != SLEEPING
-				&& com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-						.ChallengeEffects.rollAgingSleep(this)) {
+		if (state != SLEEPING && extensionHooks != null
+				&& extensionHooks.rollAgingSleep(this)) {
 			//==== END(修复 18): 改成自己的 AgingSleep ====
 			//原先用 Drowsy，但 Drowsy.act() 会挂 MagicalSleep ——
 			//于是"睡眠 2 回合"变成了"永久魔法睡眠"，玩家实测就是这个现象。
@@ -573,10 +576,8 @@ public abstract class Mob extends Char {
 			//所以这条诅咒就是：**这只怪一发现玩家，就把周围的怪都叫醒并叫过来**。
 			//半径取 8 —— 与原版"搜寻范围内同伴"的量级一致，
 			//不至于一声喊叫把整层都招来。
-			if (alignment == Alignment.ENEMY
-					&& com.shatteredpixel.shatteredpixeldungeon.endcontent
-							.Reincarnation.mobCanHowl()
-					&& Dungeon.level != null) {
+			if (alignment == Alignment.ENEMY && extensionHooks != null
+					&& extensionHooks.canHowl(this) && Dungeon.level != null) {
 				int howled = 0;
 				for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])) {
 					if (m == this || !m.isAlive()) continue;
@@ -629,8 +630,7 @@ public abstract class Mob extends Char {
 
 		//==== END(移植·48/49): 发现目标后成堆的怪物散开 ====
 		if (enemyInFOV && state == HUNTING){
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.spreadStack(this);
+			if (extensionHooks != null) extensionHooks.spreadStack(this);
 		}
 
 		//for updating hero FOV
@@ -657,8 +657,7 @@ public abstract class Mob extends Char {
 		//触发后本层恢复原版行为；换层时由 resetPeaceful() 重置。
 		//
 		//只对 ENEMY 阵营生效 —— 玩家的盟友不该被这条规则影响。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.monstersPassive()
+		if (extensionHooks != null && extensionHooks.monstersPassive()
 				&& alignment == Alignment.ENEMY) {
 			return null;
 		}
@@ -1060,8 +1059,7 @@ public abstract class Mob extends Char {
 	protected boolean doAttack( Char enemy ) {
 		//END(152 和平地牢): 合约未破时禁止对玩家出手（兜底，防自定义 AI 绕过 chooseEnemy）
 		if (enemy == Dungeon.hero && alignment == Alignment.ENEMY
-				&& com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-						.ChallengeEffects.monstersPassive()) {
+					&& extensionHooks != null && extensionHooks.monstersPassive()) {
 			return true;   //消耗掉这次行动，但不攻击
 		}
 
@@ -1329,8 +1327,7 @@ public abstract class Mob extends Char {
 	public void aggro( Char ch ) {
 		//END(152 和平地牢): 合约未破时不主动仇恨玩家
 		if (ch == Dungeon.hero && alignment == Alignment.ENEMY
-				&& com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-						.ChallengeEffects.monstersPassive()) {
+					&& extensionHooks != null && extensionHooks.monstersPassive()) {
 			return;
 		}
 		enemy = ch;
