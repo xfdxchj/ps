@@ -323,7 +323,6 @@ public class Dungeon {
 		//  1) 存档里已有的 Statistics.challengeMask（本局已定，不能被外部设置污染）
 		//  2) 从当前 challengeMask 推导出的区域掩码（新入口）
 		//  3) SPDSettings.challengeAreas()（旧键，兼容老存档）
-		if (extensionHooks != null) extensionHooks.applyChallengeAreaSelection();
 		mobsToChampion = 1;
 
 		Actor.clear();
@@ -345,6 +344,9 @@ public class Dungeon {
 		
 		Statistics.reset();
 		Notes.reset();
+
+		// Apply the selected challenge area only after Statistics.reset(), which clears per-run area flags.
+		if (extensionHooks != null) extensionHooks.applyChallengeAreaSelection();
 
 		//END(无尽轮回): 新的一局从"尚未轮回"开始
 		if (extensionHooks != null) extensionHooks.resetReincarnation();
