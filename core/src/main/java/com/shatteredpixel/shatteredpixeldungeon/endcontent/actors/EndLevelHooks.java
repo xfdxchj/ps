@@ -53,4 +53,27 @@ public final class EndLevelHooks implements Level.ExtensionHooks {
 	}
 	@Override public float dropKeepChance(Item item) { return ChallengeEffects.dropKeepChance(item); }
 	@Override public boolean extraDropCopy(Item item) { return ChallengeEffects.extraDropCopy(item); }
+
+	@Override public boolean endlessUpgradeScrollCopiesEnabled() {
+		return ChallengeEffects.endlessEnabled()
+				&& com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.cycles() >= 1;
+	}
+	@Override public boolean belovedGirlEnabled() { return ChallengeEffects.belovedGirlEnabled(); }
+	@Override public boolean shouldSpawnFairyFragment(int depth) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.FairyFragment.shouldSpawnOnFloor(depth);
+	}
+	@Override public int pickFairyFragmentCell(Level level) {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.FairyFragment.pickDropCell(level);
+	}
+	@Override public Item rollMissingFairyFragmentKind() {
+		return com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.FairyFragment.rollMissingKind();
+	}
+	@Override public void debugChallenge(String message) {
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.log(
+				com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.CHALLENGE, message);
+	}
+	@Override public void debugChallengeError(String message, Throwable error) {
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.err(
+				com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.CHALLENGE, message, error);
+	}
 }
