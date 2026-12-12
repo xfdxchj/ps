@@ -171,6 +171,9 @@ public abstract class Char extends Actor {
 		int adjustFinalAttackDamage(Char attacker, int damage);
 		float challengeSpeedMultiplier(Char character);
 		float childLaborSpeedMultiplier(Char character);
+		boolean tryAscensionRevive(Char character);
+		void onCharacterKilled(Char character, Object source, int overkillDamage);
+		void onCharacterDeath(Char character);
 	}
 
 	private static ExtensionHooks extensionHooks;
@@ -1769,16 +1772,11 @@ public abstract class Char extends Actor {
 		if (HP < 0) HP = 0;
 
 		//==== END(移植·登神长阶): 怪物 13% 概率原地复活（最多 6 次）====
-		if (!isAlive() && com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-			.ChallengeEffects.tryAscensionRevive(this)) {
+		if (!isAlive() && extensionHooks != null && extensionHooks.tryAscensionRevive(this)) {
 			//已复活：不再走 die()，本方法到此为止
 		} else if (!isAlive()) {
 			//==== END(移植·同仇敌忾 78): 过量伤害转嫁 ====
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.revengeSpread(this, overkillDamage, src);
-			//END(235 无量空处): 反转术式——击杀回复
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu
-				.onKill(this, src);
+			if (extensionHooks != null) extensionHooks.onCharacterKilled(this, src, overkillDamage);
 			die( src );
 		} else if (HP == 0 && buff(DeathMark.DeathMarkTracker.class) != null){
 			DeathMark.processFearTheReaper(this);
@@ -1832,8 +1830,7 @@ public abstract class Char extends Actor {
 	
 	public void die( Object src ) {
 		//==== END(移植·复仇狂怒 79): 有怪死亡 → 视野内的同伴进入狂怒 ====
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-			.ChallengeEffects.onMobDeath(this);
+		if (extensionHooks != null) extensionHooks.onCharacterDeath(this);
 		destroy();
 		if (src != Chasm.class) {
 			sprite.die();
