@@ -174,6 +174,9 @@ public abstract class Char extends Actor {
 		boolean tryAscensionRevive(Char character);
 		void onCharacterKilled(Char character, Object source, int overkillDamage);
 		void onCharacterDeath(Char character);
+		int modifyArmorReduction(Char attacker, Char defender, int armor);
+		boolean ignoresArmor(Char attacker);
+		float modifyBaseAttackDamage(Char attacker, float damage);
 	}
 
 	private static ExtensionHooks extensionHooks;
@@ -576,21 +579,8 @@ public abstract class Char extends Actor {
 
 			//==== END(挑战 1 牢地碎破): 护甲覆写 ====
 			//drRoll() 同样是方法，子类各自覆写，只能在这里按表覆盖。
-			dr = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.crumblingArmor(enemy, dr);
-
-			//==== END(轮回诅咒⑨ 铁鳞): 怪物护甲 +50% ====
-			//文档所有者定稿："护甲提升 50%"，主语是怪物。
-			//
-			//放在这里而不是逐个改 100 个 mob 的 drRoll()：
-			//本处是**全游戏唯一的护甲结算点**，改这一处就不会漏。
-			//只对怪物生效（玩家有自己的护甲来源，不吃这条诅咒）。
-			if (enemy instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) {
-				float reincArmor = com.shatteredpixel.shatteredpixeldungeon.endcontent
-						.Reincarnation.mobArmorMultiplier();
-				if (reincArmor != 1f) {
-					dr = Math.round(dr * reincArmor);
-				}
+			if (extensionHooks != null) {
+				dr = extensionHooks.modifyArmorReduction(this, enemy, dr);
 			}
 			
 			if (this instanceof Hero){
@@ -610,8 +600,7 @@ public abstract class Char extends Actor {
 				//
 				//照上面"狙击手无视护甲"的既有写法 —— 直接把这个目标的
 				//护甲值清零，后面的伤害计算自然就不减了。
-				if (com.shatteredpixel.shatteredpixeldungeon.endcontent.weapons
-						.HeavenFallBow.isIgnoringArmor()) {
+				if (extensionHooks != null && extensionHooks.ignoresArmor(this)) {
 					dr = 0;
 				}
 			}
@@ -633,21 +622,8 @@ public abstract class Char extends Actor {
 			//damageRoll() 是方法，各 mob 子类各自覆写，只能在这里按表覆盖。
 			//放在"拿到基础伤害之后、所有倍率之前" —— 与 140 枪枪爆头同一位置，
 			//两者互斥（140 只有玩家、1 只有怪物），不会互相干扰。
-			dmg = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.crumblingDamage(this, dmg);
-
-			//END(238 咒术回战): 怪物攻击属性 +100%
-			if (this instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob
-					&& com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu
-					.kaisenActive()){
-				dmg *= 2f;
-			}
-
-			//==== END(二.1 永无止境): 攻击倍率 = 生命倍率 ====
-			if (this instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob){
-				dmg *= com.shatteredpixel.shatteredpixeldungeon.endcontent
-						.Reincarnation.mobStatRatio(Dungeon.depth,
-								(com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) this);
+			if (extensionHooks != null) {
+				dmg = extensionHooks.modifyBaseAttackDamage(this, dmg);
 			}
 
 			//==== END(挑战 140 枪枪爆头): 距离 >=5 时远程伤害必为最大值 ====
