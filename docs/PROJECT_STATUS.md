@@ -92,3 +92,6 @@
 
 
 - Char survival batch: fatal-blow protections, Soul Requiem, Void Armor second life, Wild Dog Milk, pay-to-survive, Reincarnation one-use protection, undying-mob handling, Revenge Fury incoming scaling, Broken Power summon and hero-damaged burn now route through EndCharHooks. Char retains survival ordering and actual HP/buff/status mutations. CI pending.
+
+
+- Char integration boundary: all executable `endcontent` references have now been removed from `Char.java` by source scan. The core retains combat sequencing and state mutation; EndCharHooks provides optional rule decisions/effects. The survival batch's CI caught and corrected a float-vs-int duration contract mismatch; final CI pending.
