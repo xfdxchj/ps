@@ -325,3 +325,13 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - The adapter preserves challenge-area boss offsets (4 and 9), reincarnation mapped-floor handling, the challenge-defined boss interval, and the maximum main-depth check in the same precedence order. No RNG is consumed by this policy.
 - Dungeon retains the original vanilla fallback (every fifth floor through floor 25) when no End adapter is registered.
 - CI run 48990157835 passed desktop distribution and Android debug APK builds.
+
+
+## Dungeon resource, reward, and post-generation hooks
+
+- Resource scheduling now obtains `resourceSegment`, `resourceFloorInSegment`, and the gambler challenge's upgrade-scroll suppression policy through `Dungeon.ExtensionHooks`. Random rolls in `posNeeded`, `souNeeded`, `asNeeded`, and related limited-drop decisions remain in Dungeon at their original points. This preserves the RNG call sequence for a fixed state.
+- New-region policy now obtains region-start status, gold scaling, enchantment-scroll count, and purity-potion count through hooks. Localized challenge text is also resolved by the End adapter. Item collection, gold mutation, and logging stay in Dungeon.
+- Post-generation challenge effects now delegate wall collapse, bonus-bomb quantity, peaceful/deity reset, auction refresh, and boss-guard policy/spawning through hooks. The ordering relative to `level.create()`, no-killing qualification, and the boss-floor check remains unchanged. Bomb-cell selection remains in Dungeon; delegated methods execute at the same call positions.
+- Full-dungeon and crumbling-dungeon depth transforms now route through hooks, while the level-selection switch remains in Dungeon.
+- CI run 48991928011 passed Desktop distribution and Android debug APK.
+- Remaining Dungeon references are not all candidates for blind extraction: challenge-mask save/preview migration, challenge-area level construction, reincarnation state transitions, specialized level types, and convenience/test item grants need separate review of persistence, level lifecycle, and content ownership.
