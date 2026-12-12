@@ -317,3 +317,11 @@ The repository CI is the source of truth for compilation. Several earlier commit
 - The challenge-area selection hook must remain after statistics reset. Moving it earlier would allow reset to clear area flags and could make the prior static mask override the newly selected area.
 - CI run 48989390514 passed desktop distribution and Android debug APK builds for this checkpoint.
 - Remaining Dungeon coupling is substantial and intentionally unresolved: challenge progression and resource rules, challenge-area level routing, reincarnation, special level types, convenience/test grants, and challenge-mask save/preview compatibility. These paths affect generation, persistence, and RNG order; migrate them in bounded batches with explicit compatibility review rather than a broad textual replacement.
+
+
+## Dungeon boss-floor policy hook
+
+- Moved challenge-aware boss-floor policy from `Dungeon.bossLevel(int)` into `Dungeon.ExtensionHooks.bossLevel(int)` / `EndDungeonHooks`.
+- The adapter preserves challenge-area boss offsets (4 and 9), reincarnation mapped-floor handling, the challenge-defined boss interval, and the maximum main-depth check in the same precedence order. No RNG is consumed by this policy.
+- Dungeon retains the original vanilla fallback (every fifth floor through floor 25) when no End adapter is registered.
+- CI run 48990157835 passed desktop distribution and Android debug APK builds.
