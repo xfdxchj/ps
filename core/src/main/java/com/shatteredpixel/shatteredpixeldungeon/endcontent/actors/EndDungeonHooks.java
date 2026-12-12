@@ -38,6 +38,16 @@ public final class EndDungeonHooks implements Dungeon.ExtensionHooks {
 						: (Dungeon.challengeMask != null ? Dungeon.challengeMask.areaBits() : 0),
 				SPDSettings.challengeAreas()));
 	}
+	@Override public void restoreChallengeAreaSelection(boolean hasSavedAreaMask) {
+		if (hasSavedAreaMask) {
+			ChallengeArea.applySelection(Statistics.challengeMask);
+		} else {
+			// Older saves stored Hollow_Holiday separately and had no area mask.
+			// Preserve that legacy flag while clearing process-local Ark branch flags.
+			Dungeon.extrastage_Sea = false;
+			Dungeon.extrastage_Gavial = false;
+		}
+	}
 	@Override public void resetReincarnation() {
 		com.shatteredpixel.shatteredpixeldungeon.endcontent.Reincarnation.reset();
 	}
