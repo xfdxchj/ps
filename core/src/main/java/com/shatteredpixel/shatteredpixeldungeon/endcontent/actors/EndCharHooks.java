@@ -55,4 +55,20 @@ public final class EndCharHooks implements Char.ExtensionHooks {
 		return ChallengeEffects.childLaborSpeedMultiplier();
 	}
 
+	@Override
+	public boolean tryAscensionRevive(Char character) {
+		return ChallengeEffects.tryAscensionRevive(character);
+	}
+
+	@Override
+	public void onCharacterKilled(Char character, Object source, int overkillDamage) {
+		ChallengeEffects.revengeSpread(character, overkillDamage, source);
+		com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu.onKill(character, source);
+	}
+
+	@Override
+	public void onCharacterDeath(Char character) {
+		ChallengeEffects.onMobDeath(character);
+	}
+
 }
