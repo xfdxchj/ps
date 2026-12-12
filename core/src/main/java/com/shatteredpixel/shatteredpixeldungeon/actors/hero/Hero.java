@@ -208,6 +208,31 @@ public class Hero extends Char {
 		float whyDamageDealtMultiplier(Hero hero);
 		int grimmPhysicalBonus(Hero hero, int damage);
 		int[] adjustHeroDamageRange(Hero hero, int min, int max);
+		void onWinningAttack();
+		void updateWinningMusic(Hero hero);
+		void flushPendingMusicLog();
+		boolean rollError404();
+		void onWinningDeath();
+		boolean handleBlackSoulDeath(Hero hero);
+		boolean blackSoulEnabled();
+		float experienceMultiplier();
+		void tickVoidArmor(Hero hero);
+		void grantTimeGodBubble(Hero hero);
+		boolean rollDeityPray();
+		boolean prayCostsTurn();
+		boolean onHeroTurnAudio(Hero hero);
+		void onHeroTurnEnvironment(Hero hero);
+		int rollHolyLightHeal(Hero hero);
+		int rollSheepSpawn(Hero hero);
+		int sheepRadius();
+		int findSheepSpawnSpot(int position);
+		void onWinningHurt();
+		float ringAffixDefenseMultiplier(Hero hero);
+		int reduceJujutsuDamage(int damage);
+		void jujutsuKnockback(Hero hero, Char attacker);
+		boolean isUndyingNoInterrupt(Hero hero);
+		boolean consumeRabbitRingFreeAttack(Hero hero);
+		void debugHeroCombat(String message);
 	}
 
 	private static ExtensionHooks extensionHooks;
@@ -626,8 +651,7 @@ public class Hero extends Char {
 		boolean result = super.attack(enemy, dmgMulti, dmgBonus, accMulti);
 		//END(233 是我赢了): 雨爱期间攻击概率弹出咒术台词
 		if (result){
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeSfx.onWinningAttack();
+			if (extensionHooks != null) extensionHooks.onWinningAttack();
 		}
 		if (!(belongings.attackingWeapon() instanceof MissileWeapon)){
 			if (buff(Talent.PreciseAssaultTracker.class) != null){
@@ -1010,19 +1034,11 @@ public class Hero extends Char {
 	public boolean act() {
 		
 		//END(235 无量空处): 反转术式常驻回复
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu.gojoActive()
-				&& buff(com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu
-				.ReverseTechnique.class) == null){
-			Buff.affect(this, com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu
-				.Jujutsu.ReverseTechnique.class);
-		}
+		if (extensionHooks != null) extensionHooks.updateWinningMusic(this);
+		if (extensionHooks != null) extensionHooks.flushPendingMusicLog();
+		if (extensionHooks != null) extensionHooks.ensureJujutsuReverseTechnique(this);
 		//END(233 是我赢了): 低血量切《雨爱》，回到 60% 时恢复
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeSfx.updateWinningMusic(this);
-
-		//END(232): 进层后把“现在播放”日志打出来
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeSfx.flushPendingMusicLog();
+		// Music state updates are handled by the optional extension adapter.
 
 		//calls to dungeon.observe will also update hero's local FOV.
 		fieldOfView = Dungeon.level.heroFOV;
@@ -1051,8 +1067,7 @@ public class Hero extends Char {
 		//期望约 200 回合触发一次 —— 大概两三层会遇到一回。
 		//放在 act() 的靠前位置：命中就立刻切场景，
 		//后面的逻辑不再执行（本回合作废）。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.rollError404()) {
+		if (extensionHooks != null && extensionHooks.rollError404()) {
 			com.shatteredpixel.shatteredpixeldungeon.utils.GLog
 					.n("404 —— 这一回合不存在。你被送回了主界面。");
 			com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon
@@ -1064,14 +1079,12 @@ public class Hero extends Char {
 		//==== END(顶级装备·虚空不灭之甲): 每 50 回合回 50% 生命 ====
 		//文档所有者定稿："每 50 回合回复 50% 生命"。
 		//没穿那件甲时 equippedOn 返回 null，零开销。
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.weapons.VoidArmor
-				.tickRegen(this, 1f);
+		if (extensionHooks != null) extensionHooks.tickVoidArmor(this);
 
 		//==== END(挑战 191 时间之神): 每 10 回合给 2 回合时间气泡 ====
 		//用原版现成的 Swiftthistle.TimeBubble（文档所有者确认"是 buff，也是已有的"）。
 		//未勾选 191 时 grantTimeGodBubble 直接返回 false，零开销。
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects
-				.grantTimeGodBubble(this);
+		if (extensionHooks != null) extensionHooks.grantTimeGodBubble(this);
 
 		//==== END(挑战 151 圣明神明): 每回合停下来祷告 ====
 		//文档所有者说明："每 1 回合要停止并祷告"。
@@ -1082,8 +1095,7 @@ public class Hero extends Char {
 		//
 		//"停止"用 Paralysis 表示：它会跳过本回合的行动。
 		//时长 1 回合 —— 正好卡掉一次操作。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.rollDeityPray()) {
+		if (extensionHooks != null && extensionHooks.rollDeityPray()) {
 			//用专属的 DeityPray 而不是原版 Paralysis ——
 			//后者挂上时会打印"你被麻痹了！"，那是中毒/陷阱的语义，
 			//而这里应该显示"你停下来祷告"。
@@ -1103,8 +1115,7 @@ public class Hero extends Char {
 			//
 			//为什么不在 DeityPray 里判断：那个 buff 不知道自己是"谁的祷告"，
 			//而 angelForm() 是本挑战的全局状态，放在调用方更清晰。
-			if (!com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.prayCostsTurn()) {
+			if (extensionHooks != null && !extensionHooks.prayCostsTurn()) {
 				com.shatteredpixel.shatteredpixeldungeon.actors.buffs.DeityPray dp =
 						buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs
 								.DeityPray.class);
@@ -1118,8 +1129,7 @@ public class Hero extends Char {
 		//放在 paralysed 判定**之前**：这些规则可能"停止行动"，
 		//返回 true 时直接消耗本回合并退出 —— 与下方麻痹分支同样处理，
 		//语义是"这一回合被占用了"，而非"接下来的 N 回合不能动"。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeSfx.onHeroTurn(this)) {
+		if (extensionHooks != null && extensionHooks.onHeroTurnAudio(this)) {
 			curAction = null;
 			spendAndNext( TICK );
 			return false;
@@ -1128,13 +1138,11 @@ public class Hero extends Char {
 		//==== END(挑战·环境类 80/90/123): 每回合环境判定 ====
 		//80 冰天雪地（寒冷/冰冻）、90 雷暴（随机雷击）、123 大学生（小额自伤）。
 		//三条互相独立，都不影响本回合是否行动（除非被冻住导致 paralysed）。
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.ChallengeEffects
-				.onHeroTurnEnvironment(this);
+		if (extensionHooks != null) extensionHooks.onHeroTurnEnvironment(this);
 
 		//==== END(挑战 165 神圣之光): 13% 概率回复 2% 最大生命 ====
 		//满血时不触发（避免无意义的状态提示）。
-		int holyHeal = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.rollHolyLightHeal(this);
+		int holyHeal = extensionHooks == null ? 0 : extensionHooks.rollHolyLightHeal(this);
 		if (holyHeal > 0) {
 			HP = Math.min(HT, HP + holyHeal);
 			if (sprite != null) {
@@ -1147,13 +1155,10 @@ public class Hero extends Char {
 		//生成在**玩家视野外**的空地上（见 findSheepSpot 的说明）——
 		//羊突然在眼前冒出来会很突兀，而且会挡住视野。
 		//有 20 回合 CD，所以不会每回合刷屏。
-		int sheepCount = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.rollSheepSpawn(this);
+		int sheepCount = extensionHooks == null ? 0 : extensionHooks.rollSheepSpawn(this);
 		for (int i = 0; i < sheepCount; i++) {
-			int cell = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeEffects.findSheepSpot(pos,
-							com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-									.ChallengeEffects.sheepRadius());
+			int cell = extensionHooks == null ? -1
+					: extensionHooks.findSheepSpawnSpot(pos);
 			if (cell < 0) break;    //周围没有空位就不再尝试
 
 			com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Sheep sheep =
@@ -1953,11 +1958,11 @@ public class Hero extends Char {
 		}
 
 		//we ceil this one to avoid letting the player easily take 0 dmg from tenacity early
-		dmg = (int)Math.ceil(dmg * RingOfTenacity.damageMultiplier( this )
-				* com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge.RingAffix.defenseMultiplier( this ));
+		dmg = (int)Math.ceil(dmg * RingOfTenacity.damageMultiplier(this)
+				* (extensionHooks == null ? 1f : extensionHooks.ringAffixDefenseMultiplier(this)));
 
 		//END(235 无量空处): 无下限——受到伤害降低 30%
-		dmg = com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu.reduceDamage(dmg);
+		if (extensionHooks != null) dmg = extensionHooks.reduceJujutsuDamage(dmg);
 
 		int preHP = HP + shielding();
 		if (src instanceof Hunger) preHP -= shielding();
@@ -1970,8 +1975,7 @@ public class Hero extends Char {
 
 		//END(235 无量空处): 无下限——近战攻击者弹开 1 格
 		if (src instanceof Char){
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu
-					.knockback(this, (Char) src);
+			if (extensionHooks != null) extensionHooks.jujutsuKnockback(this, (Char) src);
 		}
 
 		if (buff(Challenge.DuelParticipant.class) != null){
@@ -2002,17 +2006,13 @@ public class Hero extends Char {
 
 		//END(233 是我赢了): 雨爱期间受到攻击命中，35% 弹一句台词
 		if (src instanceof Char){
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-					.ChallengeSfx.onWinningHurt();
+			if (extensionHooks != null) extensionHooks.onWinningHurt();
 		}
 	}
 	
 	/** END(124/128): 不死状态期间伤害不打断行动。 */
 	private boolean undyingNoInterrupt(){
-		return buff(com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-				.WildDogMilk.DogMilkBuff.class) != null
-				|| buff(com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-				.SoulRequiem.SoulRequiemBuff.class) != null;
+		return extensionHooks != null && extensionHooks.isUndyingNoInterrupt(this);
 	}
 
 	public void checkVisibleMobs() {
@@ -2329,16 +2329,14 @@ public class Hero extends Char {
 		//
 		//所以这里直接拒收经验 —— 玩家的成长**完全**走黑之魂那条线。
 		//放在最前：连 expMultiplier（145）都不必算。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-				.BlackSoul.enabled()) {
+		if (extensionHooks != null && extensionHooks.blackSoulEnabled()) {
 			return;
 		}
 
 		//==== END(挑战 145 神圣附体): 经验获取 +20% ====
 		//放在最前：让加成后的经验同时作用于 this.exp 与下面的 percent
 		//（percent 驱动以太链、丰饶之角等充能，两边必须一致）。
-		float expMult = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.expMultiplier();
+		float expMult = extensionHooks == null ? 1f : extensionHooks.experienceMultiplier();
 		if (expMult != 1f && exp > 0) {
 			exp = Math.max(1, Math.round(exp * expMult));
 		}
@@ -2511,8 +2509,7 @@ public class Hero extends Char {
 	public void die( Object cause ) {
 		
 		//END(233 是我赢了): 雨爱状态死亡前的台词
-		com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeSfx.onWinningDeath();
+		if (extensionHooks != null) extensionHooks.onWinningDeath();
 
 		curAction = null;
 
@@ -2522,8 +2519,7 @@ public class Hero extends Char {
 		//那会把两个复活机制叠在一起，反而更难理解。
 		//
 		//handleDeath 返回 true 表示已接管，直接返回即可。
-		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-				.BlackSoul.handleDeath(this)) {
+		if (extensionHooks != null && extensionHooks.handleBlackSoulDeath(this)) {
 			return;
 		}
 
@@ -2735,11 +2731,8 @@ public class Hero extends Char {
 			Invisibility.dispel();
 
 			//==== END(修复·黑兔戒指不生效) ====
-			if (hit && com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm
-					.RabbitRing.consumeFreeAttack(this)) {
-				com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.log(
-						com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.COMBAT,
-						"【127 黑兔戒指】本次出手不消耗回合");
+			if (hit && extensionHooks != null && extensionHooks.consumeRabbitRingFreeAttack(this)) {
+				if (extensionHooks != null) extensionHooks.debugHeroCombat("【127 黑兔戒指】本次出手不消耗回合");
 			} else {
 				spend( attackDelay() );
 			}
@@ -2752,8 +2745,7 @@ public class Hero extends Char {
 				Buff.affect( this, Sai.ComboStrikeTracker.class).addHit();
 			}
 		} catch (Throwable t) {
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.log(
-					com.shatteredpixel.shatteredpixeldungeon.endcontent.Dbg.COMBAT,
+			if (extensionHooks != null) extensionHooks.debugHeroCombat(
 					"【攻击回调异常】" + t.getClass().getSimpleName() + ": " + t.getMessage());
 			com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon.reportException(t);
 		} finally {
