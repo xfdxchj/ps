@@ -148,3 +148,18 @@
 
 - Convenience challenge starting inventory is now delegated to `EndDungeonHooks.grantConvenienceChallenge(Hero)`. Dungeon retains the challenge gate and call timing; the adapter owns the test-item grants, special backpack insertion, random legendary-weapon selection, and catalog/discovery registration. The 13 evolved-wand class imports and the large test-inventory block were removed from Dungeon. The old stale comment claiming gem grants was removed; no gem feature was reintroduced.
 - CI run 48992658492 passed desktop distribution and Android debug APK builds for commit 980ee0cfbba7feee613a1744dc51fa42b4bad7af.
+
+
+## 6. 最新 Dungeon 解耦检查点（2026-12-12）
+
+- 最新源代码检查提交：`69f8073322adf795497e6e4f65d8429cf1cbac7d`。分支相对 `main` ahead 228、behind 0；`main` 仍保持基线提交 `badb405808ffa8161461a53e5ba6480ea2297e28`。
+- Dungeon 的挑战区域楼层归属查询与区域关卡构造已迁移到 `Dungeon.ExtensionHooks` / `EndDungeonHooks`。Dungeon 继续保留主线/挑战区/轮回的楼层分支选择和关卡生成流程，区域 ID、区内偏移及实际区域关卡构造由 End adapter 提供。
+- 爱丽丝领域（特殊 999 层）的识别与关卡实例创建已迁移到 End adapter；Dungeon 保留特殊层的优先级、手动 `level.create()` 和提前返回时机。
+- 切尔诺贝利毒气维持器的启动调用已迁移到 `EndDungeonHooks.ensureChernobylKeeper()`；Dungeon 保留其原来位于 `Actor.init()` 与 `level.addRespawner()` 之后的调用位置。
+- 当前对 `Dungeon.java` 的可执行引用扫描，剩余 `endcontent` 依赖仅为 `ChallengeMask` / `ChallengeRegistry` 的类型、掩码同步与存档兼容代码。挑战区域路由、爱丽丝领域构造和 ChernobylKeeper 运行时调用已不再由 Dungeon 直接引用。
+- `Dungeon.ExtensionHooks` 共 41 个方法，`EndDungeonHooks` 已实现全部 41 个；源代码签名检查未发现缺失实现。启动时由 `ShatteredPixelDungeon.create()` 在 `super.create()` 和任何 Dungeon 初始化流程之前注册。
+- 轮回存档读写、轮回启用/结束判定与映射层准备也已通过 End adapter 执行；Dungeon 保留实际楼层生成、显示/存档深度及 `try/finally` 深度恢复。
+- ChallengeArea 中关于 ChallengeMask 为 `long[3]` / 192 位的过期注释已更正为 `long[4]` / 256 位；未更改存档键或掩码序列化格式。
+- CI run [48995255096](https://github.com/xfdxchj/ps/actions/runs/48995255096) 已成功：Desktop distribution 与 Android debug APK 均通过。该结果证明构建通过，不代表本轮新改动已经完成新的人工游戏内回归。
+- 用户此前确认的 20 多轮完整或较长流程人工游玩测试仍是项目既有验证事实；本轮构建验证不替代这些测试，也不应被描述为项目首次系统验证。
+- 本检查点之后，Dungeon 尚存的 End 依赖主要是 ChallengeMask / ChallengeRegistry 的核心状态和持久化兼容边界。后续若考虑进一步拆分，应先明确挑战掩码是否要成为核心通用接口以及旧存档读取兼容策略，不应仅为了消除包名引用而改变数据格式。
