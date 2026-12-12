@@ -65,6 +65,16 @@ public final class EndDungeonHooks implements Dungeon.ExtensionHooks {
 				ChallengeEffects.class, "enchant_region_gain", count);
 	}
 
+	@Override public void collapseChallengeWalls(com.shatteredpixel.shatteredpixeldungeon.levels.Level level) { ChallengeEffects.collapseWalls(level); }
+	@Override public int bonusBombsPerLevel() { return ChallengeEffects.bonusBombsPerLevel(); }
+	@Override public void resetPeacefulChallenge() { ChallengeEffects.resetPeaceful(); }
+	@Override public void resetDeityPrayerChallenge() { ChallengeEffects.resetDeityPrays(); }
+	@Override public void rollAuctionChallengeBid() { ChallengeEffects.rollAuctionBidUp(); }
+	@Override public int bossGuardCount() { return ChallengeEffects.bossGuardCount(); }
+	@Override public void spawnBossGuards(com.shatteredpixel.shatteredpixeldungeon.levels.Level level, int count) {
+		ChallengeEffects.spawnBossGuards(level, count);
+	}
+
 	@Override public boolean bossLevel(int depth) {
 		if (depth >= 26) {
 			int[] info = ChallengeArea.areaAtDepth(depth);
