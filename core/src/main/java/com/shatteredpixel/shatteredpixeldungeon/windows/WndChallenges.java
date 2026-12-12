@@ -81,7 +81,7 @@ public class WndChallenges extends Window {
 	/** 滚动区期望高度上限（实际还会受屏幕高度约束）。 */
 
 	//==== END(随机挑战) ====
-	/** END(改版): 随机条高度 = 滑块 22 + 按钮 16 + 间距 2。 */
+	/** END(改版): 随机条高度 = 滑块 22 + 按钮行 16 + 间距。 */
 	private static final int RANDOM_BAR_H = 56;
 
 	private boolean editable;
@@ -544,7 +544,7 @@ public class WndChallenges extends Window {
 			options[i] = presets.get(i).name;
 		}
 		ShatteredPixelDungeon.scene().addToFront(new WndOptions(
-				"挑战组合推荐", details.toString(), options) {
+				"挑战组合推荐", details, options) {
 			@Override
 			protected void onSelect(int index) {
 				if (index < 0 || index >= presets.size() || !WndChallenges.this.isAlive()) return;
@@ -699,7 +699,7 @@ public class WndChallenges extends Window {
 
 		//文字长度会变，让 layout 重新摆一次居中
 		if (pageBar != null) pageBar.setRect(pageBar.left(), pageBar.top(),
-				WIDTH, RANDOM_BAR_H - 2);
+				WIDTH, 18);
 	}
 
 	/**
