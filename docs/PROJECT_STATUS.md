@@ -131,3 +131,6 @@
 - CI run 48989390514 for commit 20bacce144865a35a6565898e9d26963c1e488b9 passed both desktop distribution and Android debug APK builds.
 - Dungeon is **not yet fully decoupled**: it still contains direct End references for challenge rules/area progression, endless reincarnation, specialized level generation, convenience test equipment, and save/preview migration. These require separate semantic batches; do not remove them mechanically.
 - This CI result is build verification only. It does not replace the user's previously reported 20+ complete or long-form manual playthrough tests, nor does it claim a new in-game playtest in this pass.
+
+
+- Dungeon boss-floor policy now routes through `Dungeon.ExtensionHooks.bossLevel(depth)` / `EndDungeonHooks`. The adapter preserves the original challenge-area offsets, endless-reincarnation mapped-floor check, challenge boss interval, and final main-depth bound; Dungeon retains a vanilla 5-floor fallback when no adapter is installed. No random calls are involved. CI run 48990157835 passed desktop distribution and Android debug APK builds.
