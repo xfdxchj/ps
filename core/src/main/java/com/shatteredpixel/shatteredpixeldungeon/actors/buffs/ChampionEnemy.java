@@ -188,7 +188,7 @@ public abstract class ChampionEnemy extends Buff {
 					} while (candidate != null && m.buff(candidate) != null && attempts < 20);
 					if (candidate != null && m.buff(candidate) == null){
 						Buff.affect(m, candidate);
-						highTier = true;
+						highTier = m.buff(candidate) != null;
 					}
 				} catch (Throwable ignored) { }
 			}
