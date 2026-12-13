@@ -247,7 +247,6 @@ public final class EndCharHooks implements Char.ExtensionHooks {
 	@Override
 	public float modifyBaseAttackDamage(Char attacker, float damage) {
 		float result = ChallengeEffects.crumblingDamage(attacker, damage);
-		result *= ChallengeEffects.extremeAttackMultiplier(attacker);
 		if (attacker instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) {
 			if (com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu.kaisenActive()) {
 				result *= 2f;
@@ -297,6 +296,7 @@ public final class EndCharHooks implements Char.ExtensionHooks {
 		if (ChallengeEffects.isPeaceBroken(attacker)) {
 			damage *= com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PeaceBrokenMark.DMG_MULT;
 		}
+		damage *= ChallengeEffects.extremeAttackMultiplier(attacker);
 		if (!(attacker instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero)
 				&& attacker instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) {
 			float wave = ChallengeEffects.mobStatMultiplier(
