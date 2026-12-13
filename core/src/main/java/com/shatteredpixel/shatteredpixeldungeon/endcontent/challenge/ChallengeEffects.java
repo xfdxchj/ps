@@ -5671,7 +5671,8 @@ public final class ChallengeEffects {
 	 */
 	public static int stackingExtraCount(Mob m){
 		if (m == null) return 0;
-		if (Char.hasProp(m, Char.Property.BOSS) || Char.hasProp(m, Char.Property.MINIBOSS)) return 0;
+		if (Char.hasProp(m, Char.Property.BOSS) || Char.hasProp(m, Char.Property.MINIBOSS)
+				|| Char.hasProp(m, Char.Property.LARGE)) return 0;
 		boolean s48 = on(STACKING), s49 = on(STACKING_SPAWN);
 		if (!s48 && !s49) return 0;
 		if (s48) return 1 + Random.Int(2);   //总数 2~3
@@ -5723,7 +5724,10 @@ public final class ChallengeEffects {
 		for (int attempt = 0; attempt < 20; attempt++){
 			Class<? extends com.shatteredpixel.shatteredpixeldungeon.actors.buffs
 					.ChampionEnemy> candidate = randomChampionClass();
-			if (candidate != null && base.buff(candidate) == null){
+			if (candidate != null
+					&& candidate != com.shatteredpixel.shatteredpixeldungeon.actors.buffs
+							.ChampionEnemy.Giant.class
+					&& base.buff(candidate) == null){
 				com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.affect(base, candidate);
 				return;
 			}
