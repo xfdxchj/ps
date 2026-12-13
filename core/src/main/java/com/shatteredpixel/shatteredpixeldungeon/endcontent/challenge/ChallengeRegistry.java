@@ -140,16 +140,16 @@ public final class ChallengeRegistry {
 		done(all, 221, "复仇狂怒", "revenge_fury", "怪物", ChallengeDef.TENDENCY_MONSTER, 2, ChallengeDef.TIER_MEDIUM, "s:220",
 			"同伴在它眼前死亡时，怪物进入**复仇狂怒**：造成的伤害**翻倍**、受到的伤害 **+20%×层**（可叠加，Boss 免疫）。");
 
-		done(all, 222, "集体荣誉", "stacking_champions", "怪物", ChallengeDef.TENDENCY_MONSTER, 2, ChallengeDef.TIER_MEDIUM, "",
-			"怪物会**以堆的形式**出现；同堆的怪物**共享精英词条**，并且可以多带一个词条。");
+		done(all, 222, "集体荣誉", "stacking_champions", "怪物", ChallengeDef.TENDENCY_MONSTER, 2, ChallengeDef.TIER_MEDIUM, "s:223,224",
+			"需要开启 223「堆积威胁」或 224「成群结队」来生成怪物堆。堆叠中的精英怪额外获得一个精英词条；同堆怪物共享全部精英词条。");
 		done(all, 223, "堆积威胁", "stacking", "怪物", ChallengeDef.TENDENCY_MONSTER, 1, ChallengeDef.TIER_MEDIUM, "s:222,224",
 			"怪物以**堆积**方式生成（同格 2~3 只，发现目标后散开）；怪物数量 **+50%**。");
-		done(all, 224, "成群结队", "stacking_spawn", "怪物", ChallengeDef.TENDENCY_MONSTER, 1, ChallengeDef.TIER_EASY, "s:223",
-			"重新生成的怪物**至少 2 只成堆**出现。");
-		done(all, 225, "全副武装", "elite_champions", "怪物", ChallengeDef.TENDENCY_MONSTER, 3, ChallengeDef.TIER_MEDIUM, "s:116",
-			"精英出现率提升；精英有 **1/3** 概率成为**高阶精英**（多带一个词条 + 1 个跟班）。");
-		done(all, 226, "现代战争", "dungeon_of_champions", "怪物", ChallengeDef.TENDENCY_MONSTER, 3, ChallengeDef.TIER_HARD, "p:116;s:225",
-			"精英出现率进一步提高；精英**必定多带一个词条**；高阶精英带 **2 个跟班**。");
+		done(all, 224, "成群结队", "stacking_spawn", "怪物", ChallengeDef.TENDENCY_MONSTER, 1, ChallengeDef.TIER_EASY, "s:222,223",
+			"常规层初始生成与后续刷新时，普通怪物至少额外生成一只同格副本。若同时开启 223，则采用 223 的 2~3 只堆叠规则。");
+		done(all, 225, "全副武装", "elite_champions", "怪物", ChallengeDef.TENDENCY_MONSTER, 3, ChallengeDef.TIER_MEDIUM, "s:116;r:226",
+			"精英出现率提升；精英有 **1/3** 概率成为**高阶精英**（多带一个词条 + 1 个跟班）。若同时开启 226，则本条较低档的强化效果由 226 覆盖。");
+		done(all, 226, "现代战争", "dungeon_of_champions", "怪物", ChallengeDef.TENDENCY_MONSTER, 3, ChallengeDef.TIER_HARD, "p:116;r:225",
+			"需要先开启 116「精英强敌」。精英出现率进一步提高；精英**必定多带一个词条**；高阶精英带 **2 个跟班**。开启本条后，225 的较低档强化效果不再额外生效。");
 
 		done(all, 228, "我的世界", "jingmi", "音乐", ChallengeDef.TENDENCY_NEUTRAL, 2, ChallengeDef.TIER_SERIES, "",
 			"**静谧花园**：把**地牢美术**（地形/怪物/特效）与 **BGM/音效** 换成静谧花园 4.0 的版本。界面、字形与标题画**不替换**。纯外观，不影响数值。");
