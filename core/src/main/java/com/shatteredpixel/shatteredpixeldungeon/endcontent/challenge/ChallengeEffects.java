@@ -163,7 +163,7 @@ public final class ChallengeEffects {
 	 * <p>涉及：12 玻璃大炮 +20%、26 破釜沉舟 +30%(条件)、
 	 * 27 极致攻哈 +20%。
 	 *
-	 * <p>（134 黄金蜂蜜酒 +50%、68 极端状态 属中档，暂未实装。）
+	 * <p>（134 黄金蜂蜜酒 +50% 由独立的酒醉状态处理。）
 	 *
 	 * @return 增益总和（无任何增益时为 0f）
 	 */
@@ -220,7 +220,7 @@ public final class ChallengeEffects {
 	 *
 	 * <p>涉及：135 亡者之怒 ×2(HP&lt;10%)、25 越战越勇(怪物按已损生命)。
 	 *
-	 * <p>（怨恨之剑 125/136、极端状态 68 属难档/中档，暂未实装。）
+	 * <p>（怨恨之剑 125/136 由对应武器独立处理；68 极端状态由攻击管线处理。）
 	 */
 	public static float lowHpMultiplier(Char attacker) {
 		if (attacker == null) return 1f;
@@ -3496,7 +3496,21 @@ public final class ChallengeEffects {
 	public static final float EXTREME_OFFENSE_MULT = 2.0f;
 
 	/**
-	 * END(68 极端状态): 开局压低生命、翻倍攻击与命中。
+	 * END(68 极端状态): 玩家武器攻击伤害与命中倍率。
+	 * 命中只提高攻击方准确率，不提高闪避；倍率在每次判定时动态应用。
+	 */
+	public static float extremeAttackMultiplier(Char attacker) {
+		return on(EXTREME_STATE) && attacker instanceof Hero
+				? EXTREME_OFFENSE_MULT : 1f;
+	}
+
+	public static float extremeAccuracyMultiplier(Char attacker) {
+		return on(EXTREME_STATE) && attacker instanceof Hero
+				? EXTREME_OFFENSE_MULT : 1f;
+	}
+
+	/**
+	 * END(68 极端状态): 开局压低生命。
 	 *
 	 * <p>原表："生命降低 90%（最低 10），攻击翻倍，命中翻倍"
 	 *
@@ -3517,10 +3531,9 @@ public final class ChallengeEffects {
 		hero.HT = newHT;
 		hero.HP = newHT;
 
-		//攻击与命中翻倍：用 Hero 提供的公开方法（attackSkill 是 private 的）
-		hero.grimmBoostAccuracyAndEvasion();   //+1 命中 / +1 闪避
-		//再补一次命中，凑成"命中翻倍"的体感（+1 之后大致翻倍）
-		hero.grimmBoostAccuracyAndEvasion();
+		//攻击伤害与命中倍率在 Char 的统一攻击管线中动态应用。
+		//不要在这里永久增加 attackSkill/defenseSkill，否则会错误提高闪避，
+		//并且固定 +2 也不等于后期属性翻倍。
 	}
 
 	//---- 21 法术连击 ----
@@ -5701,26 +5714,54 @@ public final class ChallengeEffects {
 	 * 只往 {@code level.mobs} 里加（与宝箱怪同一套做法）—— 精灵与行动队列
 	 * 由关卡加载流程统一接上。
 	 */
+	private static void addStackChampionBonus(Mob base){
+		if (base != null && on(STACKING_CHAMPIONS)
+				&& base.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs
+						.ChampionEnemy.class) != null) {
+			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.affect(base,
+					randomChampionClass());
+		}
+	}
+
+	private static Mob createStackCopy(Mob base){
+		Mob clone = com.watabou.utils.Reflection.newInstance(base.getClass());
+		if (clone == null) return null;
+		clone.pos = base.pos;
+		clone.HT = base.HT;
+		clone.HP = base.HP;
+		clone.state = base.state;
+		shareChampion(base, clone);
+		return clone;
+	}
+
 	public static void spawnStackCopies(Mob base, java.util.Collection<Mob> mobs){
 		if (base == null || mobs == null) return;
 		int extra = stackingExtraCount(base);
 		if (extra <= 0) return;
 
-		//16 集体荣誉：堆里的怪共享词条，并且可以多带一个
-		if (on(STACKING_CHAMPIONS) && base.buff(com.shatteredpixel.shatteredpixeldungeon
-			.actors.buffs.ChampionEnemy.class) != null) {
-			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.affect(base,
-				randomChampionClass());
-		}
-
+		addStackChampionBonus(base);
 		for (int i = 0; i < extra; i++){
-			Mob clone = com.watabou.utils.Reflection.newInstance(base.getClass());
-			if (clone == null) continue;
-			clone.pos = base.pos;
-			clone.HT = base.HT;
-			clone.HP = base.HP;
-			shareChampion(base, clone);
-			mobs.add(clone);
+			Mob clone = createStackCopy(base);
+			if (clone != null) mobs.add(clone);
+		}
+	}
+
+	/**
+	 * END(224 成群结队): 为常规层运行期间刷新的怪物生成同格副本。
+	 * 与 createMobs() 的静态列表路径分开，避免把动态生成的怪物漏掉。
+	 * 调用方必须先把 base 加入 GameScene，确保其生成修正和精英词条已经就绪。
+	 */
+	public static void spawnRespawnStackCopies(Mob base){
+		if (base == null) return;
+		int extra = stackingExtraCount(base);
+		if (extra <= 0) return;
+
+		addStackChampionBonus(base);
+		for (int i = 0; i < extra; i++){
+			Mob clone = createStackCopy(base);
+			if (clone != null) {
+				com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene.add(clone);
+			}
 		}
 	}
 
