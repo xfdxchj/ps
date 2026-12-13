@@ -5742,6 +5742,10 @@ public final class ChallengeEffects {
 		clone.HP = base.HP;
 		clone.state = base.state;
 		shareChampion(base, clone);
+		if (isHighTierChampion(base)){
+			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.affect(
+				clone, HighTierChampionMark.class);
+		}
 		return clone;
 	}
 
@@ -5810,6 +5814,19 @@ public final class ChallengeEffects {
 		return 0;
 	}
 
+	/** 标记由 225/226 的高阶精英判定产生，不以词条数量推断。 */
+	public static class HighTierChampionMark extends
+			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff {
+		{ type = buffType.NEUTRAL; announced = false; }
+		@Override public int icon(){
+			return com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator.NONE;
+		}
+	}
+
+	public static boolean isHighTierChampion(Mob mob){
+		return mob != null && mob.buff(HighTierChampionMark.class) != null;
+	}
+
 	/**
 	 * END(移植·15/17): 给高阶精英补上跟班（随机普通怪，刷在附近的空格）。
 	 *
@@ -5819,7 +5836,7 @@ public final class ChallengeEffects {
 		if (champ == null) return;
 		int n = championMinionCount();
 		if (n <= 0) return;
-		if (champ.buffs(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy.class).size() < 2) return;
+		if (!isHighTierChampion(champ)) return;
 		//==== END(移植·17): 跟班每 30 回合刷新 ====
 		if (on(DUNGEON_OF_CHAMPIONS) && champ.buff(ChampionMinionRefresher.class) == null){
 			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.affect(
