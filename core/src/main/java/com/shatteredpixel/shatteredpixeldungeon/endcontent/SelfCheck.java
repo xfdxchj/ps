@@ -231,19 +231,18 @@ public final class SelfCheck {
 			}
 		}
 
-		//---- 互斥与限制必须对称 ----
+		//---- 互斥必须对称 ----
+		//限制关系允许单侧登记；ChallengeDef.restrictedBy() 会从两侧解析。
 		for (ChallengeDef d : ChallengeRegistry.ALL){
 			if (d.relations == null) continue;
 			for (ChallengeRelation r : d.relations){
-				if (r == null || (r.type != ChallengeRelation.Type.EXCLUSIVE
-						&& r.type != ChallengeRelation.Type.RESTRICTION)) continue;
+				if (r == null || r.type != ChallengeRelation.Type.EXCLUSIVE) continue;
 				for (int t : r.targets){
 					ChallengeDef o = ChallengeRegistry.byId(t);
 					if (o == null) continue;   // 不存在的 ID 已由前一项检查报出
-					if (!hasRelation(o, r.type, d.id)){
-						String relationName = r.type == ChallengeRelation.Type.EXCLUSIVE ? "互斥" : "限制";
-						report(relationName + "关系不对称: " + d.id + "(" + d.name + ") 与 " + t
-								+ "(" + o.name + ")，但反向没有声明");
+					if (!hasRelation(o, ChallengeRelation.Type.EXCLUSIVE, d.id)){
+						report("互斥不对称: " + d.id + "(" + d.name + ") 互斥 " + t
+								+ "(" + o.name + ")，但反过来没有声明");
 						p++;
 					}
 				}
