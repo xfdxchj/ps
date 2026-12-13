@@ -231,23 +231,63 @@ public final class SelfCheck {
 			}
 		}
 
-		//---- 互斥必须对称 ----
+		//---- 互斥与限制必须对称 ----
 		for (ChallengeDef d : ChallengeRegistry.ALL){
 			if (d.relations == null) continue;
 			for (ChallengeRelation r : d.relations){
-				if (r == null || r.type != ChallengeRelation.Type.EXCLUSIVE) continue;
+				if (r == null || (r.type != ChallengeRelation.Type.EXCLUSIVE
+						&& r.type != ChallengeRelation.Type.RESTRICTION)) continue;
 				for (int t : r.targets){
 					ChallengeDef o = ChallengeRegistry.byId(t);
 					if (o == null) continue;   // 不存在的 ID 已由前一项检查报出
-					if (!hasRelation(o, ChallengeRelation.Type.EXCLUSIVE, d.id)){
-						report("互斥不对称: " + d.id + "(" + d.name + ") 互斥 " + t
-								+ "(" + o.name + ")，但反过来没有声明");
+					if (!hasRelation(o, r.type, d.id)){
+						String relationName = r.type == ChallengeRelation.Type.EXCLUSIVE ? "互斥" : "限制";
+						report(relationName + "关系不对称: " + d.id + "(" + d.name + ") 与 " + t
+								+ "(" + o.name + ")，但反向没有声明");
 						p++;
 					}
 				}
 			}
 		}
+		//---- 不能同时声明为联动与互斥/限制 ----
+		for (ChallengeDef d : ChallengeRegistry.ALL){
+			for (ChallengeRelation r : d.relationsOf(ChallengeRelation.Type.SYNERGY)){
+				for (int t : r.targets){
+					ChallengeDef other = ChallengeRegistry.byId(t);
+					if (other == null) continue;
+					if (hasRelation(d, ChallengeRelation.Type.EXCLUSIVE, t)
+							|| hasRelation(d, ChallengeRelation.Type.RESTRICTION, t)
+							|| hasRelation(other, ChallengeRelation.Type.EXCLUSIVE, d.id)
+							|| hasRelation(other, ChallengeRelation.Type.RESTRICTION, d.id)){
+						report("挑战关系冲突: " + d.id + "(" + d.name + ") 与 "
+								+ t + "(" + other.name + ") 同时声明联动和互斥/限制");
+						p++;
+					}
+				}
+			}
+		}
+
+		//---- 关键挑战组的关系契约 ----
+		p += requireRelation(222, ChallengeRelation.Type.SYNERGY, 223);
+		p += requireRelation(222, ChallengeRelation.Type.SYNERGY, 224);
+		p += requireRelation(223, ChallengeRelation.Type.SYNERGY, 222);
+		p += requireRelation(223, ChallengeRelation.Type.SYNERGY, 224);
+		p += requireRelation(224, ChallengeRelation.Type.SYNERGY, 222);
+		p += requireRelation(224, ChallengeRelation.Type.SYNERGY, 223);
+		p += requireRelation(225, ChallengeRelation.Type.RESTRICTION, 226);
+		p += requireRelation(226, ChallengeRelation.Type.RESTRICTION, 225);
+		p += requireRelation(226, ChallengeRelation.Type.PREREQUISITE, 116);
+
 		return p;
+	}
+
+	private static int requireRelation(int sourceId, ChallengeRelation.Type type, int targetId){
+		ChallengeDef source = ChallengeRegistry.byId(sourceId);
+		if (source == null || !hasRelation(source, type, targetId)){
+			report("关键挑战关系缺失: " + sourceId + " -> " + type + " -> " + targetId);
+			return 1;
+		}
+		return 0;
 	}
 
 	private static boolean hasRelation(ChallengeDef d, ChallengeRelation.Type type, int targetId){
