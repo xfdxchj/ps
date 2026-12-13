@@ -5846,8 +5846,10 @@ public final class ChallengeEffects {
 		try {
 			for (int i = 0; i < n; i++){
 				int cell = champ.pos + com.watabou.utils.PathFinder.NEIGHBOURS8[Random.Int(8)];
-				if (cell < 0 || cell >= Dungeon.level.length()) continue;
-				if (Dungeon.level.solid[cell] || Dungeon.level.findMob(cell) != null) continue;
+				if (cell < 0 || cell >= Dungeon.level.length()
+						|| !Dungeon.level.adjacent(champ.pos, cell)) continue;
+				if (!Dungeon.level.passable[cell] || Dungeon.level.solid[cell]
+						|| com.shatteredpixel.shatteredpixeldungeon.actors.Actor.findChar(cell) != null) continue;
 				Mob minion = com.watabou.utils.Reflection.newInstance(
 					com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Rat.class);
 				minion.pos = cell;
