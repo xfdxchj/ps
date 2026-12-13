@@ -176,11 +176,25 @@ public abstract class ChampionEnemy extends Buff {
 			//==== END(移植·15/17): 高阶精英 —— 额外再挂词条 ====
 			int extraWords = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
 				.ChallengeEffects.championExtraWords(m);
+			boolean highTier = false;
 			for (int i = 0; i < extraWords; i++){
 				try {
-					Buff.affect(m, com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-						.ChallengeEffects.randomHighTierChampionClass());
+					Class<? extends ChampionEnemy> candidate;
+					int attempts = 0;
+					do {
+						candidate = com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+							.ChallengeEffects.randomHighTierChampionClass();
+						attempts++;
+					} while (candidate != null && m.buff(candidate) != null && attempts < 20);
+					if (candidate != null && m.buff(candidate) == null){
+						Buff.affect(m, candidate);
+						highTier = true;
+					}
 				} catch (Throwable ignored) { }
+			}
+			if (highTier){
+				Buff.affect(m, com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
+						.ChallengeEffects.HighTierChampionMark.class);
 			}
 
 			Dungeon.mobsToChampion += interval;
