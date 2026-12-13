@@ -5715,11 +5715,18 @@ public final class ChallengeEffects {
 	 * 由关卡加载流程统一接上。
 	 */
 	private static void addStackChampionBonus(Mob base){
-		if (base != null && on(STACKING_CHAMPIONS)
-				&& base.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs
-						.ChampionEnemy.class) != null) {
-			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.affect(base,
-					randomChampionClass());
+		if (base == null || !on(STACKING_CHAMPIONS)
+				|| base.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs
+						.ChampionEnemy.class) == null) return;
+
+		//避免随机到已有词条后 Buff.affect 直接返回旧实例，导致“额外词条”没有增加。
+		for (int attempt = 0; attempt < 20; attempt++){
+			Class<? extends com.shatteredpixel.shatteredpixeldungeon.actors.buffs
+					.ChampionEnemy> candidate = randomChampionClass();
+			if (candidate != null && base.buff(candidate) == null){
+				com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.affect(base, candidate);
+				return;
+			}
 		}
 	}
 
@@ -5751,18 +5758,18 @@ public final class ChallengeEffects {
 	 * 与 createMobs() 的静态列表路径分开，避免把动态生成的怪物漏掉。
 	 * 调用方必须先把 base 加入 GameScene，确保其生成修正和精英词条已经就绪。
 	 */
-	public static void spawnRespawnStackCopies(Mob base){
-		if (base == null) return;
+	public static java.util.ArrayList<Mob> createRespawnStackCopies(Mob base){
+		java.util.ArrayList<Mob> copies = new java.util.ArrayList<>();
+		if (base == null) return copies;
 		int extra = stackingExtraCount(base);
-		if (extra <= 0) return;
+		if (extra <= 0) return copies;
 
 		addStackChampionBonus(base);
 		for (int i = 0; i < extra; i++){
 			Mob clone = createStackCopy(base);
-			if (clone != null) {
-				com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene.add(clone);
-			}
+			if (clone != null) copies.add(clone);
 		}
+		return copies;
 	}
 
 	//==================================================================
