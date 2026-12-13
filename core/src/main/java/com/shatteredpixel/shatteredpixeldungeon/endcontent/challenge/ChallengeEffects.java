@@ -5672,7 +5672,7 @@ public final class ChallengeEffects {
 	public static int stackingExtraCount(Mob m){
 		if (m == null) return 0;
 		if (Char.hasProp(m, Char.Property.BOSS) || Char.hasProp(m, Char.Property.MINIBOSS)
-				|| Char.hasProp(m, Char.Property.LARGE)) return 0;
+				|| Char.hasProp(m, Char.Property.LARGE) || isGiant(m)) return 0;
 		boolean s48 = on(STACKING), s49 = on(STACKING_SPAWN);
 		if (!s48 && !s49) return 0;
 		if (s48) return 1 + Random.Int(2);   //总数 2~3
@@ -5737,10 +5737,29 @@ public final class ChallengeEffects {
 	private static Mob createStackCopy(Mob base){
 		Mob clone = com.watabou.utils.Reflection.newInstance(base.getClass());
 		if (clone == null) return null;
+
+		//Level.createMob() 对 73 神秘复苏生成的幽灵会按当前层数初始化战斗属性。
+		//反射副本必须补做同一初始化，否则会退回幽灵默认等级。
+		if (clone instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Wraith){
+			((com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Wraith) clone)
+					.adjustStats(com.shatteredpixel.shatteredpixeldungeon.Dungeon.scalingDepth());
+		}
+
 		clone.pos = base.pos;
 		clone.HT = base.HT;
 		clone.HP = base.HP;
 		clone.state = base.state;
+
+		//复制 Level.createMob() 在第五区域追加的生成时增益。
+		if (base.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste.class) != null){
+			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.affect(
+					clone, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste.class);
+		}
+		if (base.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless.class) != null){
+			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.prolong(
+					clone, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless.class, 9999f);
+		}
+
 		shareChampion(base, clone);
 		if (isHighTierChampion(base)){
 			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.affect(
