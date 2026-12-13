@@ -247,6 +247,7 @@ public final class EndCharHooks implements Char.ExtensionHooks {
 	@Override
 	public float modifyBaseAttackDamage(Char attacker, float damage) {
 		float result = ChallengeEffects.crumblingDamage(attacker, damage);
+		result *= ChallengeEffects.extremeAttackMultiplier(attacker);
 		if (attacker instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) {
 			if (com.shatteredpixel.shatteredpixeldungeon.endcontent.jujutsu.Jujutsu.kaisenActive()) {
 				result *= 2f;
@@ -264,7 +265,8 @@ public final class EndCharHooks implements Char.ExtensionHooks {
 		if (com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.WildDogMilk.isActive(attacker)) {
 			result *= com.shatteredpixel.shatteredpixeldungeon.endcontent.grimm.WildDogMilk.STAT_MULT;
 		}
-		return result * ChallengeEffects.kingStatMultiplier(attacker);
+		return result * ChallengeEffects.kingStatMultiplier(attacker)
+				* ChallengeEffects.extremeAccuracyMultiplier(attacker);
 	}
 
 	@Override
