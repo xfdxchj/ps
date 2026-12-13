@@ -1167,9 +1167,10 @@ public abstract class Level implements Bundlable {
 		} while ((mob.pos == -1 || PathFinder.distance[mob.pos] < disLimit) && tries > 0);
 
 		if (Dungeon.hero.isAlive() && mob.pos != -1 && PathFinder.distance[mob.pos] >= disLimit) {
+			java.util.ArrayList<Mob> stackCopies = com.shatteredpixel.shatteredpixeldungeon.endcontent
+				.challenge.ChallengeEffects.createRespawnStackCopies(mob);
 			GameScene.add( mob );
-			com.shatteredpixel.shatteredpixeldungeon.endcontent.challenge
-				.ChallengeEffects.spawnRespawnStackCopies(mob);
+			for (Mob copy : stackCopies) GameScene.add(copy);
 			if (!mob.buffs(ChampionEnemy.class).isEmpty()){
 				GLog.w(Messages.get(ChampionEnemy.class, "warn"));
 			}
